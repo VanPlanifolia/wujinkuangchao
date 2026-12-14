@@ -30,7 +30,7 @@ function planFormation(p,n){
   const density=Math.min(1,count(n)/12000)
   const crowd=1+density*[0,3,2,1.5,3,2,0,2][i]
   const priority=power*crowd*(n%10===9&&i===6?3:1)*([2,5].includes(i)?2.5:1)
-  for(let k=0;k<capacity(p,i);k++)order.push({i,zone:(k+.5)/capacity(p,i),priority:priority/(1+k),range:st.range})
+  for(let k=0;k<capacity(p,i);k++)order.push({i,zone:(k+.5)/capacity(p,i),priority:priority/(1+k),range:stats(p,i,n,k).range})
  })
  order.sort((a,b)=>b.priority-a.priority)
  const dist=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2

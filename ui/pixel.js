@@ -55,8 +55,8 @@ function groundTiles(a,rand){
  c.imageSmoothingEnabled=false
  for(let y=0;y<H;y+=64)for(let x=0;x<W;x+=64)c.drawImage(tiles[rand()*12|0],x,y,64,64)
 }
-function pixelTower(x,y,i,selected){
- const evo=b?.demo?b.guns.find(o=>o.x===x&&o.y===y)?.evo:p.evolved[i],color=towers[i][2],size=evo?76:64
+function pixelTower(x,y,i,selected,evolved){
+ const evo=b?.demo?b.guns.find(o=>o.x===x&&o.y===y)?.evo:evolved,color=towers[i][2],size=evo?76:64
  const g=b?.guns.find(o=>o.x===x&&o.y===y)
  const pulse=g&&g.pulse>b.time?(g.pulse-b.time)*5:0
  oval(x,y+11,25,10,'#1c18299a',selected?'#fff5a4':evo?'#ffcd64':null)
@@ -74,8 +74,9 @@ function pixelTower(x,y,i,selected){
  }
 }
 function burst(b,u){
- if(!b.debris||b.debris.length>=80)return
- b.debris.push({x:u.x,y:u.y,start:b.time,col:inks[u.type]||'#ffd165',big:u.boss||u.elite})
+ leaveMark(b,u)
+ if(b.debris.length>=80)return
+ b.debris.push({x:u.x,y:u.y,start:b.time,col:towers[u.finish]?.[2]||'#ffd165',big:u.boss||u.elite})
 }
 function drawDebris(){
  for(let e of b.debris){

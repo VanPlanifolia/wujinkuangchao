@@ -73,7 +73,7 @@ const talents=()=>Array.from({length:8},()=>[0,0])
 const chapter=n=>Math.floor(n/10),label=n=>(chapter(n)+1)+'-'+(n%10+1)
 const runes=towers.flatMap(t=>['威力 +45%','攻速 +40%','射程 +30%'].map(x=>t[0]+x))
 function fresh(){
- return {capacity:towers.map((_,i)=>baseCapacity(i)),mapVersion:2,evolved:Array(8).fill(false),talent:talents(),gold:0,cores:2,open:0,best:-1,level:0,lv:Array(8).fill(0),skills:Array(8).fill(0),owned:towers.map((_,i)=>i<4),buff:buffs.map(()=>0),runes:[0,3,9],maps:{},wins:[],runs:0,progress:0,rate:0,time:Date.now(),mode:1,speed:1,auto:-1}
+ return {meteorTwin:false,meteorRadius:0,meteorFire:0,capacity:towers.map((_,i)=>baseCapacity(i)),mapVersion:2,evolved:Array(8).fill(false),talent:talents(),gold:0,cores:2,open:0,best:-1,level:0,lv:Array(8).fill(0),skills:Array(8).fill(0),owned:towers.map((_,i)=>i<4),buff:buffs.map(()=>0),runes:[0,3,9],maps:{},wins:[],runs:0,progress:0,rate:0,time:Date.now(),mode:1,speed:1,auto:-1}
 }
 
 function buildable(n,x,y){
@@ -146,7 +146,7 @@ const variants=[
  ['熔核','直接伤害附加 4 秒燃烧，最低每秒 80%'],
  ['极夜','每四击冻结 1.2 秒，首领除外'],
  ['天链','每次放电附带 4 秒易伤，受到直击 +30%'],
- ['天崩','每三击引发陨爆，半径 ×1.6，伤害翻倍'],
+ ['天崩','全域陨击 · 射程为地图对角线的 92%，优先首领与密集怪群。基础间隔 9 秒，单发 8 倍星陨伤害，每第三击伤害再翻倍。'],
  ['噬生','对中毒敌人追加最大生命 12% 的伤害，首领 1%'],
  ['日冕','锁定精英或首领时造成三倍伤害并扩束'],
  ['龙卷','每三击产生涡流，将非首领拖回 70 像素']

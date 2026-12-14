@@ -53,7 +53,12 @@ function movePan(e){
 function beginFrame(){
  c=ctx
  const s=view.z/scaleAt(view.n)
- c.setTransform(s,0,0,s,-view.x*s,-view.y*s)
+ // Real-time recoil keeps the same duration at every game speed.
+ const q=b?.quake,t=q?(performance.now()-q.start)/240:1
+ const amp=t>=1||!document.getElementById('shake').checked?0:q.strength*(1-t)**2
+ const dx=amp*Math.sin(t*31),dy=amp*Math.cos(t*38)
+ const pad=1+2*amp/H
+ c.setTransform(s*pad,0,0,s*pad,dx+(1-pad)*W/2-view.x*s*pad,dy+(1-pad)*H/2-view.y*s*pad)
  c.imageSmoothingEnabled=view.z<scaleAt(view.n)
  c.drawImage(bg,0,0)
  c.imageSmoothingEnabled=false
@@ -82,3 +87,7 @@ function locate(e){
 }
 mini.onpointerdown=e=>{mini.setPointerCapture(e.pointerId);locate(e)}
 mini.onpointermove=e=>{if(mini.hasPointerCapture(e.pointerId))locate(e)}
+const shakeToggle=document.getElementById('shake')
+shakeToggle.checked=!matchMedia('(prefers-reduced-motion: reduce)').matches
+try{if(localStorage.getItem('realm.shake')!==null)shakeToggle.checked=localStorage.getItem('realm.shake')==='1'}catch{}
+shakeToggle.onchange=()=>{try{localStorage.setItem('realm.shake',shakeToggle.checked?'1':'0')}catch{}}

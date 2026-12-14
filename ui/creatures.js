@@ -100,12 +100,12 @@ function drawMob(u,a){
  oval(x,y+30,46,12,'#0a3456aa');c.drawImage(pixelMobs,frame*28,t*28,28,28,x-52,y-52,104,104);word(x,y-25,'♛',29,'#ffe667')
  }else if(u.boss&&sheets.world){oval(x,y+25,39,11,'#1a1b3477');sprite('world',12+a,x,y-6+Math.round(Math.sin(frame*Math.PI/6)*3),82)}
  else c.drawImage(pixelMobs,frame*28,t*28,28,28,Math.round(x-size/2),Math.round(y-size/2),size,size)
- if(u.flash>b.time||u.freeze>b.time)disk(x,y,size*.34,u.freeze>b.time?'#b4faffaa':'#fffce997')
+ if(u.flash>b.time||u.freeze>b.time)disk(x,y,size*.34,u.freeze>b.time?'#b4faffaa':(u.flashColor||'#fffce9')+'98')
  if(u.cocoon>b.time||u.resist>b.time||u.dive>b.time){
  c.strokeStyle='#89ffff';c.lineWidth=2;c.beginPath();c.arc(x,y,size*.5,0,7);c.stroke()
  }
- if(u.burn>b.time||u.poison>b.time||u.mark>b.time||u.slow>b.time){
- c.fillStyle=u.burn>b.time?'#ff6427':u.poison>b.time?'#cbff55':u.mark>b.time?'#cb82ff':'#84efff'
+ if(u.scorch>b.time||u.burn>b.time||u.poison>b.time||u.mark>b.time||u.slow>b.time){
+ c.fillStyle=u.scorch>b.time||u.burn>b.time?'#ff6427':u.poison>b.time?'#cbff55':u.mark>b.time?'#cb82ff':'#84efff'
  c.fillRect(x-3,y-size*.44,6,4)
  }
  if(u.boss){

@@ -1,7 +1,10 @@
-function stats(p,i,n=p.level){
+function stats(p,i,n=p.level,index=0){
  let [, , ,d,c,r]=towers[i],s=p.skills[i],has=k=>p.runes.includes(i*3+k)
  let [a,h]=p.talent[i]
- return {a,h,damage:d*(1+p.lv[i]*.15)*(has(0)?1.45:1)*(s>=1?1.35:1),cool:c/(i===0?1+.06*a:1)/(has(1)?1.4:1),range:r*reachAt(n)*(has(2)?1.3:1)*(s>=3?1.35:1),s}
+ const meteor=i===4&&index<meteorLimit(p)
+ if(meteor){d*=8;c=9;r=.92*Math.hypot(worldW(n),worldH(n))/reachAt(n)}
+ const blast=meteor?(128+10*h+8*(p.meteorRadius||0))*[1,1.28,1.58,1.95][chapter(n)]*(s>=2?1.6:1):0
+ return {a,h,meteor,blast,fire:meteor?p.meteorFire||0:0,damage:d*(1+p.lv[i]*.15)*(has(0)?1.45:1)*(s>=1?1.35:1),cool:c/(i===0?1+.06*a:1)/(has(1)?1.4:1),range:r*reachAt(n)*(has(2)?1.3:1)*(s>=3?1.35:1),s}
 }
 const cost=l=>360+120*l
 function upgrade(p,i){
@@ -52,4 +55,35 @@ function expandCapacity(p,i){
 function legalLayout(p,n,items){
  const counts=towers.map(()=>0)
  return items.every(({i,x,y},j)=>p.owned[i]&&++counts[i]<=capacity(p,i)&&fits(n,x,y,items,j))
+}
+const firePrices=[8000,16000,30000,50000,80000]
+const scorchRate=level=>level?.05+.03*level:0
+function upgradeFire(p){
+ const price=firePrices[p.meteorFire]
+ if(!p.evolved[4]||!price||p.gold<price)return false
+ p.gold-=price;p.meteorFire++
+ return true
+}
+const meteorLimit=p=>!p.evolved[4]?0:p.meteorTwin?2:1
+const twin={stage:29,level:35,gold:350000,cores:12}
+const radiusPrices=[6000,12000,22000,36000,55000,80000,115000]
+function canBuyTwin(p){
+ return meteorLimit(p)===1&&p.wins.includes(twin.stage)&&p.lv[4]>=twin.level&&p.gold>=twin.gold&&p.cores>=twin.cores
+}
+function buyTwin(p){
+ if(!canBuyTwin(p))return false
+ p.gold-=twin.gold;p.cores-=twin.cores;p.meteorTwin=true
+ p.capacity[4]=Math.max(2,p.capacity[4])
+ return true
+}
+function upgradeRadius(p){
+ const cost=radiusPrices[p.meteorRadius]
+ if(!p.evolved[4]||!cost||p.gold<cost)return false
+ p.gold-=cost;p.meteorRadius++
+ return true
+}
+function towerOrdinal(items,i,j=items.length){
+ let count=0
+ for(let k=0;k<j;k++)if(items[k].i===i)count++
+ return count
 }

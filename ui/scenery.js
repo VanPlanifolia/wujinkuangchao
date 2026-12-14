@@ -60,9 +60,9 @@ function scenery(a,rand){
  edge.addColorStop(0,'#091d3100');edge.addColorStop(1,'#091d3159')
  c.fillStyle=edge;c.fillRect(0,0,W,H)
 }
-function turret(x,y,i,selected){
- if(sheets.towers)return pixelTower(x,y,i,selected)
- const col=towers[i][2],evo=p.evolved[i]
+function turret(x,y,i,selected,evolved){
+ if(sheets.towers)return pixelTower(x,y,i,selected,evolved)
+ const col=towers[i][2],evo=evolved
  const pulse=b?.guns.find(g=>g.x===x&&g.y===y)?.pulse||0
  c.save();c.translate(x,y)
  oval(3,14,31,13,'#16272d77')

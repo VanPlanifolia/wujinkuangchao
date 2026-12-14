@@ -16,12 +16,12 @@ function refresh(){
  hud();terrain(chapter(b?.demo?0:p.level));draw()
  $('tabs').innerHTML=['关卡','研究所','符文','收益增益','挂机设置','怪物情报','战报','存档 '+activeSlot].map((x,i)=>btn(x,'showPage('+i+')',false,i!==6&&(!!b||!!timer))).join('')
  $('bar').innerHTML='<div>'+[1,2,3,5].map(x=>btn('×'+x,'p.speed='+x+';refresh()',p.speed===x)).join('')+'</div><select onchange="p.mode=+this.value;save()">'+modes.map((x,i)=>'<option value="'+i+'" '+(p.mode===i?'selected':'')+'>'+x+'</option>').join('')+'</select>'+(b||timer?btn(b?'结束并结算':'停止挂机','stopRun()'):btn('像素演示','demo()')+'<button class="start" onclick="start()">▶　开始战斗</button>')
- let t=towers[chosen],s=stats(p,chosen)
+ let t=towers[chosen],s=stats(p,chosen,p.level,towerOrdinal(layout(),chosen))
  $('panel').innerHTML=b?'<div id="meters">'+report(summary(b))+'</div><div id="live"></div>':
- '<div class="row"><h3>战前布阵</h3><b>'+'已布 '+layout().length+' 座'+'</b></div><div class="grid">'+towers.map((x,i)=>'<button class="tile '+(chosen===i?'on':'')+'" onclick="'+(p.owned[i]?'chosen='+i+';focus=-1;refresh()':'showPage(1)')+'">'+towerIcon(i)+' '+towerName(p,i)+(p.owned[i]?'<sup> '+layout().filter(o=>o.i===i).length+'/'+capacity(p,i)+'</sup>':'')+'<small>'+(p.owned[i]?'Lv.'+p.lv[i]+' · '+x[6]:'◆ 3 解锁')+'</small></button>').join('')+'</div><hr><b>'+towerName(p,chosen)+'塔</b>　'+btn('强化 '+cost(p.lv[chosen]),'levelUp('+chosen+',1)',false,p.gold<cost(p.lv[chosen]))+'<p>伤害 '+s.damage.toFixed(1)+' · 间隔 '+s.cool.toFixed(2)+'s · 射程 '+Math.round(s.range)+'</p>'+capacityButton(chosen)+btn('清空','p.maps[p.level]=[];refresh()')+'<p>克制 '+families[counters[chosen][0]]+' ×1.7 · 受制于 '+families[counters[chosen][1]]+' ×0.48<br>'+(p.level>=30?'每岛可建多塔 · 虚线内自由布阵':'塔基须在道路外')+'<br>拖动移位 · 同种点撤 · 每种独立扩建</p>'
+ '<div class="row"><h3>战前布阵</h3><b>'+'已布 '+layout().length+' 座'+'</b></div><div class="grid">'+towers.map((x,i)=>'<button class="tile '+(chosen===i?'on':'')+'" onclick="'+(p.owned[i]?'chosen='+i+';focus=-1;refresh()':'showPage(1)')+'">'+towerIcon(i)+' '+(i===4&&p.evolved[i]?'星陨系':towerName(p,i))+(p.owned[i]?'<sup> '+layout().filter(o=>o.i===i).length+'/'+capacity(p,i)+'</sup>':'')+'<small>'+(p.owned[i]?'Lv.'+p.lv[i]+' · '+(i===4&&p.evolved[i]?'天崩上限 '+meteorLimit(p):x[6]):'◆ 3 解锁')+'</small></button>').join('')+'</div><hr><b>'+(chosen===4&&p.evolved[4]?(s.meteor?'天崩':'普通星陨'):towerName(p,chosen))+'塔</b>　'+btn('强化 '+cost(p.lv[chosen]),'levelUp('+chosen+',1)',false,p.gold<cost(p.lv[chosen]))+'<p>伤害 '+s.damage.toFixed(1)+' · 间隔 '+s.cool.toFixed(2)+'s · 射程 '+Math.round(s.range)+'</p>'+capacityButton(chosen)+btn('清空','p.maps[p.level]=[];refresh()')+'<p>克制 '+families[counters[chosen][0]]+' ×1.7 · 受制于 '+families[counters[chosen][1]]+' ×0.48<br>'+(p.level>=30?'每岛可建多塔 · 虚线内自由布阵':'塔基须在道路外')+'<br>拖动移位 · 同种点撤 · 每种独立扩建</p>'
  if(!b&&!timer)document.dispatchEvent(new Event('boardready'))
  paintIcons()
- if(b?.demo)$('bar').innerHTML='<b>像素演示 · 六大族群与首领</b>'+btn('退出演示','endDemo()')
+ if(b?.demo)$('bar').innerHTML=(b.showMeteor?'<b>天崩 · 满级熔岩余烬 · 9 秒间隔</b>':'<b>像素演示 · 六大族群与首领</b>')+btn('退出演示','endDemo()')
  if(timer)$('panel').innerHTML='<h2>已结算</h2>即将自动开始下一局'+report(p.lastReport)
 }
 function point(e){
@@ -60,14 +60,19 @@ canvas.onpointerup=e=>{
  else focus=a.push({x,y,i:chosen})-1
  refresh()
 }
+function openMeteorStudy(){
+ showPage(1)
+ $('meteorStudy').scrollIntoView({block:'center'})
+}
 function capacityButton(i){
  const price=expansionCost(p,i),current=capacity(p,i)
+ if(i===4&&p.evolved[4])return '<small>天崩上限 '+meteorLimit(p)+' 座 · 星陨系共 '+current+' 座</small><div>'+btn('天崩研究','openMeteorStudy()')+btn(Number.isFinite(price)?'普通星陨 +1 · '+price.toLocaleString()+' 金币':'普通塔位已满','buyCapacity(4)',false,!Number.isFinite(price)||p.gold<price)+'</div>'
  return '<div class="row"><small>上限 '+current+' 座</small>'+btn(Number.isFinite(price)?'扩至 '+(current+1)+' 座 · '+price.toLocaleString()+' 金币':'已达上限','buyCapacity('+i+')',false,!Number.isFinite(price)||p.gold<price)+'</div>'
 }
 function buyCapacity(i){
  if(!b&&!timer&&expandCapacity(p,i)){
  update()
- note(towerName(p,i)+'已永久扩建，所有地图可部署 '+capacity(p,i)+' 座。')
+ note((i===4?'星陨系':towerName(p,i))+'已永久扩建，所有地图可部署 '+capacity(p,i)+' 座。')
  }
 }
 function levelUp(i,n){while(n--&&upgrade(p,i)){}update()}
@@ -105,6 +110,7 @@ function showPage(j){
  }
  }
  if(p.owned[i])html+=capacityButton(i)+evolutionCard(i)
+ else if(i===4)html+=btn('预览天崩 · 满级余烬','demo(true)')
  html+=(s===4?'已觉醒':btn('◆ '+k+' '+(p.owned[i]?t[7+s]:'解锁防御塔'),'research('+i+','+k+')',false,p.cores<k))+'</div>'
  })
  html+='</div>'
@@ -132,12 +138,20 @@ function showPage(j){
  if(!modal.open)modal.showModal()
  if(j===5){inspectMob(roster(p.level)[0]);animateBook()}
 }
-function demo(){
+function demo(meteor=false){
  if(b||timer)return
+ modal.close()
  const settings=fresh()
  settings.evolved[1]=settings.evolved[3]=true
  settings.talent[1][0]=3
  b=battle(settings,0,[[0,59,206],[1,483,463],[2,626,213],[3,1050,352],[1,59,434],[3,483,263]].map(([i,x,y])=>({i,x,y})))
+ if(meteor){
+ settings.owned[4]=settings.evolved[4]=true
+ settings.talent[4]=[3,2];settings.meteorFire=5;settings.meteorRadius=7
+ b=battle(settings,0,[{i:4,x:887,y:295}])
+ b.guns[0].ready=4
+ b.showMeteor=true
+ }
  b.demo=true;b.total=640
  preview=null;focus=-1;last=performance.now();acc=0
  refresh()

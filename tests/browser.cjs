@@ -104,6 +104,27 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
  await run("endDemo();if(window.snapshot!==JSON.stringify({...p,time:0}))throw Error('demo changed save');'demo isolation OK'")
  await run("showPage(5);animateBook();document.querySelectorAll('[data-mob]').length")
  await shot('book')
+ await run("modal.close();showPage(1);modal.querySelector('[onclick*=demo]').click();while(b.time<4.64)step(b,.05);last=performance.now();tick();b.meteors.length")
+ await shot('meteor-flight')
+ await run("while(b.time<5.1)step(b,.05);last=performance.now();tick();b.rows[4].hits")
+ await shot('meteor-impact')
+ await run(`(()=>{
+ if(!b.quake)throw Error('no impact shake')
+ const enabled=shakeToggle.checked
+ for(let elapsed of [0,80]){
+  shakeToggle.checked=true;b.quake.start=performance.now()-elapsed;beginFrame()
+  const m=ctx.getTransform()
+  if(!(m.a>1&&m.a<1.02))throw Error('shake scale')
+  shakeToggle.checked=false;beginFrame()
+  if(ctx.getTransform().a!==1)throw Error('shake off')
+ }
+ shakeToggle.checked=enabled
+ b.quake.start=performance.now()-300;beginFrame()
+ if(ctx.getTransform().a!==1)throw Error('shake decay')
+ return 'shake and reduced motion OK'
+ })()`)
+ await run("while(b.time<6.4)step(b,.05);draw();if(!b.rows[4].dot)throw Error('missing burn');endDemo();'meteor OK'")
+
  await run("modal.close()")
  await run(`(()=>{
  const saved=JSON.stringify(p)
@@ -111,11 +132,26 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
  p.owned.fill(true);p.lv.fill(12);p.cores=32
  for(let i=0;i<8;i++){p.talent[i]=[3,2];evolve(i)}
  start()
+ b=null;showPage(1)
+ const fireButton=modal.querySelector('[onclick*=upgradeFire]')
+ if(!fireButton)throw Error('missing fire upgrade')
+ p.gold=8000;showPage(1);modal.querySelector('[onclick*=upgradeFire]').click()
+ if(p.meteorFire!==1||loadGame().meteorFire!==1||p.gold!==0)throw Error('fire save')
+ modal.close()
+ chosen=4;refresh();openMeteorStudy()
+ p.gold=6000;update()
+ modal.querySelector('[onclick*=upgradeRadius]').click()
+ if(loadGame().meteorRadius!==1)throw Error('radius not saved')
+ p.gold=350000;p.cores=12;p.lv[4]=35;p.wins=[29];update()
+ modal.querySelector('[onclick*=buyTwin]').click()
+ if(!loadGame().meteorTwin||capacity(p,4)!==2)throw Error('second meteor')
+ modal.close();chosen=0
  const seen=new Set()
  for(let i=0;i<8;i++){
  p.maps[29]=relocate(29,[{i,x:70,y:routes[29][0][1]+70}]);start()
  for(let j=0;j<180;j++){
  step(b,.05)
+ if(i===4&&b.meteors.length){draw();seen.add(4)}
  for(const e of b.fx)if(!seen.has(e.g.i)){attackFx(e);seen.add(e.g.i)}
  }
  }
@@ -146,6 +182,31 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
  if(p.talent[0][1]!==1)throw Error('train')
  modal.close();Object.assign(p,JSON.parse(saved));refresh()
  return 'placement and talent OK'
+ })()`)
+ await run(`(()=>{
+ const game=battle(p,0,[])
+ b=game
+ for(let i=0;i<8;i++){
+  const x=150+(i%4)*265,y=165+Math.floor(i/4)*300
+  const g={i,x:x-90,y:y+64}
+  const points=[[x,y],[x+33,y-32],[x-38,y+24],[x+35,y+38]]
+  b.fx.push({x,y,g,start:-.15,end:.26,radius:82,points,amount:135,ult:false})
+  for(let k=0;k<6;k++){
+   const u={x:x-90+36*k,y:y+108,d:k,type:breed.indexOf(k),hp:1}
+   hurt(b,u,i,1);leaveMark(b,u)
+  }
+ }
+ if(b.marks.size!==48)throw Error('missing residue')
+ draw();window.testMarks=b;b=null;return '48 residue types OK'
+ })()`)
+ await shot('tower-effects')
+ await run(`(()=>{
+ b=window.testMarks;delete window.testMarks
+ for(let k=0;k<700;k++)leaveMark(b,{x:k*16,y:12,type:0,finish:2})
+ if(b.marks.size!==360)throw Error('residue limit')
+ b.time=8;drawRemains()
+ if(b.marks.size)throw Error('residue expiration')
+ b=null;refresh();return 'residue cleanup OK'
  })()`)
  await run("for(let i=0;i<6;i++){showPage(i);modal.close()} p.mode=2;start();tick();while(!b.done)step(b,.05);finish(false);[p.gold,p.level,p.cores]")
  await wait(2500)

@@ -35,14 +35,17 @@ function draw(){
  beginFrame();overview()
  let a=chapter(b?.demo?0:p.level)
  if(a===3)currentMarkers(p.level)
+ if(b){drawRemains();drawMeteors(true)}
  layout().forEach(({x,y,i},j)=>{
- turret(x,y,i,j===focus)
- if(!b&&j===focus){disk(x,y,stats(p,i).range,'#fffacd24');c.strokeStyle='#fff5ac';c.stroke()}
+ const rank=towerOrdinal(layout(),i,j)
+ turret(x,y,i,j===focus,i===4?rank<meteorLimit(p):p.evolved[i])
+ if(!b&&j===focus){disk(x,y,stats(p,i,p.level,rank).range,'#fffacd24');c.strokeStyle='#fff5ac';c.stroke()}
  })
  if(!b&&preview){
  let {x,y,i}=preview
- disk(x,y,stats(p,i).range,'#fffacd32');c.strokeStyle='#fff5ac';c.stroke()
- if(valid(x,y,drag)&&sheets.towers)pixelTower(x,y,i,true)
+ const rank=towerOrdinal(layout(),i,drag<0?layout().length:drag)
+ disk(x,y,stats(p,i,p.level,rank).range,'#fffacd32');c.strokeStyle='#fff5ac';c.stroke()
+ if(valid(x,y,drag)&&sheets.towers)pixelTower(x,y,i,true,i===4?rank<meteorLimit(p):p.evolved[i])
  else disk(x,y,26,valid(x,y,drag)?towers[i][2]:'#e76756')
  }
  if(!b)return
@@ -55,6 +58,7 @@ function draw(){
  }
  drawDebris()
  pixelEffects()
+ drawMeteors(false)
  if(boss)drawMob(boss,a)
 }
 function lagoon(n){

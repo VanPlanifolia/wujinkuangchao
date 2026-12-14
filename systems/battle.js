@@ -4,14 +4,14 @@ function battle(p,n,layout){
  let [x,y]=points[j-1],[a,b]=points[j],len=Math.hypot(a-x,b-y)
  for(let h=0;h<len;h++)path.push([x+(a-x)*h/len,y+(b-y)*h/len,(a-x)/len,(b-y)/len])
  }
- let guns=[]
- layout.forEach(({i,x,y})=>{
- let st=stats(p,i,n),reach=[]
+ let guns=[],skyCount=0
+ layout.forEach(({i,x,y},j)=>{
+ let st=stats(p,i,n,towerOrdinal(layout,i,j)),reach=[]
  path.forEach(([a,b],k)=>{if((x-a)**2+(y-b)**2<=(st.range+22)**2)reach.push(k)})
- guns.push({evo:p.evolved[i],...st,i,x,y,ready:0,shots:0,lo:reach[0],hi:reach.at(-1)})
+ guns.push({evo:i===4?st.meteor:p.evolved[i],...st,i,x,y,ready:st.meteor?1.5+skyCount++*1.05:0,shots:0,lo:reach[0],hi:reach.at(-1)})
  })
  let rows=towers.map(()=>({total:0,dot:0,kills:0,shots:0,hits:0,elite:0,reactions:0,control:0,peak:0}))
- return {pool:roster(n),rows,leaks:0,n,path,guns,time:0,hp:100,sent:0,kills:0,elite:0,boss:0,units:[],debris:[],fx:[],done:false,win:false,total:count(n)}
+ return {pool:roster(n),rows,leaks:0,n,path,guns,time:0,hp:100,sent:0,kills:0,elite:0,boss:0,units:[],marks:new Map(),meteors:[],debris:[],fx:[],done:false,win:false,total:count(n)}
 }
 function spawn(b,j){
  let a=chapter(b.n),boss=b.n%10===9&&j===Math.floor(b.total*.68),elite=j%83===82&&!boss
@@ -31,7 +31,10 @@ function hurt(b,u,i,d,dot=false){
  else {r.hits++;r.peak=Math.max(r.peak,v)}
  if(u.boss||u.elite)r.elite+=v
  u.hp-=v
- if(u.hp<=0)r.kills++
+ if(u.hp<=0){
+  r.kills++
+  u.finish=i===4&&dot?1:i
+ }
 }
 function step(b,dt,visual=true){
  if(b.done)return
@@ -39,12 +42,14 @@ function step(b,dt,visual=true){
  b.debris=b.debris.filter(e=>b.time-e.start<.32)
  let f=Math.min(1,b.time/(b.demo?32:duration)),target=Math.floor(b.total*(.35*f+.65*f*f)+.00001)
  while(b.sent<target)spawn(b,b.sent++)
+ b.meteors=b.meteors.filter(e=>b.time<=e.end+1e-8)
+ const fields=b.meteors.filter(e=>e.impacted&&e.dps)
  let bins=[]
  for(let u of b.units){
  if(u.burn>b.time)hurt(b,u,1,u.fire*dt,true)
  if(u.poison>b.time)hurt(b,u,5,u.dot*dt,true)
  if(u.hp<=0)continue
- if((u.type===4||u.type===18)&&!(u.burn>b.time||u.poison>b.time))u.hp=Math.min(u.max,u.hp+u.max*(u.type===18?.05:.015)*dt)
+ if((u.type===4||u.type===18)&&!(u.burn>b.time||u.scorch>b.time||u.poison>b.time))u.hp=Math.min(u.max,u.hp+u.max*(u.type===18?.05:.015)*dt)
  let speed=1
  if(u.type===15&&b.time%3<.6&&u.slow<=b.time)speed=1.55
  if(u.type===1&&b.time%4<.6&&u.slow<=b.time)speed=1.35
@@ -55,10 +60,28 @@ function step(b,dt,visual=true){
  if(u.d>=b.path.length){b.hp-=u.boss?100:u.elite?6:1;u.leak=true;b.leaks++;continue}
  let [x,y,h,v]=b.path[u.d|0]
  u.x=x-v*u.off;u.y=y+h*u.off
+ if(fields.length&&u.type!==21&&!(u.washUntil>b.time)){
+ let heat=0
+ for(const e of fields)if((u.x-e.x)**2+(u.y-e.y)**2<=e.radius**2)heat=Math.max(heat,e.dps)
+ if(heat){
+ u.scorch=b.time+dt*1.5
+ hurt(b,u,4,heat*dt*(u.type===12?2:1),true)
+ if(u.hp<=0)continue
+ }
+ }
  ;(bins[u.d>>5]??=[]).push(u)
  }
  b.fx=b.fx.filter(e=>e.end>b.time)
  for(let g of b.guns){
+ if(g.meteor){
+ g.ready-=dt
+ if(g.pending&&b.time+1e-8>=g.pending.at){
+  impactMeteor(b,g.pending,visual)
+  g.pending=null
+ }
+ if(!g.pending&&g.ready<=1e-8)launchMeteor(b,g)
+ continue
+ }
  if((g.ready-=dt)>0)continue
  let i=g.i,hit=null,score=-1
  for(let k=g.hi>>5;k>=g.lo>>5;k--){
@@ -73,14 +96,14 @@ function step(b,dt,visual=true){
  g.ready+=g.cool
  let ult=++g.shots%6===0&&g.s>=4
  b.rows[i].shots++
- const surge=g.evo&&g.shots%3===0,wide=surge&&(i===0||i===4)||g.evo&&i===6&&(hit.boss||hit.elite)
+ const surge=g.evo&&g.shots%3===0,wide=surge&&i===0||g.evo&&i===6&&(hit.boss||hit.elite)
  let radius=[34,62,63,125,100,76,30,54][i]*(g.s>=2?1.6:1)*(ult?3:1)
  let cap=[3,60,45,14,120,60,2,40][i]*(g.s>=2?2:1)*(ult?5:1)
  radius+=[0,6,0,10,10,0,0,6][i]*g.h
  radius*=[1,1.28,1.58,1.95][chapter(b.n)]
  cap=Math.ceil(cap*(1+b.n*.06))
  cap+=[2*g.h,0,0,4*g.a,0,0,g.h,0][i]
- if(wide){radius*=i===4?1.6:2;cap*=2}
+ if(wide){radius*=2;cap*=2}
  let proc=''
  const points=[],before=b.rows[i].total
  function damage(u){
@@ -102,12 +125,11 @@ function step(b,dt,visual=true){
  if(g.evo){
  if(i===2&&g.shots%4===0&&!u.boss&&u.type!==19)u.freeze=b.time+1.2
  if(i===3)u.mark=b.time+4
- if(i===4&&wide)d*=2
  if(i===5&&u.poison>b.time)d+=u.max*(u.boss?.01:.12)
  if(i===6&&(u.boss||u.elite))d*=3
  }
  hurt(b,u,i,d)
- if(visual){u.flash=b.time+.11;if(points.length<12)points.push([u.x,u.y])}
+ if(visual){u.flash=b.time+.11;u.flashColor=towers[i][2];if(points.length<12)points.push([u.x,u.y])}
  const push=i===7&&!u.boss&&![3,6,14].includes(u.type)
  if(i===2||push)b.rows[i].control++
  if(i===1&&g.a&&u.type!==21){u.burn=b.time+(g.evo?4:2);u.fire=d*(u.type===12?2:1)*Math.max(g.evo?.8:0,.12*g.a)}
@@ -129,13 +151,13 @@ function step(b,dt,visual=true){
  }}
  if(visual){
  g.pulse=b.time+.2
- b.fx.push({g,x:hit.x,y:hit.y,points,proc,radius,ult:ult||wide||surge,amount:b.rows[i].total-before,end:b.time+.38})
+ b.fx.push({g,x:hit.x,y:hit.y,points,proc,radius,ult:ult||wide||surge,amount:b.rows[i].total-before,start:b.time,end:b.time+[.27,.52,.55,.32,.57,.65,.36,.6][i]})
  }
  }
  b.units=b.units.filter(u=>{
  if(u.leak)return false
  if(u.hp>0)return true
- if(visual&&typeof burst==="function")burst(b,u)
+ if(visual&&typeof burst==='function')burst(b,u)
  b.kills++;if(u.elite)b.elite++;if(u.boss)b.boss++
  return false
  })
@@ -154,7 +176,7 @@ function traitMultiplier(u,i,t,splash,d){
  return i===0&&!(u.mark>t)?.7:1
  case 8:return splash&&u.slow<=t?.8:1
  case 9:
- if(i===6||u.burn>t)u.melt=t+4
+ if(i===6||u.burn>t||u.scorch>t)u.melt=t+4
  return u.melt>t?1:.8
  case 10:return i===1?1.3:1
  case 11:return u.hp<u.max*.4&&u.poison<=t?.75:1
@@ -192,7 +214,7 @@ function traitMultiplier(u,i,t,splash,d){
 }
 function specialMove(u,t,dt){
  switch(u.type){
- case 25:if(!u.used&&u.hp<u.max*.5){u.used=true;if(!(u.burn>t))u.hp+=u.max*.2}break
+ case 25:if(!u.used&&u.hp<u.max*.5){u.used=true;if(!(u.burn>t||u.scorch>t))u.hp+=u.max*.2}break
  case 26:if(u.slow>t)u.haste=0;return 1+.05*(u.haste||0)
  case 30:return t%5<.8&&!(u.pinned>t)?1.55:1
  case 34:return u.rush>t&&u.poison<=t?1.35:1
@@ -204,10 +226,62 @@ function specialMove(u,t,dt){
  if(u.slow>t)u.rush=-1
  return u.rush>t?1.7:1
  case 41:if(!u.wash)u.wash=t+3
- if(t>=u.wash){u.burn=0;u.wash=t+3}break
+ if(t>=u.wash){u.burn=0;u.washUntil=t+.5;u.wash=t+3}break
  case 42:if(u.hp<u.max*.5&&u.poison<=t)u.hp+=u.max*.04*dt;break
  case 43:if(u.strikes>=3&&!u.used){u.used=true;if(!(u.burn>t||u.poison>t))u.hp=Math.min(u.max,u.hp+.15*u.max)}break
  case 44:return u.rush>t&&u.slow<=t?1.4:1
  }
  return 1
+}
+// Predict the position at impact, then compare neighbouring clusters in world space.
+const flightSeconds=.9
+function launchMeteor(b,g){
+ const shot=g.shots+1,heavy=shot%3===0,awakened=g.s>=4&&shot%6===0
+ const radius=g.blast*(heavy?1.25:1)*(awakened?2:1)
+ const cells=new Map(),gap=radius*.48
+ let boss
+ for(const u of b.units){
+  if(u.leak||u.hp<=0)continue
+  const speed=u.freeze>b.time?0:u.slow>b.time?u.chill:1
+  const point=b.path[Math.min(b.path.length-1,Math.floor(u.d+flightSeconds*u.v*speed))]
+  const [x,y]=point
+  if((x-g.x)**2+(y-g.y)**2>g.range**2)continue
+  if(u.boss){boss={x,y};break}
+  const key=Math.floor(y/gap)*100+Math.floor(x/gap)
+  if(!cells.has(key))cells.set(key,{x,y,weight:0,advance:u.d})
+  cells.get(key).weight+=u.elite?5:1
+ }
+ let target=boss,best=0
+ if(!boss)for(const spot of cells.values()){
+  let score=0
+  for(const other of cells.values()){
+   if((spot.x-other.x)**2+(spot.y-other.y)**2<=radius**2)score+=other.weight
+  }
+  score*=1+.45*spot.advance/b.path.length
+  if(score>best){target=spot;best=score}
+ }
+ if(!target)return
+ g.ready=g.cool;g.shots=shot;g.pulse=b.time+.2;b.rows[4].shots++
+ const at=b.time+flightSeconds
+ g.pending={g,x:target.x,y:target.y,at,radius,heavy,awakened,end:at+(g.fire?4:1.1),
+  dps:g.damage*scorchRate(g.fire),power:g.damage*(heavy?2:1)*(awakened?3:1)}
+ b.meteors.push(g.pending)
+}
+function impactMeteor(b,e,visual){
+ e.impacted=true
+ if(visual)b.quake={start:performance.now(),strength:e.heavy?4:2.8}
+ const before=b.rows[4].total
+ for(const u of b.units){
+  if(u.leak||u.hp<=0)continue
+  const d2=(u.x-e.x)**2+(u.y-e.y)**2
+  if(d2>e.radius**2)continue
+  const f=u.boss?-1:family[u.type]
+  let d=e.power*(f===2?1.7*(1+.15*e.g.a):f===1?.48:1)
+  if(!u.boss)d*=traitMultiplier(u,4,b.time,d2>48**2,d)
+  if(u.mark>b.time)d*=1.3
+  if(u.freeze>b.time){d*=2.5;u.freeze=0;b.rows[4].reactions++;e.shattered=true}
+  hurt(b,u,4,d)
+  if(visual){u.flash=b.time+.14;u.flashColor='#ff9e48'}
+ }
+ e.amount=b.rows[4].total-before
 }
