@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>无尽守域 · 放置塔防</title><link rel="stylesheet" href="ui/style.css">
+<body><header><strong><em>♜</em> 无尽守域</strong><nav id="tabs"></nav><b id="wallet"></b></header>
+<main><section><div id="info"></div><div id="viewport"><canvas width="1120" height="640" id="map"></canvas><canvas id="mini" width="196" height="112" hidden></canvas></div>
+<div id="camera"><span id="scaleReadout"></span><small>滚轮缩放 · 拖动空地平移</small><div><button onclick="zoom(1/1.25)">−</button><button onclick="zoom(1/view.z)">全图</button><button onclick="zoom(1.25)">＋</button><button onclick="zoom(scaleAt(view.n)/view.z)">原比例</button></div></div><div id="bar"></div><div id="log"></div></section><aside id="panel"></aside></main>
+<dialog id="modal"></dialog>
+<script src="data/config.js"></script><script src="systems/economy.js"></script><script src="systems/battle.js"></script><script src="systems/save.js"></script><script src="ui/render.js"></script><script src="ui/effects.js"></script><script src="ui/creatures.js"></script><script src="ui/scenery.js"></script><script src="ui/report.js"></script><script src="ui/slots.js"></script><script src="ui/pixel.js"></script><script src="ui/camera.js"></script><script src="dev/planner.js"></script><script src="ui/app.js"></script></body></html>
