@@ -1,0 +1,70 @@
+.phone,#rotate,#navExtras{display:none}
+@media (pointer:coarse) and (max-width:600px) and (orientation:portrait){
+ #rotate{display:grid;position:fixed;inset:0;place-content:center;text-align:center;background:#10252d;color:#ffda91;z-index:90}
+ #rotate span{font-size:64px}
+ body{overflow:hidden}
+ #settlement[open]{visibility:hidden}
+ #settlement::backdrop{background:transparent}
+}
+.mobile{--h:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));--left:max(4px,env(safe-area-inset-left));--right:max(4px,env(safe-area-inset-right));padding:env(safe-area-inset-top) var(--right) env(safe-area-inset-bottom) var(--left);min-height:100dvh;font-size:14px;-webkit-text-size-adjust:100%}
+.mobile:has(main:not([hidden])){overflow:hidden;overscroll-behavior:none}
+.mobile main{display:grid;height:var(--h);grid-template-columns:78px minmax(0,1fr) 92px;grid-template-rows:100%;gap:4px;user-select:none;-webkit-user-select:none}
+.mobile section{grid-area:1/2;position:relative;display:grid;grid-template-rows:28px minmax(0,1fr);align-self:stretch;border:0;outline:none;box-shadow:none;background:#091920}
+.mobile #viewport{align-self:center;justify-self:center;width:min(100%,calc((var(--h) - 28px)*1.75))}
+.mobile #map{border:0}
+.mobile #info{padding:0 5px;white-space:nowrap;flex-wrap:nowrap;font-size:clamp(11px,1.55vw,14px);gap:2px;overflow:hidden}
+.mobile #info b{overflow:hidden;text-overflow:ellipsis;min-width:46px}
+.mobile #camera,.mobile #bar,.mobile #log,.mobile header strong,.mobile main:not([hidden]) #panel,.mobile:has(main:not([hidden])) header{display:none}
+.mobile #log.visible{display:block;position:absolute;bottom:8px;justify-self:center;background:#08191eea;color:#ffe7ad;padding:5px 10px;pointer-events:none;border-radius:6px}
+.mobile .phone{display:flex;flex-direction:column;gap:4px;overflow:auto;scrollbar-width:none;padding:4px 0}
+.mobile #tools{grid-area:1/1}
+.mobile #deck{grid-area:1/3}
+.mobile .phone button{margin:0;min-height:36px;padding:3px;width:100%;font-size:13px;touch-action:manipulation;flex-shrink:0}
+.mobile #tools button{flex:1 0 32px;min-height:32px}
+.mobile #tools button:nth-child(4),.mobile #tools button:nth-child(6){font-size:20px;line-height:1}
+.mobile #cancelEdit,.mobile #details{color:#ffe39e;border-color:#a48d5b}
+.mobile #quick{flex:1;overflow:auto;scrollbar-width:thin}
+.mobile #quick button{margin-bottom:4px;background:linear-gradient(140deg,#28454b,#182f3a)}
+.mobile #quick button.on{background:#54452d}
+.mobile #quick canvas{display:block;margin:auto;width:36px;height:36px}
+.mobile #actions{display:grid;gap:5px;padding-bottom:3px}
+.mobile #actions .start{min-width:0;font-size:15px;min-height:42px}
+.mobile #shade{display:none}
+.mobile[data-drawer="nav"] main #shade,.mobile[data-drawer="stats"] main #shade{display:block;position:fixed;inset:0;z-index:7;background:#020b105e}
+.mobile[data-drawer="stats"] main:not([hidden]) #panel,.mobile[data-drawer="nav"]:has(main:not([hidden])) header{display:block;position:fixed;top:env(safe-area-inset-top);height:var(--h);z-index:8;overflow:auto;padding:10px;width:min(335px,70vw);right:var(--right)}
+.mobile #meters{max-height:none}
+.mobile[data-drawer="nav"]:has(main:not([hidden])) header{left:var(--left);right:auto;margin:0;width:265px}
+.mobile[data-drawer="nav"] #tabs{display:grid;grid-template-columns:1fr 1fr}
+.mobile[data-drawer="nav"] #tabs button{background:#203b44}
+.mobile header{padding:0;flex-wrap:nowrap;gap:3px;top:env(safe-area-inset-top)}
+.mobile #tabs{width:auto;flex:1;order:0;flex-wrap:nowrap;overflow:auto}
+.mobile #tabs button{padding:4px 8px;min-height:36px;flex:none}
+.mobile #wallet{font-size:12px;white-space:nowrap}
+.mobile .pageHeading{padding:2px 6px}
+.mobile .pageHeading h2{font-size:18px}
+.mobile #modal button{min-height:38px}
+.mobile .pageContent,.mobile #modal .card,.mobile .towerBanner{padding:10px}
+.mobile .studyLayout{grid-template-columns:clamp(145px,26vw,205px) minmax(0,1fr);gap:7px}
+.mobile .towerRail,.mobile #trait{position:sticky;top:47px;max-height:calc(var(--h) - 52px);overflow:auto;display:block;padding:4px}
+.mobile .towerRail button{display:flex;padding:2px;gap:3px}
+.mobile .towerRail canvas[data-tower]{width:32px;height:32px;margin:0}
+.mobile .towerBanner canvas[data-tower]{width:52px}
+.mobile .bookLayout{grid-template-columns:minmax(0,1fr) 42%;gap:6px}
+.mobile #trait{grid-row:auto;scroll-margin-top:50px}
+.mobile #portrait{width:62px}
+.mobile #settlement{max-height:calc(var(--h) - 12px);padding:8px 12px 0}
+.mobile .resultActions{padding:4px 0}
+.mobile .resultActions button{padding:6px 9px;min-width:0}
+
+.mobile[data-drawer="nav"] #navExtras{display:flex;margin-top:8px}
+.mobile #navExtras button{flex:1;padding:8px 2px}
+.mobile #actions button:first-child{color:#add8d3;font-size:12px}
+.mobile #quick button:last-child{font-size:12px}
+.mobile #quick button.on{border-color:#ffd17a}
+.mobile #quick button.on span{color:#ffd17a}
+.mobile #panel .tile{min-height:60px}
+.mobile #panel .tile canvas{width:32px;height:32px}
+@media(max-height:300px){
+ .mobile #tools button,.mobile #actions button{min-height:30px;flex-basis:30px}
+ .mobile #tools,.mobile #actions{gap:2px}
+}

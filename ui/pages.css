@@ -77,3 +77,5 @@ button:focus-visible{outline:3px solid #89eedc;outline-offset:2px}
 @media(max-width:760px){.mobGrid{grid-template-columns:repeat(auto-fill,minmax(106px,1fr))}}
 
 .formationStats{font-size:13px;color:#b7e6dc;padding:8px 0;border-bottom:1px solid #36545b}.packHelp p{max-width:76ch}
+#modal .deleteSlot{color:#ffb8ac;border-color:#97584f;background:#422b32}
+#modal .deleteSlot:hover{background:#783d40;color:white}

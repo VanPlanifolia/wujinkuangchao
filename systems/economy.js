@@ -13,18 +13,22 @@ function upgrade(p,i){
  return true
 }
 function reward(p,b){
- let n=b.n,w=b.win,f=b.time/duration,u=p.buff
+ let n=b.n,w=b.win,f=b.time/spawnSeconds(b.n),u=p.buff
  let value=b.kills*(1+.08*u[1])+b.elite*5*(1+.12*u[2])+b.boss*300*(1+.2*u[3])+400*Math.min(1,f)
- return Math.floor(value*1700/b.total*(1+n*.13+n*n*.009)*(1+.04*u[0])*(1+.08*u[9])*(w?1.3+.1*u[5]+(b.hp===100?.2+.1*u[6]:0):.78+.1*u[4]))
+ const payout=Math.floor(value*([1050,1200][n]??(n<10?1380:1700))/b.total*(1+n*.13+n*n*.009)*(1+.04*u[0])*(1+.08*u[9])*(w?1.3+.1*u[5]+(b.hp===100?.2+.1*u[6]:0):.78+.1*u[4]))
+ // A completed first defeat funds either the first unlock or an attack upgrade.
+ if(n===0&&b.done&&!w&&p.best<0&&!p.owned[1]&&!p.startAid)return Math.max(unlocks[1].gold,payout)
+ return payout
 }
 function settle(p,b){
  let n=b.n,g=reward(p,b),k=0
+ if(n===0&&b.done&&!b.win)p.startAid=true
  if(b.win){
  if(!p.wins.includes(n)){p.wins.push(n);k+=n%10===9?5:2}
  p.best=Math.max(n,p.best);p.open=Math.min(lastLevel,p.best+1)
- p.rate=Math.max(p.rate,g/Math.max(duration,b.time))
+ p.rate=Math.max(p.rate,g/Math.max(spawnSeconds(n),b.time))
  }
- p.progress+=b.win?1:Math.min(.9,b.time/duration)
+ p.progress+=b.win?1:Math.min(.9,b.time/spawnSeconds(b.n))
  if(p.progress>=6-p.buff[10]){p.progress-=6-p.buff[10];k++}
  p.runs++;p.gold+=g;p.cores+=k
  let before=p.lv[p.auto]
@@ -95,7 +99,21 @@ function learnVenom(p){
  if(!p.wins.includes(9)||!p.owned[9]||!fee||p.cores<fee)return false
  p.cores-=fee;p.venom++;return true
 }
-const vineCost=6
+const unlocks=[
+ {},{gold:650},{cores:5,gold:5900},{cores:9,gold:14500},
+ {cores:4},{cores:6},{cores:5},{cores:4},{cores:heroes[8].fee},{cores:heroes[9].fee}
+]
+function unlockLabel(i){
+ const {gold,cores}=unlocks[i]
+ return [gold&&'● '+gold.toLocaleString(),cores&&'◆ '+cores].filter(Boolean).join(' 或 ')
+}
+function unlockTower(p,i,currency){
+ const fee=unlocks[i]?.[currency]
+ if(!['gold','cores'].includes(currency)||!fee||p.owned[i]||p[currency]<fee||heroes[i]&&!heroReady(p,i))return false
+ p[currency]-=fee;p.owned[i]=true
+ if(i<=3&&p.runes.length<3&&!p.runes.includes(i*3))p.runes.push(i*3)
+ return true
+}
 const venomPaths=['venomPower','venomSpeed']
 function venomStats(p){
  return {perStack:10+2*(p.venomPower||0),hitsNeeded:10-(p.venomSpeed||0)}

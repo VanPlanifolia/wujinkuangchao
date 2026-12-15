@@ -108,7 +108,8 @@ pixelMobs.getContext('2d').drawImage(atlas,0,0,pixelMobs.width,pixelMobs.height)
 function drawMob(u,a){
  const {x,y}=u,t=u.boss?[1,16,14,38,71][a]:u.type
  const size=u.boss?68:u.elite?40:23+t%4*2
- const frame=Math.floor(u.d*.22+u.off+36)%12
+ const phase=(u.d*.22+u.off+36)%12
+ const frame=Math.floor(Math.floor(phase*graphics.frames/12)*12/graphics.frames)
  if(u.elite||u.boss){disk(x,y,size*.45,'#ffbc3dcc');word(x,y-size*.39,'♛',18,'#ffe985')}
  if(u.boss&&a>=3){
  oval(x,y+30,46,12,'#0a3456aa');c.drawImage(pixelMobs,frame*28,t*28,28,28,x-52,y-52,104,104);word(x,y-25,'♛',29,'#ffe667')

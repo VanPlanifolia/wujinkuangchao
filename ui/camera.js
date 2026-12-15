@@ -54,7 +54,7 @@ function beginFrame(){
  const s=view.z/scaleAt(view.n)
  // Real-time recoil keeps the same duration at every game speed.
  const q=b?.quake,t=q?(performance.now()-q.start)/240:1
- const amp=t>=1||!document.getElementById('shake').checked?0:q.strength*(1-t)**2
+ const amp=t>=1||!document.getElementById('shake').checked?0:graphics.shake*q.strength*(1-t)**2
  const dx=amp*Math.sin(t*31),dy=amp*Math.cos(t*38)
  const pad=1+2*amp/H
  c.setTransform(s*pad,0,0,s*pad,dx+(1-pad)*W/2-view.x*s*pad,dy+(1-pad)*H/2-view.y*s*pad)

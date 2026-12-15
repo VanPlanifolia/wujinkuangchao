@@ -7,10 +7,15 @@ for(let n=0;n<=lastLevel;n++){
  while(!b.done){step(b,.05,false);peak=Math.max(peak,b.units.length)}
  let {g}=settle(p,b)
  assert(g>0)
- const next=[1,3,2,0,1,3].find((i,k)=>n>=[7,12,16,20,24,31][k]&&p.capacity[i]<(k<4?3:4))
- if(next===undefined||expandCapacity(p,next)){
-  while(upgrade(p,p.lv.indexOf(Math.min(...p.lv.slice(0,4))))){}
+ for(const i of [1,2,3])if(!p.owned[i]){
+  if(!unlockTower(p,i,'cores'))unlockTower(p,i,'gold')
+  if(!p.owned[i])break
  }
+ const next=[[2,2,5],[3,2,8],[1,3,10],[3,3,12],[2,3,16],[0,3,20],[1,4,24],[3,4,31]].find(([i,q,start])=>n>=start&&p.owned[i]&&p.capacity[i]<q)?.[0]
+ if(next===undefined||expandCapacity(p,next)){
+  while(upgrade(p,p.lv.indexOf(Math.min(...p.lv.slice(0,4).filter((_,i)=>p.owned[i]))))){}
+ }
+ if(!b.win)console.log("retry",label(n),tries,b.kills,g,p.lv.slice(0,4))
  if(b.win){console.log(label(n),tries,p.lv[0],totalCapacity(p),b.hp);break}
  assert(tries<6,label(n))
  }

@@ -1,6 +1,7 @@
 let study=0,swapSlot=-1,bookMob=-1,bookFilter=-1,localOnly=false
 const battlefield=document.querySelector('main')
 function highlightPage(){
+ toggleDrawer()
  Array.from($('tabs').children).forEach((el,i)=>{
   const active=i===(modal.hidden?0:page+1)
   el.classList.toggle('on',active)

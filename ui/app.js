@@ -6,10 +6,10 @@ const btn=(txt,action,on=false,disabled=false)=>`<button class="${on?'on':''}" o
 const modes=['单局停止','循环刷图','自动推进','智能挂机']
 let bonus=offline()
 $('log').textContent=bonus?'离线获得 '+bonus+' 金币':'拖动浏览地图，点击已建塔查看射程，选择右侧塔卡开始放置。'
-function note(s){$('log').textContent=s}
+function note(s){toastMap();$('log').textContent=s}
 function hud(){
  $('wallet').innerHTML='● '+p.gold.toLocaleString()+' 金币　 <span style="color:#9ee5ff">◆ '+p.cores+' 核心</span>'
- $('info').innerHTML='<b>'+(b?.demo?'像素演示 · 翡翠林地':label(p.level)+'　'+regions[chapter(p.level)]+(p.level>=30?' · '+arena(p.level).name:''))+'</b>'+(b?'♥ '+b.hp+'　击杀 '+b.kills+' / '+b.total+'　'+Math.floor(b.time)+' 秒'+(b.demo?'　演示不结算':'　预计 +'+reward(p,b)+' 金币'):'持续出怪 150 秒　共 '+count(p.level)+' 只'+(p.level%10===9?' · '+bosses[chapter(p.level)]:''))
+ $('info').innerHTML='<b>'+(b?.demo?'像素演示 · 翡翠林地':label(p.level)+'　'+regions[chapter(p.level)]+(p.level>=30?' · '+arena(p.level).name:''))+'</b>'+(b?'♥ '+b.hp+'　击杀 '+b.kills+' / '+b.total+'　'+Math.floor(b.time)+' 秒'+(b.demo?'　演示不结算':'　预计 +'+reward(p,b)+' 金币'):'持续出怪 '+spawnSeconds(p.level)+' 秒　共 '+count(p.level)+' 只'+(p.level%10===9?' · '+bosses[chapter(p.level)]:''))
 }
 function refresh(){
  if(!b?.demo)save()
@@ -18,9 +18,9 @@ function refresh(){
  $('bar').innerHTML='<div>'+[1,2,3,5].map(x=>btn('×'+x,'p.speed='+x+';refresh()',p.speed===x)).join('')+'</div><select onchange="p.mode=+this.value;save()">'+modes.map((x,i)=>'<option value="'+i+'" '+(p.mode===i?'selected':'')+'>'+x+'</option>').join('')+'</select>'+(b||timer?btn(b?'结束并结算':'停止挂机','stopRun()'):btn('像素演示','demo()')+'<button class="start" onclick="start()">▶　开始战斗</button>')
  let t=towers[chosen],s=stats(p,chosen,p.level,towerOrdinal(layout(),chosen,focus>=0?focus:layout().length))
  $('panel').innerHTML=b?'<div id="meters">'+report(summary(b))+'</div><div id="live"></div>':
- '<div class="row"><h3>战前布阵</h3><b>'+'已布 '+layout().length+' 座'+'</b></div><div class="grid">'+towers.map((x,i)=>(i===8?'</div><h3 class=heroLabel>✦ 英雄塔</h3><div class="grid heroes">':'')+'<button class="tile '+(placing&&chosen===i?'on':'')+'" onclick="'+(p.owned[i]?'chooseTower('+i+')':'selectStudy('+i+')')+'">'+towerIcon(i)+' '+towerName(p,i)+(p.owned[i]?'<sup> '+layout().filter(o=>o.i===i).length+'/'+capacity(p,i)+'</sup>':'')+'<small>'+(p.owned[i]?'Lv.'+p.lv[i]+' · '+x[6]:'◆ '+(heroes[i]?.fee??(i===5?vineCost:3))+' 解锁')+'</small></button>').join('')+'</div><hr><b>'+towerName(p,chosen)+'塔</b>　'+btn('强化 '+cost(p.lv[chosen]),'levelUp('+chosen+',1)',false,p.gold<cost(p.lv[chosen]))+'<p>伤害 '+s.damage.toFixed(1)+' · 间隔 '+s.cool.toFixed(2)+'s · 射程 '+Math.round(s.range)+'</p>'+capacityButton(chosen)+btn('清空','p.maps[p.level]=[];browseMap()')+'<p>克制 '+families[counters[chosen][0]]+' ×1.7 · 受制于 '+families[counters[chosen][1]]+' ×0.48<br>'+(p.level>=30?arena(p.level).ports.length+' 个入口 · 绕障寻路 · '+(p.level>=40?'岩台':'海岛')+'虚线内可建多塔':'塔基须在道路外')+'<br>点塔查看 · 长按拖动 · 右键或 Esc 取消</p>'
+ '<div class="row"><h3>战前布阵</h3><b>'+'已布 '+layout().length+' 座'+'</b></div>'+(p.level===0&&!p.owned[1]?'<p>先布置两座风羽。'+(!p.startAid&&p.best<0?'首次自然失守至少获得 650 金币。':'')+'可用金币解锁烬火或强化箭塔。</p>':'')+'<div class="grid">'+towers.map((x,i)=>(i===8?'</div><h3 class=heroLabel>✦ 英雄塔</h3><div class="grid heroes">':'')+'<button class="tile '+(placing&&chosen===i?'on':'')+'" onclick="'+(p.owned[i]?'chooseTower('+i+')':'selectStudy('+i+')')+'">'+towerIcon(i)+' '+towerName(p,i)+(p.owned[i]?'<sup> '+layout().filter(o=>o.i===i).length+'/'+capacity(p,i)+'</sup>':'')+'<small>'+(p.owned[i]?'Lv.'+p.lv[i]+' · '+x[6]:unlockLabel(i))+'</small></button>').join('')+'</div><hr><b>'+towerName(p,chosen)+'塔</b>　'+btn('强化 '+cost(p.lv[chosen]),'levelUp('+chosen+',1)',false,p.gold<cost(p.lv[chosen]))+'<p>伤害 '+s.damage.toFixed(1)+' · 间隔 '+s.cool.toFixed(2)+'s · 射程 '+Math.round(s.range)+'</p>'+capacityButton(chosen)+btn('清空','p.maps[p.level]=[];browseMap()')+'<p>克制 '+families[counters[chosen][0]]+' ×1.7 · 受制于 '+families[counters[chosen][1]]+' ×0.48<br>'+(p.level>=30?arena(p.level).ports.length+' 个入口 · 绕障寻路 · '+(p.level>=40?'岩台':'海岛')+'虚线内可建多塔':'塔基须在道路外')+'<br>点塔查看 · 长按拖动 · 右键或 Esc 取消</p>'
  if(!b&&!timer)document.dispatchEvent(new Event('boardready'))
- syncMapMode();paintIcons();highlightPage()
+ syncMapMode();syncPhone();paintIcons();highlightPage()
  if(b?.demo)$('bar').innerHTML=(b.showMeteor?'<b>天崩 · 满级熔岩余烬 · 9 秒间隔</b>':'<b>像素演示 · 六大族群与首领</b>')+btn('退出演示','endDemo()')
 }
 function point(e){
@@ -49,12 +49,19 @@ function buyCapacity(i){
 function levelUp(i,n){while(n--&&upgrade(p,i)){}update()}
 function update(){refresh();if(!modal.hidden)showPage(page)}
 function selectMap(n){p.level=n;resetMapInput();closePage();refresh()}
+function purchaseTower(i,currency){
+ if(!unlockTower(p,i,currency))return
+ chosen=i
+ update()
+ note('已解锁'+towers[i][0]+'，返回战场点塔卡布阵。')
+}
 function research(i,k){
- if(heroes[i]&&!p.owned[i]&&(!heroReady(p,i)||k!==heroes[i].fee))return
- if(p.cores<k||i===5&&!p.owned[i]&&k!==vineCost)return
- p.cores-=k
- if(!p.owned[i])p.owned[i]=true
- else p.skills[i]++
+ if(!p.owned[i]){
+  if(k===unlocks[i].cores)purchaseTower(i,'cores')
+  return
+ }
+ if(p.skills[i]>=4||k!==p.skills[i]+2||p.cores<k)return
+ p.cores-=k;p.skills[i]++
  update()
 }
 function rune(i){
@@ -79,12 +86,15 @@ function showPage(j){
  if(j===1){
  const i=study,t=towers[i]
  html+=studyRail()+ '<div class="studyBody">'+studyHero(i)+'<div class="studyColumns"><div>'
- let l=p.lv[i],s=p.skills[i],k=p.owned[i]?s+2:heroes[i]?.fee??(i===5?vineCost:3)
+ let l=p.lv[i],s=p.skills[i],k=p.owned[i]?s+2:unlocks[i].cores
  html+='<div class="card"><h3>'+(p.owned[i]?'攻击与天赋':'解锁条件')+'</h3>'
  if(!p.owned[i]){
   const h=heroes[i]
   if(h)html+='<p>'+(p.wins.includes(h.stage)?'✓ 已通关 ':'需通关 ')+label(h.stage)+' · '+towers[h.base][0]+'攻击 '+p.lv[h.base]+'/'+h.level+' 级</p>'
-  html+='<p>可用核心 '+p.cores+' / '+k+'</p>'+btn('◆ '+k+' 解锁防御塔','research('+i+','+k+')',false,p.cores<k||!!h&&!heroReady(p,i))
+  const price=unlocks[i]
+  html+='<p>解锁后可部署 '+p.capacity[i]+' 座'+(price.gold&&k?'，任选一种货币支付。':'。')+'</p>'
+  if(price.gold)html+=btn('● '+price.gold.toLocaleString()+' 金币解锁',"purchaseTower("+i+",'gold')",false,p.gold<price.gold)
+  if(k)html+=btn('◆ '+k+' 核心解锁','research('+i+','+k+')',false,p.cores<k||!!h&&!heroReady(p,i))
  }
  if(p.owned[i])html+=btn('攻击 +1　● '+cost(l),'levelUp('+i+',1)',false,p.gold<cost(l))+btn('最多 +10','levelUp('+i+',10)',false,p.gold<cost(l))+'<p>每级增加 15% 基础伤害 · 攻击 3 级开放专精</p>'
  if(p.owned[i]){
@@ -97,6 +107,7 @@ function showPage(j){
  }
  html+=studySkills(i,s,k)+'</div></div><div class="card"><h3>'+ (heroes[i]?'英雄专精':'建造与进化')+'</h3>'
  if(i===5)html+='<p>毒沼持续 3.5 秒，减速 35%。与蚀骨共同施毒时，腐藤毒伤 +25%，延长蚀骨毒性，不增加斩杀层数。</p>'
+ if(!p.owned[i]&&i<=3)html+='<p>有空闲符文槽时，解锁后自动装备本塔威力符文。</p>'
  if(!p.owned[i])html+='<p>'+ (i===9?'易损与处决需单独研究。叠加毒性可处决首领。':variants[i===8?4:i][1])+'</p><p>克制 '+families[counters[i][0]]+' ×1.7 · 受制 '+families[counters[i][1]]+' ×0.48</p>'
  if(i===4||i===5)html+=btn('查看英雄 · '+towers[i+4][0],'selectStudy('+(i+4)+')')
  if(p.owned[i])html+=(i===8?meteorResearch()+fireCard():capacityButton(i))+(i===9?venomCard():i===4||i===8?'':evolutionCard(i))
@@ -168,13 +179,14 @@ function tick(){
  while(acc>=.05&&!b.done){step(b,.05,!document.hidden);acc-=.05}
  if(b.done)return b.demo?endDemo():finish(false)
  if(!document.hidden){
- draw();hud()
+ if(!renderDue(now))return
+ draw()
  if(!b.lastReportAt||now-b.lastReportAt>250){
- b.lastReportAt=now
- $('meters').innerHTML=report(summary(b))
+ hud();b.lastReportAt=now
+ if(!phoneView.matches||document.body.dataset.drawer==='stats')$('meters').innerHTML=report(summary(b))
  if(!modal.hidden&&page===6)showPage(6)
+ $('live').innerHTML='<progress value="'+b.sent+'" max="'+b.total+'"></progress>场上 '+b.units.length+'　精英击杀 '+b.elite+'<br> '+(b.sent===b.total?'清理剩余敌人':'剩余出怪 '+Math.ceil((b.demo?32:spawnSeconds(b.n))-b.time)+' 秒')
  }
- $('live').innerHTML='<progress value="'+b.sent+'" max="'+b.total+'"></progress>场上 '+b.units.length+'　精英击杀 '+b.elite+'<br> '+(b.sent===b.total?'清理剩余敌人':'剩余出怪 '+Math.ceil((b.demo?32:duration)-b.time)+' 秒')
  }
 }
 refresh();if(p.pendingResult)showSettlement();setInterval(tick,33)

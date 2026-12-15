@@ -144,16 +144,19 @@ const traits=[
 ]
 counters.push([2,1],[4,3])
 traits.push(['震裂','重甲增伤 +15%','陨坑','半径 +10'],['腐蚀','毒伤 +15% / 秒','缠毒','持续 +0.4 秒'])
-const count=n=>[3300,9600,19000,30000,49000][chapter(n)]+[650,1000,2100,1800,2200][chapter(n)]*(n%10)
-const duration=150
-const baseCapacity=i=>i<4?2:1
+const count=n=>n===0?1120:n===1?2450:[3300,9600,19000,30000,49000][chapter(n)]+[650,1000,2100,1800,2200][chapter(n)]*(n%10)
+const spawnSeconds=n=>n===0?90:n===1?120:150
+// Opening pressure, then checkpoints for frost, lightning and the first boss.
+const healthScale=n=>[.72,1.08,1.13,1.36,1.65,2,2.18,2.25,2.42,2.55][n]??[1,2.28,2.52,1.55,1.74][chapter(n)]
+const checkpoint=n=>n>=10&&n<30&&n%5===4
+const baseCapacity=i=>i<2?2:1
 const capacity=(p,i)=>p.owned[i]?p.capacity[i]:0
 const totalCapacity=p=>towers.reduce((sum,_,i)=>sum+capacity(p,i),0)
 const talents=()=>Array.from({length:towers.length},()=>[0,0])
 const chapter=n=>Math.floor(n/10),label=n=>(chapter(n)+1)+'-'+(n%10+1)
 const runes=towers.flatMap(t=>['威力 +45%','攻速 +40%','射程 +30%'].map(x=>t[0]+x))
 function fresh(){
- return {venom:0,venomPower:0,venomSpeed:0,meteorTwin:false,meteorRadius:0,meteorFire:0,capacity:towers.map((_,i)=>baseCapacity(i)),mapVersion:2,evolved:Array(towers.length).fill(false),talent:talents(),gold:0,cores:2,open:0,best:-1,level:0,lv:Array(towers.length).fill(0),skills:Array(towers.length).fill(0),owned:towers.map((_,i)=>i<4),buff:buffs.map(()=>0),runes:[0,3,9],maps:{},wins:[],runs:0,progress:0,rate:0,time:Date.now(),mode:1,speed:1,auto:-1}
+ return {venom:0,venomPower:0,venomSpeed:0,meteorTwin:false,meteorRadius:0,meteorFire:0,capacity:towers.map((_,i)=>baseCapacity(i)),mapVersion:2,evolved:Array(towers.length).fill(false),talent:talents(),gold:0,cores:0,open:0,best:-1,level:0,lv:Array(towers.length).fill(0),skills:Array(towers.length).fill(0),owned:towers.map((_,i)=>i===0),buff:buffs.map(()=>0),runes:[0],maps:{},wins:[],runs:0,progress:0,rate:0,time:Date.now(),mode:1,speed:1,auto:-1}
 }
 
 function buildable(n,x,y){

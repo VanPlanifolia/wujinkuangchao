@@ -29,12 +29,16 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
   const {data}=await call('Page.captureScreenshot')
   fs.writeFileSync(path.join(screenshotDir,name+'.png'),Buffer.from(data,'base64'))
  }
+ if(process.argv.includes('--phone')){
+  await require('./phone.cjs')({call,run,shot,wait})
+  await call('Browser.close');ws.close();return
+ }
  await run(`(()=>{
  p.gold=888;p.lv[0]=4;p.lastReport={n:1}
  refresh();showPage(7)
  modal.querySelector('.card button').click()
  p.gold=111;p.lv[0]=9;refresh()
- modal.querySelectorAll('.grid button')[1].click()
+ modal.querySelector('[onclick="switchSlot(2,true)"]').click()
  if(activeSlot!==2||p.gold||p.lastReport||p.lv[0])throw Error('new slot')
  p.gold=456;refresh()
  return 'new slot OK'
@@ -53,12 +57,38 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
  switchSlot(2,false)
  if(p.gold!==456||p.lastReport)throw Error('isolation')
  switchSlot(3,true)
+ showPage(7);window.confirm=()=>false
+ modal.querySelector('[onclick="deleteSlot(1)"]').click()
+ if(!localStorage.getItem(manualKey(1))||!localStorage.getItem(slotKey(1)))throw Error('cancel delete')
+ window.confirm=()=>true
+ modal.querySelector('[onclick="deleteSlot(1)"]').click()
+ if(localStorage.getItem(manualKey(1))||localStorage.getItem(slotKey(1))||activeSlot!==3)throw Error('delete inactive')
+ modal.querySelector('[onclick="deleteSlot(3)"]').click()
+ if(activeSlot!==2||p.gold!==456||localStorage.getItem(slotKey(3)))throw Error('delete active')
+ modal.querySelector('[onclick="deleteSlot(2)"]').click()
+ if(activeSlot!==2||p.gold||loadGame().gold)throw Error('delete last')
+ window.confirm=original
+ switchSlot(3,true)
  return 'reload, rollback and isolation OK'
  })()`)
  await run(`(()=>{
  const dev=typeof planFormation==='function'
  if(dev===${process.argv.includes('--single')}||document.body.innerText.includes('推荐布阵')!==dev)throw Error('planner exposure')
  if(layout().length)throw Error('unexpected placements')
+ if(totalCapacity(p)!==2||p.cores||p.runes.length!==1)throw Error('fresh start')
+ p.maps[0]=[{i:0,x:59,y:206},{i:0,x:260,y:245}];start()
+ while(!b.done)step(b,.05,false)
+ if(b.win)throw Error('opening pressure')
+ finish(false)
+ if(p.gold<650||!resultDialog.open)throw Error('aid')
+ resultDialog.querySelector('[onclick*=studyFromResult]').click()
+ if(study!==1||modal.hidden||resultDialog.open)throw Error('study shortcut')
+ const priceBefore=p.gold
+ modal.querySelector('[onclick*=purchaseTower]').click()
+ if(p.gold!==priceBefore-650||!p.owned[1]||!loadGame().owned[1])throw Error('fire purchase')
+ p.cores=14;research(2,5);research(3,9);closePage()
+ p.gold=13000;buyCapacity(2);buyCapacity(3)
+ if(p.cores||totalCapacity(p)!==8)throw Error('core purchase')
  p.gold=15000;buyCapacity(0)
  if(p.gold!==0||capacity(loadGame(),0)!==3)throw Error('upgrade')
  p.maps[0]=[]

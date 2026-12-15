@@ -36,6 +36,7 @@ function syncMapMode(){
  $('handMode').textContent=editing?'✋ 取消':'✋ 浏览'
  $('mapHint').textContent=drag>=0?'移动中 · 点空地确认':placing?'放置'+towerName(p,chosen)+' · 点空地建造':
  b||timer?'拖动平移 · 点塔查看射程':'滚轮 / 双指缩放 · 点塔查看 · 长按移动'
+ $('cancelEdit').textContent=editing?'取消':'✋ 浏览'
  menuKey=''
  positionTowerMenu()
 }
@@ -60,8 +61,8 @@ function positionTowerMenu(){
  menu.style.top=Math.max(4,Math.min(h-menu.offsetHeight-4,top>=4?top:y+gap))+'px'
 }
 new ResizeObserver(()=>{menuKey='';positionTowerMenu()}).observe(canvas)
-function towerAt(pt){
- let best=-1,distance=31
+function towerAt(pt,touch){
+ let best=-1,distance=touch&&!placing?Math.max(31,16*bg.width/(canvas.clientWidth*view.z)):31
  layout().forEach((o,j)=>{
   const d=Math.hypot(o.x-pt.x,o.y-10-pt.y)
   if(d<distance){best=j;distance=d}
@@ -108,7 +109,7 @@ canvas.onpointerdown=e=>{
   origin=pan=preview=null
   pinch=pinchInfo();syncMapMode();draw();return
  }
- const pt=point(e),j=towerAt(pt)
+ const pt=point(e),j=towerAt(pt,e.pointerType==="touch")
  origin={id:e.pointerId,x:e.clientX,y:e.clientY,j,middle:e.button===1}
  beginPan(e)
  if(j>=0&&!b&&!timer&&drag<0&&!origin.middle){

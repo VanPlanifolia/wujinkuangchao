@@ -25,12 +25,12 @@ function featherVolley(e,t){
 }
 function fireBloom(e,t,r){
  const wave=1-(1-t)**5
- for(let k=0;k<12;k++){
+ for(let k=0;k<12*graphics.particles;k++){
   const a=k*2.4,d=r*t
   disk(d*Math.cos(a),d*Math.sin(a)-160*t*(1-t),7*(1-t),'#ffb51c')
  }
  disk(0,0,wave*r,'#d13b263d')
- for(let k=0;k<14;k++){
+ for(let k=0;k<14*graphics.particles;k++){
   const a=k*2.4,d=wave*r*(.25+.13*(k%6)),x=Math.cos(a)*d,y=Math.sin(a)*d
   const h=(34+k%5*7)*(1-t),w=h*.43
   disk(x,y-h*.23,w,'#e9461f')
@@ -68,14 +68,14 @@ function starStrike(e,t,r){
  const wave=1-(1-t)**4
  c.save();c.rotate(t*.6)
  const star=[]
- for(let k=0;k<12;k++){
+ for(let k=0;k<12*graphics.particles;k++){
   const a=k*Math.PI/6,d=wave*r*(k%2?.28:1)
   star.push([Math.cos(a)*d,Math.sin(a)*d])
  }
  poly(star,'#ffae39aa')
  strokePath([...star,star[0]],'#b05830',7)
  strokePath([...star,star[0]],'#ffda66',3)
- for(let k=0;k<15;k++){
+ for(let k=0;k<15*graphics.particles;k++){
   const a=k*2.4,d=wave*r*(.25+.12*(k%7))
   leaf(Math.cos(a)*d,Math.sin(a)*d-90*t*(1-t),13-7*t,a+t*5,k%2?'#fff0a4':'#f48939')
  }
@@ -83,7 +83,7 @@ function starStrike(e,t,r){
  disk(0,0,26*(1-t),'#fff7c4')
 }
 function toxicVines(e,t,r){
- for(let k=0;k<19;k++){
+ for(let k=0;k<19*graphics.particles;k++){
   const d=r*(.5+.5*(k%4)/3)*t,x=d*Math.cos(k*2.4),y=d*Math.sin(k*2.4)-135*t*(1-t)
   disk(x,y,8*(1-t),'#86df36');disk(x-2,y-2,3*(1-t),'#eeff97')
  }

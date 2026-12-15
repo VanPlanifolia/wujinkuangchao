@@ -70,7 +70,7 @@ function leaveMark(state,u){
  const large=u.elite||u.boss
  marks.set(cell,{x:u.x,y:u.y,kind:u.boss?[1,0,4,0,4][chapter(state.n)]:breed[u.type],element:u.finish,flip:(u.d|0)&1,large,
   start:state.time,until:state.time+(large?7:4.5),size:u.boss?64:large?38:26})
- if(marks.size>360)marks.delete(marks.keys().next().value)
+ while(marks.size>(typeof graphics==="undefined"?360:graphics.marks))marks.delete(marks.keys().next().value)
 }
 function drawRemains(){
  const right=view.x+bg.width/view.z+36,bottom=view.y+bg.height/view.z+36

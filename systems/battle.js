@@ -23,7 +23,8 @@ function spawn(b,j){
  if(b.demo){
  boss=j===210;elite=!boss&&j%35===0;type=boss?0:[0,1,2,5,7,11][j%6]
  }
- let hp=1.065*(58+4.6*b.n)*[1,1.1,1.53,1.55,1.74][a]*(b.n===17?.89:b.n===27?.86:b.n===19?1.09:b.n===29?.89:1)*(boss?1:additions[type-24]?.[3]??[1,.65,1.8,.7,1.25,.8,2,.75,1,1.6,1.1,1.4,1,.65,2.4,.62,1.7,.9,1.2,1,.78,1.15,1.25,.95][type])*(elite?5:boss?32:1)
+ let hp=1.065*(58+4.6*b.n)*healthScale(b.n)*(b.n===17?.89:b.n===27?.86:b.n===19?1.09:b.n===29?.89:1)*(boss?1:additions[type-24]?.[3]??[1,.65,1.8,.7,1.25,.8,2,.75,1,1.6,1.1,1.4,1,.65,2.4,.62,1.7,.9,1.2,1,.78,1.15,1.25,.95][type])*(elite?5:boss?32:1)
+ if(checkpoint(b.n))hp*=boss?1.32:elite?1.36:1.1
  if(b.demo)hp=boss?2600:elite?650:175
  let lane=0
  if(b.n>=30){
@@ -63,7 +64,7 @@ function step(b,dt,visual=true){
  if(b.done)return
  b.time+=dt
  b.debris=b.debris.filter(e=>b.time-e.start<.32)
- let f=Math.min(1,b.time/(b.demo?32:duration)),target=Math.floor(b.total*(.35*f+.65*f*f)+.00001)
+ let f=Math.min(1,b.time/(b.demo?32:spawnSeconds(b.n))),target=Math.floor(b.total*(.35*f+.65*f*f)+.00001)
  while(b.sent<target)spawn(b,b.sent++)
  b.meteors=b.meteors.filter(e=>b.time<=e.end+1e-8)
  const fields=b.meteors.filter(e=>e.impacted&&e.dps)

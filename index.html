@@ -1,7 +1,20 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>无尽守域 · 放置塔防</title><link rel="stylesheet" href="ui/style.css"><link rel="stylesheet" href="ui/pages.css">
-<body><header><strong><em>♜</em> 无尽守域</strong><nav id="tabs"></nav><b id="wallet"></b></header>
-<main><section><div id="info"></div><div id="viewport"><canvas width="1120" height="640" id="map"></canvas><canvas id="mini" width="196" height="112" hidden></canvas><div id="towerMenu" hidden><strong id="towerTitle"></strong><div><button id="moveTower" onclick="moveSelected()">移动</button><button id="removeTower" onclick="removeSelected()">移除</button><button onclick="browseMap()" aria-label="关闭">×</button></div></div></div>
+<link rel="stylesheet" href="ui/mobile.css">
+<body><div id="rotate"><span>↻</span>请将手机横过来游玩</div><header><strong><em>♜</em> 无尽守域</strong><nav id="tabs"></nav><b id="wallet"></b><div id="navExtras"><button onclick="shakeToggle.click();syncShake()">震屏</button><button id="sample" onclick="demo()">像素演示</button></div></header>
+<main>
+<div id="tools" class="phone">
+<button onclick="toggleDrawer('nav')">☰ 菜单</button>
+<button id="full" onclick="toggleFull()">⛶ 全屏</button>
+<button id="quality" onclick="cycleQuality()"></button>
+<button onclick="zoom(1.35)">＋</button>
+<button onclick="zoom(1/view.z)">全图</button>
+<button onclick="zoom(1/1.35)">−</button>
+<button id="cancelEdit" onclick="browseMap()">✋ 浏览</button>
+</div>
+<div class="phone" id="deck"><button id="details" onclick="toggleDrawer('stats')">布阵</button><div id="quick"></div><div id="actions"></div></div>
+<div class="phone" id="shade" onclick="toggleDrawer()"></div>
+<section><div id="info"></div><div id="viewport"><canvas width="1120" height="640" id="map"></canvas><canvas id="mini" width="196" height="112" hidden></canvas><div id="towerMenu" hidden><strong id="towerTitle"></strong><div><button id="moveTower" onclick="moveSelected()">移动</button><button id="removeTower" onclick="removeSelected()">移除</button><button onclick="browseMap()" aria-label="关闭">×</button></div></div></div>
 <div id="camera"><span id="scaleReadout"></span><label><input type="checkbox" id="shake">落地震屏</label><button id="handMode" onclick="browseMap()">✋ 浏览</button><small id="mapHint"></small><div><button onclick="zoom(1/1.25)">−</button><button onclick="zoom(1/view.z)">全图</button><button onclick="zoom(1.25)">＋</button><button onclick="zoom(scaleAt(view.n)/view.z)">原比例</button></div></div><div id="bar"></div><div id="log"></div></section><aside id="panel"></aside></main>
 <div id="modal" role="main" hidden></div><dialog id="settlement" aria-labelledby="resultTitle"></dialog>
-<script src="data/config.js"></script><script src="systems/economy.js"></script><script src="systems/formation.js"></script><script src="systems/battle.js"></script><script src="systems/save.js"></script><script src="ui/render.js"></script><script src="ui/meteor.js"></script><script src="ui/miasma.js"></script><script src="ui/effects.js"></script><script src="ui/creatures.js"></script><script src="ui/scenery.js"></script><script src="ui/report.js"></script><script src="ui/slots.js"></script><script src="ui/remains.js"></script><script src="ui/pixel.js"></script><script src="ui/camera.js"></script><script src="dev/planner.js"></script><script src="ui/controls.js"></script><script src="ui/settlement.js"></script><script src="ui/pages.js"></script><script src="ui/app.js"></script></body></html>
+<script src="data/config.js"></script><script src="systems/economy.js"></script><script src="systems/formation.js"></script><script src="systems/battle.js"></script><script src="systems/save.js"></script><script src="ui/render.js"></script><script src="ui/meteor.js"></script><script src="ui/miasma.js"></script><script src="ui/effects.js"></script><script src="ui/creatures.js"></script><script src="ui/scenery.js"></script><script src="ui/report.js"></script><script src="ui/slots.js"></script><script src="ui/remains.js"></script><script src="ui/pixel.js"></script><script src="ui/camera.js"></script><script src="dev/planner.js"></script><script src="ui/controls.js"></script><script src="ui/settlement.js"></script><script src="ui/pages.js"></script><script src="ui/mobile.js"></script><script src="ui/app.js"></script></body></html>

@@ -2,7 +2,7 @@ const fs=require('node:fs'),assert=require('node:assert/strict')
 eval(['data/config','systems/economy','systems/formation','systems/battle','dev/planner'].map(x=>fs.readFileSync(x+'.js','utf8')).join('\n')+`
 const profile=fresh()
 profile.gold=1e7
-assert.equal(totalCapacity(profile),8)
+assert.equal(totalCapacity(profile),2)
 assert(!expandCapacity(profile,5))
 assert(planFormation(profile,0).every(o=>profile.owned[o.i]))
 profile.owned.fill(true);profile.cores=12;profile.wins=[29];profile.lv[9]=35
@@ -47,7 +47,7 @@ assert.equal(legacy.lv[8],30)
 assert.notEqual(legacy.talent[8],legacy.talent[4])
 assert.equal(capacity(legacy,5),2)
 assert.equal(capacity(legacy,9),2)
-const old=fresh()
+const old=fresh();old.capacity[2]=2;old.owned[1]=old.owned[2]=true
 old.maps[20]=[0,1,2].map(j=>({i:1,x:220+j*60,y:320}))
 migrateMaps(old)
 assert.equal(capacity(old,1),3)

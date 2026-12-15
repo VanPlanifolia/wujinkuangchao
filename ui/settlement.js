@@ -9,6 +9,10 @@ function battleAdvice(game,data){
  const most=counts=>Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0]
  const deployed=i=>data.rows.some(r=>r.i===i)
  const bestTower=ids=>ids.find(deployed)??ids.find(i=>p.owned[i])
+ if(n===0&&!p.owned[1]){
+  tips.push('风羽擅长单体速射。可用 '+unlocks[1].gold+' 金币解锁烬火，在拐角补两座范围塔。也可以强化风羽，装备攻速和射程符文。')
+  return tips
+ }
  if(game.leakTypes[-1]){
   const killer=bestTower([6,8,9,4,0])
   tips.push(bosses[chapter(n)]+'突破防线。把'+towerName(p,killer)+'放在'+
@@ -33,6 +37,8 @@ function battleAdvice(game,data){
   else if(deployed(2)&&deployed(3))tips.push('让霜晶先减速，再让雷鸣覆盖同一区域，超导可让雷击增伤 25%。')
   else tips.push(n>=30?'红圈标记主攻入口。留一组塔守住据点附近的汇合区，应对主攻方向轮换。':'把霜晶放在弯道内侧，让减速范围同时覆盖来路和去路。')
  }
+ const nextTower=[1,2,3].find(i=>!p.owned[i])
+ if(nextTower&&n<10)tips.push('下一座可研究 '+towers[nextTower][0]+'（'+unlockLabel(nextTower)+'），解锁后记得回到战场布阵。')
  if(game.pack.blocked+game.pack.healed>data.total*.05){
   tips.push('怪群减伤 '+Math.round(game.pack.blocked)+'，共生治疗 '+Math.round(game.pack.healed)+'。让霜晶先减速，再用雷鸣触发超导破阵，其他塔趁机集火。')
  }
@@ -56,6 +62,7 @@ function showSettlement(){
   '<small>'+d.time.toFixed(1)+' 秒　城防 '+r.hp+'/100　击杀 '+fmt(d.kills)+'　精英 '+r.elite+'　首领 '+r.boss+'　漏怪 '+d.leaks+'</small>'+
   '<div class="metrics">'+item('获得金币','+'+fmt(r.g))+item(r.first?'核心 · 含首通':'获得核心','+'+r.k)+
   item('金币 / 分钟',fmt(r.g*60/Math.max(1,d.time)))+item('累计核心进度',p.progress.toFixed(2)+' / '+(6-p.buff[10]))+'</div>'+
+  (n===0&&!p.owned[1]&&p.gold>=unlocks[1].gold?btn('前往研究所 · 烬火','studyFromResult(1)'):'')+
   (d.pack&&d.pack.breaks+d.pack.blocked+d.pack.healed>0?'<p>破阵 '+fmt(d.pack.breaks)+' 次 · 增伤 '+fmt(d.pack.bonus)+' · 敌方减伤 '+fmt(d.pack.blocked)+' · 共生治疗 '+fmt(d.pack.healed)+'</p>':'')+
   (r.levels?'<p>自动强化 '+towerName(p,r.auto)+' +'+r.levels+' 级，剩余 '+fmt(p.gold)+' 金币。</p>':'')+
   '<div class="row"><h3>输出排行</h3><small>同类塔合计 · 有效伤害 '+fmt(d.total)+'</small></div>'+
@@ -81,4 +88,9 @@ function confirmResult(action){
  note(label(n)+' 已结算 · 金币 +'+r.g+' · 核心 +'+r.k)
  resetMapInput();refresh()
  if(action!=='stay'&&p.mode!==0)start()
+}
+
+function studyFromResult(i){
+ confirmResult('stay')
+ selectStudy(i)
 }

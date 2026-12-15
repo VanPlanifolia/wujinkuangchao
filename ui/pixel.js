@@ -95,7 +95,7 @@ function burst(b,u){
 function drawDebris(){
  for(let e of b.debris){
  let t=(b.time-e.start)/.32
- for(let j=0;j<(e.big?13:5);j++){
+ for(let j=0;j<(e.big?13:5)*graphics.particles;j++){
  const s=(e.big?6:4)*(1-t)
  c.fillStyle=j%2?e.col:'#fff1b4'
  c.fillRect(Math.round(e.x+Math.cos(j*4)*23*t),Math.round(e.y+Math.sin(j*4)*18*t-42*t*(1-t)),Math.ceil(s),Math.ceil(s))

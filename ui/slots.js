@@ -12,11 +12,36 @@ function slotsPage(){
  const current=id===activeSlot
  const data=current?p:JSON.parse(localStorage.getItem(slotKey(id)))
  html+='<div class="card '+(current?'current-slot':'')+'"><div class="row"><b>存档 '+id+'</b>'+
- btn(current?'正在使用':data?'加载存档':'新建存档','switchSlot('+id+','+!data+')',current,current)+'</div>'+
+ '<div>'+btn(current?'正在使用':data?'加载存档':'新建存档','switchSlot('+id+','+!data+')',current,current)+
+ (data?'<button class="deleteSlot" aria-label="删除存档 '+id+'" onclick="deleteSlot('+id+')">删除</button>':'')+'</div></div>'+
  (data?slotSummary(data):'<small>空档位 · 从 1-1 开始</small>')+'</div>'
  }
  return html+'</div>'
  }catch{return '<p>无法访问本地存档，请检查浏览器存储权限。</p>'}
+}
+function deleteSlot(id){
+ if(b||timer||p.pendingResult||!Number.isInteger(id)||id<1||id>8)return
+ try{
+  const current=id===activeSlot
+  const data=current?p:JSON.parse(localStorage.getItem(slotKey(id)))
+  if(!data)return showPage(7)
+  let nextId=id,next=null
+  if(current)for(let i=1;i<=8;i++){
+   if(i===id)continue
+   const other=JSON.parse(localStorage.getItem(slotKey(i)))
+   if(other?.lv){nextId=i;next=other;break}
+  }
+  const after=current?(next?'删除后将切换到存档 '+nextId+'。':'这是最后一个存档，删除后将在此档位重新开始。'):''
+  if(!confirm('确定删除存档 '+id+'（关卡 '+label(data.level)+'，已进行 '+data.runs+' 场）？\n自动进度和手动存档点都会永久删除，无法撤销。\n'+after))return
+  if(current)localStorage.setItem(activeKey,String(nextId))
+  localStorage.removeItem(manualKey(id))
+  localStorage.removeItem(slotKey(id))
+  if(current){
+   activeSlot=nextId
+   resumeSlot(next||fresh(),'已删除存档 '+id+'。'+after)
+  }
+  showPage(7)
+ }catch{alert('删除未完成，请检查浏览器存储权限。')}
 }
 function resumeSlot(data,message){
  for(const k of Object.keys(p))delete p[k]
