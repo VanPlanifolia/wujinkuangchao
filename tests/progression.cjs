@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert')
-eval(['data/config','systems/economy','systems/battle','dev/planner'].map(x=>fs.readFileSync(x+'.js','utf8')).join('\n')+`
+eval(['data/config','systems/economy','systems/formation','systems/battle','dev/planner'].map(x=>fs.readFileSync(x+'.js','utf8')).join('\n')+`
 let p=fresh(),peak=0
 for(let n=0;n<=lastLevel;n++){
  for(let tries=1;;tries++){

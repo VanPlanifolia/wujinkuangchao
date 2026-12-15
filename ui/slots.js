@@ -22,8 +22,8 @@ function resumeSlot(data,message){
  for(const k of Object.keys(p))delete p[k]
  Object.assign(p,fresh(),data)
  migrateMaps(p,data.mapVersion||1)
- chosen=0;focus=drag=-1;origin=preview=null
- modal.close();refresh();note(message)
+ chosen=0;resetMapInput()
+ closePage();refresh();note(message)
 }
 function switchSlot(id,create){
  if(b||timer||id===activeSlot||!Number.isInteger(id)||id<1||id>8)return

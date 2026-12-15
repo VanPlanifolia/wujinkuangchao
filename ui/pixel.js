@@ -23,16 +23,28 @@ function sprite(name,i,x,y,size){
  c.drawImage(cell,Math.round(x-size/2),Math.round(y-size/2),size,size)
  return true
 }
+function boneSprite(){
+ if(!sheets.towers[16]){
+  const cell=document.createElement('canvas')
+  cell.width=cell.height=48
+  const g=cell.getContext('2d')
+  g.filter='hue-rotate(170deg)'
+  g.drawImage(sheets.towers[13],0,0)
+  sheets.towers[16]=cell
+ }
+ return 16
+}
 function paintIcons(){
  if(!sheets.towers)return
  document.querySelectorAll('canvas[data-tower]').forEach(el=>{
  const g=el.getContext('2d')
  g.clearRect(0,0,48,48)
+ if(el.dataset.hero==='9')boneSprite()
  g.drawImage(sheets.towers[+el.dataset.tower],0,0)
  })
 }
 function towerIcon(i){
- return '<canvas width="48" height="48" data-tower="'+(i+(p.evolved[i]?8:0))+'"></canvas>'
+ return '<canvas width="48" height="48" data-hero="'+i+'" data-tower="'+(i===9?16:i===8?12:i+(p.evolved[i]?8:0))+'"></canvas>'
 }
 function groundTiles(a,rand){
  const W=bg.width,H=bg.height
@@ -56,11 +68,13 @@ function groundTiles(a,rand){
  for(let y=0;y<H;y+=64)for(let x=0;x<W;x+=64)c.drawImage(tiles[rand()*12|0],x,y,64,64)
 }
 function pixelTower(x,y,i,selected,evolved){
- const evo=b?.demo?b.guns.find(o=>o.x===x&&o.y===y)?.evo:evolved,color=towers[i][2],size=evo?76:64
+ const evo=b?.demo?b.guns.find(o=>o.x===x&&o.y===y)?.evo:evolved,color=towers[i][2],size=i>=8||evo?76:64
  const g=b?.guns.find(o=>o.x===x&&o.y===y)
  const pulse=g&&g.pulse>b.time?(g.pulse-b.time)*5:0
  oval(x,y+11,25,10,'#1c18299a',selected?'#fff5a4':evo?'#ffcd64':null)
- sprite('towers',i+(evo?8:0),x,y-11,size)
+ if(i>=8){oval(x,y+9,29,12,towers[i][2]+'77','#ffd26b');if(i===9)boneSprite()}
+ sprite('towers',i===9?16:i===8?12:i+(evo?8:0),x,y-11,size)
+ if(i>=8){word(x,y-40,'✦',19,'#ffe888')}
  if(evo||pulse){
  for(let j=0;j<7;j++){
  const phase=(j*.43+(b?.time||0)*.9)%1

@@ -52,3 +52,28 @@ section,aside,dialog{border:2px solid #6c817c;outline:3px solid #091622}
 #mini[hidden]{display:none}
 #camera{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#0d2027;color:#ffe4aa;font-size:13px;padding:3px 12px}
 #camera button{padding:3px 10px}
+#map{cursor:grab;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#towerMenu{position:absolute;z-index:2;padding:7px 9px;background:#10252af5;border:1px solid #dfbb71;border-radius:12px;box-shadow:0 5px 18px #07131b80;white-space:nowrap;text-align:center;font-size:13px;color:#ffe4aa}
+#towerMenu button{padding:6px 11px;margin:5px 2px 0;min-height:34px}
+#moveTower{color:#98f3d3}
+#removeTower{color:#ffb4a1}
+#camera #handMode{min-height:31px}
+#mapHint{font-size:12px}
+#towerMenu #towerTitle{font-size:15px;letter-spacing:0;line-height:1.5}
+
+.heroLabel{color:#ffd782;margin:10px 0 6px}.heroes .tile,.heroes .card{border-color:#bb9147;background:linear-gradient(135deg,#433729,#192c39)}.heroes .tile.on{outline:2px solid #ffda7d}
+
+#settlement{width:min(590px,92vw);padding:16px 20px 0;max-height:90vh;font-variant-numeric:tabular-nums}
+#settlement .metrics{grid-template-columns:repeat(4,1fr)}
+#settlement .metrics b,#settlement .evolve b{color:#ffdf8c}
+#settlement h2,#settlement h3{margin:5px 0}
+#settlement p{margin:6px 0 0;line-height:1.5}
+.ranking{margin-bottom:12px}
+.rankLine{display:grid;grid-template-columns:60px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid #335157;padding:7px 0;font-size:14px}
+.rankLine>span{color:#9cbab9;text-align:center}
+.rankLine:first-child>span{color:#ffdb78;font-weight:bold}
+.rankLine>div:last-child{text-align:right}
+.rankLine>div>div{background:#091e26;margin-top:6px}
+.rankLine i{display:block;height:5px;background:var(--ink)}
+.resultActions{position:sticky;bottom:0;background:#102731;display:flex;justify-content:flex-end;flex-wrap:wrap;padding:10px 0}
+@media(max-width:560px){#settlement .metrics{grid-template-columns:repeat(2,1fr)}#settlement{padding:10px 10px 0}.resultActions button{padding:7px}}

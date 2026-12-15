@@ -20,7 +20,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
  }
  await call('Page.navigate',{url:require('url').pathToFileURL(entry).href})
  await wait(650)
- const run=async expression=>{let x=await call('Runtime.evaluate',{expression,returnByValue:true});console.log(x.exceptionDetails?.exception?.description||x.result.value);if(x.exceptionDetails)process.exitCode=1}
+ const run=async expression=>{let x=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});console.log(x.exceptionDetails?.exception?.description||x.result.value);if(x.exceptionDetails)process.exitCode=1}
  await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:.75,mobile:false})
  const screenshotDir=path.resolve(__dirname,'..','spin')
  const shot=async name=>{
@@ -65,18 +65,36 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
  const r=canvas.getBoundingClientRect()
  const capture=canvas.setPointerCapture;canvas.setPointerCapture=()=>{}
  for(const [i,x,y] of [[0,59,206],[1,483,463],[2,626,213],[3,1050,352],[1,59,434],[3,483,263],[0,260,245],[0,268,335],[2,285,430],[0,285,100]]){
- chosen=i
+ chooseTower(i)
  for(const name of ['pointerdown','pointerup'])canvas.dispatchEvent(new PointerEvent(name,{clientX:r.left+x*r.width/W,clientY:r.top+y*r.height/H,pointerId:1}))
  }
  canvas.setPointerCapture=capture
+ browseMap()
  if(layout().length!==9||!legalLayout(p,0,layout()))throw Error('capacity '+layout().length)
- if(dev)document.querySelector('#panel button:last-child').click()
+ if(dev)document.querySelector('#panel > button:last-child').click()
  chosen=0;refresh()
  return 'capacity and build mode OK'
  })()`)
  await shot('map')
+ await run("focus=0;refresh()")
+ await shot('tower-menu')
+ await run('browseMap()')
  await run("p.level=39;p.maps[39]=transferLayout(p.maps[0],0,39);refresh();if(valid(50,320,-1)||layout().length!==9)throw Error('islands');'island OK'")
  await shot('islands')
+ if(process.argv.includes('--preview')){
+  for(const n of [31,34,35,42,43,46]){
+   await run('p.level='+n+';refresh()')
+   await shot('layout-'+(Math.floor(n/10)+1)+'-'+(n%10+1))
+  }
+  await run('p.level=39;refresh()')
+ }
+ await run("p.level=49;p.maps[49]=transferLayout(p.maps[39],39,49);refresh()")
+ await shot('volcano')
+ await run("start();for(let k=0;k<110;k++)step(b,.05,false);draw();if(!b.units.every(u=>Number.isFinite(u.x)))throw Error('volcano movement');last=performance.now()")
+ await shot('volcano-battle')
+ await run("b=null;p.level=39;refresh();start();for(let k=0;k<210;k++)step(b,.05,false);draw();last=performance.now()")
+ await shot('islands-battle')
+ await run("b=null;refresh()")
  await run(`(()=>{
  const o=islands(39)[0]
  zoom(2.5,o.x/bg.width,o.y/bg.height)
@@ -104,9 +122,34 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
  await run("endDemo();if(window.snapshot!==JSON.stringify({...p,time:0}))throw Error('demo changed save');'demo isolation OK'")
  await run("showPage(5);animateBook();document.querySelectorAll('[data-mob]').length")
  await shot('book')
- await run("modal.close();showPage(1);modal.querySelector('[onclick*=demo]').click();while(b.time<4.64)step(b,.05);last=performance.now();tick();b.meteors.length")
+ await run("selectStudy(0)")
+ await shot('study')
+ await run("showPage(2);setSwap(0);rune(1);if(p.runes[0]!==1)throw Error('swap');setSwap(0);rune(0)")
+ await shot('runes')
+ await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})
+ await run("for(let j=0;j<8;j++){showPage(j);if(document.documentElement.scrollWidth>390)throw Error('overflow '+j)} selectStudy(8)")
+ await shot('study-mobile')
+ await run("showPage(5);modal.querySelector('.bookFilters button').click();if(modal.querySelectorAll('[data-mob]').length!==roster(p.level).length)throw Error('book filter');modal.querySelector('.bookFilters button:nth-child(2)').click();closePage();if(battlefield.hidden||!modal.hidden)throw Error('return')")
+ await call('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:.75,mobile:false})
+ await run(`(()=>{
+ const level=p.level,types=new Set()
+ for(const n of [9,19,29,39,49]){
+ p.level=n;showPage(5);animateBook()
+ for(const el of modal.querySelectorAll('[data-mob]')){
+ const t=+el.dataset.mob
+ inspectMob(t)
+ if(!document.getElementById('trait').textContent.includes(abilities[t]))throw Error('trait '+t)
+ if(!el.getContext('2d').getImageData(0,0,56,56).data.some(v=>v))throw Error('empty sprite '+t)
+ types.add(t)
+ }
+ }
+ p.level=level;showPage(5)
+ if(types.size!==78)throw Error('bestiary count '+types.size)
+ return '78 bestiary sprites and traits OK'
+ })()`)
+ await run("closePage();selectStudy(8);modal.querySelector('[onclick*=demo]').click();while(b.time<4.64)step(b,.05);last=performance.now();tick();b.meteors.length")
  await shot('meteor-flight')
- await run("while(b.time<5.1)step(b,.05);last=performance.now();tick();b.rows[4].hits")
+ await run("while(b.time<5.1)step(b,.05);last=performance.now();tick();b.rows[8].hits")
  await shot('meteor-impact')
  await run(`(()=>{
  if(!b.quake)throw Error('no impact shake')
@@ -123,64 +166,107 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
  if(ctx.getTransform().a!==1)throw Error('shake decay')
  return 'shake and reduced motion OK'
  })()`)
- await run("while(b.time<6.4)step(b,.05);draw();if(!b.rows[4].dot)throw Error('missing burn');endDemo();'meteor OK'")
+ await run("while(b.time<6.4)step(b,.05);draw();if(!b.rows[8].dot)throw Error('missing burn');endDemo();'meteor OK'")
 
- await run("modal.close()")
+ await run("closePage()")
  await run(`(()=>{
  const saved=JSON.stringify(p)
+ p.owned[5]=false;p.venom=0;p.wins=[];p.cores=40
+ selectStudy(5)
+ modal.querySelector('[onclick="research(5,6)"]').click()
+ if(!p.owned[5]||p.cores!==34||learnVenom(p)||heroReady(p,9))throw Error('early venom unlock')
+ p.wins=[9];p.lv[5]=15;selectStudy(9);modal.querySelector('[onclick="research(9,10)"]').click()
+ for(let i=0;i<2;i++)modal.querySelector('[onclick*=learnVenom]').click()
+ for(let i=0;i<2;i++)modal.querySelectorAll('[onclick*=upgradeVenom]')[i].click()
+ const check=loadGame()
+ if(p.cores!==0||check.venom!==2||check.venomPower!==1||check.venomSpeed!==1)throw Error('venom save')
+ closePage();Object.assign(p,JSON.parse(saved))
  p.level=29;p.maps[29]=transferLayout(p.maps[0],0,29)
+ p.owned[4]=true;p.lv[4]=20;p.cores=15
+ research(8,15)
+ if(p.owned[8])throw Error('early meteor')
+ p.wins=[19];research(8,15)
+ if(!p.owned[8]||p.cores||p.evolved[4])throw Error('meteor purchase')
  p.owned.fill(true);p.lv.fill(12);p.cores=32
  for(let i=0;i<8;i++){p.talent[i]=[3,2];evolve(i)}
  start()
- b=null;showPage(1)
+ b=null;selectStudy(8)
  const fireButton=modal.querySelector('[onclick*=upgradeFire]')
  if(!fireButton)throw Error('missing fire upgrade')
  p.gold=8000;showPage(1);modal.querySelector('[onclick*=upgradeFire]').click()
  if(p.meteorFire!==1||loadGame().meteorFire!==1||p.gold!==0)throw Error('fire save')
- modal.close()
+ closePage()
  chosen=4;refresh();openMeteorStudy()
  p.gold=6000;update()
  modal.querySelector('[onclick*=upgradeRadius]').click()
  if(loadGame().meteorRadius!==1)throw Error('radius not saved')
- p.gold=350000;p.cores=12;p.lv[4]=35;p.wins=[29];update()
+ p.gold=350000;p.cores=12;p.lv[8]=35;p.wins=[29];update()
  modal.querySelector('[onclick*=buyTwin]').click()
- if(!loadGame().meteorTwin||capacity(p,4)!==2)throw Error('second meteor')
- modal.close();chosen=0
+ if(!loadGame().meteorTwin||capacity(p,8)!==2||capacity(p,4)!==1)throw Error('second meteor')
+ closePage();chosen=0
  const seen=new Set()
- for(let i=0;i<8;i++){
- p.maps[29]=relocate(29,[{i,x:70,y:routes[29][0][1]+70}]);start()
+ for(let i=0;i<10;i++){
+ b=null;p.maps[29]=relocate(29,[{i,x:70,y:routes[29][0][1]+70}]);start()
  for(let j=0;j<180;j++){
  step(b,.05)
- if(i===4&&b.meteors.length){draw();seen.add(4)}
+ if(i===8&&b.meteors.length){draw();seen.add(8)}
+ for(const cast of b.casts){draw();if(cast.seen)seen.add(2)}
  for(const e of b.fx)if(!seen.has(e.g.i)){attackFx(e);seen.add(e.g.i)}
  }
  }
- if(seen.size!==8||p.evolved.includes(false)||summary(b).rows.reduce((n,r)=>n+r.kills,0)!==b.kills)throw Error('effects or kills '+seen.size)
- draw();showPage(6);modal.close()
+ if(seen.size!==10||summary(b).rows.reduce((n,r)=>n+r.kills,0)!==b.kills)throw Error('effects or kills '+seen.size)
+ draw();showPage(6);closePage()
  b=null;Object.assign(p,JSON.parse(saved));refresh()
  return 'all effects and reports OK'
  })()`)
- await run(`(()=>{
+ await run(`(async()=>{
  const saved=JSON.stringify(p)
  const r=canvas.getBoundingClientRect()
  const point=(name,x,y)=>canvas.dispatchEvent(new PointerEvent(name,{clientX:r.left+x*r.width/W,clientY:r.top+y*r.height/H,pointerId:1}))
  const capture=canvas.setPointerCapture
  canvas.setPointerCapture=()=>{}
- p.maps[0]=[]
+ p.maps[0]=[];browseMap()
+ const tap=(x,y)=>{point('pointerdown',x,y);point('pointerup',x,y)}
+ tap(200,200)
+ if(layout().length||canvas.style.cursor!=='grab')throw Error('default hand')
+ document.querySelector('#panel .tile').click()
  point('pointerdown',129,250);point('pointerup',129,250)
  if(layout().length)throw Error('road')
  point('pointerdown',200,200);point('pointerup',200,200)
  point('pointerdown',200,200);point('pointerup',413,300)
  if(layout()[0].x!==200)throw Error('road drag')
- point('pointerdown',200,200);point('pointermove',310,300);point('pointerup',310,300)
+ if(placing)throw Error('sticky build')
+ tap(200,200)
+ if(focus!==0||$('towerMenu').hidden||layout().length!==1)throw Error('inspect')
+ start();tap(200,200)
+ if(focus!==0||$('towerMenu').hidden||!$('moveTower').hidden||!$('removeTower').hidden)throw Error('battle inspection')
+ b=null;browseMap();tap(200,200)
+ $('moveTower').click();tap(129,250)
+ if(layout()[0].x!==200)throw Error('bad move')
+ tap(310,300)
  if(Math.abs(layout()[0].x-310)>2)throw Error('move')
+ point('pointerdown',310,300)
+ await new Promise(resolve=>setTimeout(resolve,480))
+ point('pointermove',200,200);point('pointerup',200,200)
+ if(layout()[0].x!==200||drag!==-1)throw Error('hold')
+ const touch=(name,id,x)=>canvas.dispatchEvent(new PointerEvent(name,{clientX:r.left+x,clientY:r.top+100,pointerType:'touch',pointerId:id}))
+ touch('pointerdown',1,100);touch('pointerdown',2,200);touch('pointermove',2,300)
+ touch('pointerup',2,300);touch('pointerup',1,100)
+ if(view.z!==2||layout().length!==1||focus!==-1)throw Error('pinch')
+ const previous=view.x
+ point('pointerdown',500,300);point('pointermove',300,300);point('pointerup',300,300)
+ if(view.x<=previous||layout()[0].x!==200)throw Error('pan')
+ zoom(.1);tap(200,200);$('removeTower').click()
+ if(layout().length||!$('towerMenu').hidden)throw Error('remove')
+ chooseTower(0);window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))
+ if(placing)throw Error('cancel')
  canvas.setPointerCapture=capture
  p.gold=10000;p.lv[0]=3;showPage(1)
  if(canTrain(p,0,1))throw Error('gate')
  for(let k=0;k<3;k++)train(0,0)
  train(0,1)
  if(p.talent[0][1]!==1)throw Error('train')
- modal.close();Object.assign(p,JSON.parse(saved));refresh()
+ closePage();Object.assign(p,JSON.parse(saved));refresh()
  return 'placement and talent OK'
  })()`)
  await run(`(()=>{
@@ -200,6 +286,21 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
  draw();window.testMarks=b;b=null;return '48 residue types OK'
  })()`)
  await shot('tower-effects')
+ for(const [frame,name] of [[5,'surge'],[12,'bloom'],[19,'pool']]){
+ await run(`(()=>{
+ const saved=p.maps[0]
+ p.maps[0]=[{i:9,x:260,y:375}]
+ b=battle({...p,venom:2},0,layout())
+ b.sent=b.total
+ spawn(b,1)
+ Object.assign(b.units[0],{type:0,v:0,d:400,hp:1e7,max:1e7,off:0,venomStacks:9,boneEnd:3,boneDot:0,poison:3})
+ spawn(b,2);Object.assign(b.units[1],{d:402,v:0,hp:1e6,max:1e6})
+ for(let k=0;k<${frame};k++)step(b,.05)
+ if(${frame}===5?!b.casts.length:!b.bogs.length||!b.rows[9].executes)throw Error('miasma timing')
+ draw();b=null;p.maps[0]=saved
+ })()`)
+ await shot('bone-'+name)
+ }
  await run(`(()=>{
  b=window.testMarks;delete window.testMarks
  for(let k=0;k<700;k++)leaveMark(b,{x:k*16,y:12,type:0,finish:2})
@@ -208,8 +309,15 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
  if(b.marks.size)throw Error('residue expiration')
  b=null;refresh();return 'residue cleanup OK'
  })()`)
- await run("for(let i=0;i<6;i++){showPage(i);modal.close()} p.mode=2;start();tick();while(!b.done)step(b,.05);finish(false);[p.gold,p.level,p.cores]")
+ await run("for(let i=0;i<6;i++){showPage(i);closePage()} p.mode=2;start();tick();while(!b.done)step(b,.05);finish(false);[p.gold,p.level,p.cores]")
+ await shot('settlement-win')
  await wait(2500)
+ await run("if(!resultDialog.open||b||p.level!==0||!p.pendingResult.win||!resultDialog.innerText.includes('MVP'))throw Error('settlement wait');localStorage.setItem('beforeConfirm',JSON.stringify([p.gold,p.runs,p.cores]))")
+ await call('Page.reload');await wait(800)
+ await run("if(!resultDialog.open||JSON.stringify([p.gold,p.runs,p.cores])!==localStorage.getItem('beforeConfirm'))throw Error('reward duplicated');resultDialog.querySelector('.start').click()")
  await run("if(!b||b.n!==1||b.guns.length!==9)throw Error('carry');[b.n,b.time,loadGame().gold]")
+ await run("b.hp=1;spawn(b,1);b.units.at(-1).d=b.path.length;step(b,.05);finish(false);if(!resultDialog.open||p.pendingResult.win||p.level!==1||!p.pendingResult.advice[0].includes('漏过'))throw Error('defeat')")
+ await shot('settlement-loss')
+ await run("resultDialog.querySelector('.start').click();if(!b||b.n!==1)throw Error('retry');stopRun();resultDialog.querySelector('[data-action=stay]').click();if(b||resultDialog.open||p.pendingResult||loadGame().pendingResult||p.level!==1)throw Error('stay');document.querySelector('#panel .tile').click();if(!placing)throw Error('edit');browseMap();start();if(!b)throw Error('restart');b.win=true;finish(false);resultDialog.querySelector('[data-action=retry]').click();if(!b||b.n!==1)throw Error('replay');p.mode=3;finish(false);resultDialog.querySelector('[data-action=back]').click();if(!b||b.n!==0)throw Error('back');'settlement OK'")
  await call('Browser.close');ws.close()
 })().catch(e=>{console.error(e);proc.kill();process.exitCode=1})

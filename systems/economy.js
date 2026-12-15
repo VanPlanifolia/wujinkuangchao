@@ -1,10 +1,10 @@
 function stats(p,i,n=p.level,index=0){
  let [, , ,d,c,r]=towers[i],s=p.skills[i],has=k=>p.runes.includes(i*3+k)
  let [a,h]=p.talent[i]
- const meteor=i===4&&index<meteorLimit(p)
+ const meteor=i===8
  if(meteor){d*=8;c=9;r=.92*Math.hypot(worldW(n),worldH(n))/reachAt(n)}
- const blast=meteor?(128+10*h+8*(p.meteorRadius||0))*[1,1.28,1.58,1.95][chapter(n)]*(s>=2?1.6:1):0
- return {a,h,meteor,blast,fire:meteor?p.meteorFire||0:0,damage:d*(1+p.lv[i]*.15)*(has(0)?1.45:1)*(s>=1?1.35:1),cool:c/(i===0?1+.06*a:1)/(has(1)?1.4:1),range:r*reachAt(n)*(has(2)?1.3:1)*(s>=3?1.35:1),s}
+ const blast=meteor?(128+10*h+8*(p.meteorRadius||0))*[1,1.28,1.58,1.95,2.25][chapter(n)]*(s>=2?1.6:1):0
+ return {a,h,meteor,blast,fire:meteor?p.meteorFire||0:0,damage:d*(1+p.lv[i]*.15)*(has(0)?1.45:1)*(s>=1?1.35:1),cool:c/(i===0?1+.06*a:1)/(has(1)?1.4:1),range:r*reachAt(n)*(i===2&&s>=2?1.15:1)*(has(2)?1.3:1)*(s>=3?1.35:1),s}
 }
 const cost=l=>360+120*l
 function upgrade(p,i){
@@ -43,11 +43,14 @@ function train(i,j){
 // Each purchase grants one permanent placement of that tower on every map.
 const capacityPrices=[0,6500,15000,85000,270000]
 function expansionCost(p,i){
+ if(i===8)return Infinity
+ if(i===9)return capacity(p,i)===1?350000:Infinity
  return capacity(p,i)?capacityPrices[capacity(p,i)]??Infinity:Infinity
 }
 function expandCapacity(p,i){
  const price=expansionCost(p,i)
  if(!Number.isFinite(price)||p.gold<price)return false
+ if(i===9){if(!p.wins.includes(29)||p.lv[9]<35||p.cores<12)return false;p.cores-=12}
  p.gold-=price
  p.capacity[i]++
  return true
@@ -60,25 +63,25 @@ const firePrices=[8000,16000,30000,50000,80000]
 const scorchRate=level=>level?.05+.03*level:0
 function upgradeFire(p){
  const price=firePrices[p.meteorFire]
- if(!p.evolved[4]||!price||p.gold<price)return false
+ if(!p.owned[8]||!price||p.gold<price)return false
  p.gold-=price;p.meteorFire++
  return true
 }
-const meteorLimit=p=>!p.evolved[4]?0:p.meteorTwin?2:1
+const meteorLimit=p=>!p.owned[8]?0:p.meteorTwin?2:1
 const twin={stage:29,level:35,gold:350000,cores:12}
 const radiusPrices=[6000,12000,22000,36000,55000,80000,115000]
 function canBuyTwin(p){
- return meteorLimit(p)===1&&p.wins.includes(twin.stage)&&p.lv[4]>=twin.level&&p.gold>=twin.gold&&p.cores>=twin.cores
+ return meteorLimit(p)===1&&p.wins.includes(twin.stage)&&p.lv[8]>=twin.level&&p.gold>=twin.gold&&p.cores>=twin.cores
 }
 function buyTwin(p){
  if(!canBuyTwin(p))return false
  p.gold-=twin.gold;p.cores-=twin.cores;p.meteorTwin=true
- p.capacity[4]=Math.max(2,p.capacity[4])
+ p.capacity[8]=2
  return true
 }
 function upgradeRadius(p){
  const cost=radiusPrices[p.meteorRadius]
- if(!p.evolved[4]||!cost||p.gold<cost)return false
+ if(!p.owned[8]||!cost||p.gold<cost)return false
  p.gold-=cost;p.meteorRadius++
  return true
 }
@@ -86,4 +89,29 @@ function towerOrdinal(items,i,j=items.length){
  let count=0
  for(let k=0;k<j;k++)if(items[k].i===i)count++
  return count
+}
+function learnVenom(p){
+ const fee=[6,12][p.venom]
+ if(!p.wins.includes(9)||!p.owned[9]||!fee||p.cores<fee)return false
+ p.cores-=fee;p.venom++;return true
+}
+const vineCost=6
+const venomPaths=['venomPower','venomSpeed']
+function venomStats(p){
+ return {perStack:10+2*(p.venomPower||0),hitsNeeded:10-(p.venomSpeed||0)}
+}
+function venomFee(p,path){
+ return [3,5,7,9,12][p[venomPaths[path]]||0]
+}
+function upgradeVenom(p,path){
+ const fee=venomFee(p,path)
+ if(!p.owned[9]||!p.wins.includes(9)||![0,1].includes(path)||p.venom<=path||!fee||p.cores<fee)return false
+ p.cores-=fee
+ p[venomPaths[path]]=(p[venomPaths[path]]||0)+1
+ return true
+}
+
+function heroReady(p,i){
+ const h=heroes[i]
+ return h&&!p.owned[i]&&p.owned[h.base]&&p.lv[h.base]>=h.level&&p.wins.includes(h.stage)&&p.cores>=h.fee
 }

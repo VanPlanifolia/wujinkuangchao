@@ -4,7 +4,7 @@ let pan=null
 function frameWorld(n){
  if(view.n!==n){
  Object.assign(view,{n,x:0,y:0,z:1})
- pan=null;focus=-1;preview=origin=null;drag=-1
+ resetMapInput()
  }
  const w=worldW(n),h=worldH(n)
  if(bg.width!==w){
@@ -35,7 +35,7 @@ function localPoint(e){
 canvas.addEventListener('wheel',e=>{
  e.preventDefault()
  const f=localPoint(e)
- if(!origin&&!pan)zoom(e.deltaY<0?1.2:1/1.2,f.x,f.y)
+ if(!origin&&!pan&&!touches.size)zoom(e.deltaY<0?1.2:1/1.2,f.x,f.y)
 },{passive:false})
 function beginPan(e){
  const f=localPoint(e)
@@ -43,8 +43,7 @@ function beginPan(e){
 }
 function movePan(e){
  const f=localPoint(e),dx=f.x-pan.x,dy=f.y-pan.y
- if(Math.hypot(dx*W,dy*H)>5)pan.moved=true
- if(!pan.moved)return
+ pan.moved=true
  preview=null
  view.x=pan.left-dx*worldW(view.n)/view.z
  view.y=pan.top-dy*worldH(view.n)/view.z
@@ -69,8 +68,16 @@ function overview(){
  g.drawImage(bg,0,0,w,h)
  g.fillStyle='#00132955';g.fillRect(0,0,w,h)
  g.strokeStyle='#83f5ff';g.lineWidth=1.5;g.beginPath()
- for(const [x,y] of routes[view.n])g.lineTo(x*s,y*s)
- g.stroke()
+ if(view.n<30){
+  for(const [x,y] of routes[view.n])g.lineTo(x*s,y*s)
+  g.stroke()
+ }else{
+  const {ports,goal}=arena(view.n)
+  for(const [x,y] of [...ports,goal]){
+   g.fillStyle=x===goal[0]&&y===goal[1]?'#ffec70':'#ff5349'
+   g.fillRect(x*s-3,y*s-3,6,6)
+  }
+ }
  for(const o of layout()){
  g.fillStyle=towers[o.i][2];g.fillRect(o.x*s-2,o.y*s-2,4,4)
  }

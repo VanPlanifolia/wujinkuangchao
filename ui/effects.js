@@ -25,6 +25,10 @@ function featherVolley(e,t){
 }
 function fireBloom(e,t,r){
  const wave=1-(1-t)**5
+ for(let k=0;k<12;k++){
+  const a=k*2.4,d=r*t
+  disk(d*Math.cos(a),d*Math.sin(a)-160*t*(1-t),7*(1-t),'#ffb51c')
+ }
  disk(0,0,wave*r,'#d13b263d')
  for(let k=0;k<14;k++){
   const a=k*2.4,d=wave*r*(.25+.13*(k%6)),x=Math.cos(a)*d,y=Math.sin(a)*d
@@ -37,18 +41,10 @@ function fireBloom(e,t,r){
  disk(0,0,32*(1-t),'#fff7cb')
 }
 function iceBloom(e,t,r){
- const reach=r*(1-(1-t)**4)
- disk(0,0,reach,'#51bceb69')
- for(let k=0;k<6;k++){
-  c.rotate(Math.PI/3)
-  const d=reach*.85
-  strokePath([[0,0],[0,-d]],'#398bd1',7)
-  strokePath([[0,0],[0,-d]],'#c9fcff',3)
-  for(const m of [-1,1])strokePath([[0,-d*.52],[m*d*.2,-d*.72]],'#dfffff',3)
-  const w=7+6*(1-t)
-  poly([[-w,-d*.7],[0,-reach],[w,-d*.7],[0,-d*.53]],'#578bd9')
-  poly([[-w,-d*.7],[0,-reach],[0,-d*.53]],'#f3ffff')
-  leaf(w*2,-reach*.72,9,t*4,'#9febff')
+ const d=r*t
+ disk(0,0,d,'#74e7ff22')
+ for(const [lag,color,width] of [[0,'#97ffff',5],[.04,'#ffffff',2],[.16,'#77dfff',3]]){
+  if(t>lag)meteorRing(r*(t-lag),color,width)
  }
 }
 function arcChain(e,t){
@@ -87,21 +83,9 @@ function starStrike(e,t,r){
  disk(0,0,26*(1-t),'#fff7c4')
 }
 function toxicVines(e,t,r){
- const grow=1-(1-t)**4
- disk(0,0,r*grow,'#60a33052')
- for(let k=0;k<7;k++){
-  c.rotate(circle/7)
-  const d=r*grow
-  c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(28,-d*.42,0,-d)
-  c.strokeStyle='#357034';c.lineWidth=7;c.stroke()
-  c.strokeStyle='#b8e861';c.lineWidth=2;c.stroke()
-  leaf(19,-d*.56,12,-.7,'#70b735')
-  leaf(-3,-d*.78,10,.6,'#bded58')
-  disk(0,-d,5,'#e0f75d')
- }
- for(let k=0;k<9;k++){
-  const x=Math.cos(k*2.4)*r*.65,y=Math.sin(k*2.4)*r*.65-26*t
-  disk(x,y,4+6*t,'#7ac539ab');disk(x-2,y-3,2,'#efffac')
+ for(let k=0;k<19;k++){
+  const d=r*(.5+.5*(k%4)/3)*t,x=d*Math.cos(k*2.4),y=d*Math.sin(k*2.4)-135*t*(1-t)
+  disk(x,y,8*(1-t),'#86df36');disk(x-2,y-2,3*(1-t),'#eeff97')
  }
 }
 function prismRay(e,t){
@@ -123,18 +107,52 @@ function cyclone(e,t,r){
   leaf(Math.cos(a)*d,y+Math.sin(a)*d*.32,9,a,'#a4f245')
  }
 }
+function drawCasts(){
+ for(const e of b.casts){
+  const t=(b.time-e.start)/(e.end-e.start)
+  c.save()
+  if(e.g.i===9)venomSurge(e,t)
+  else if(e.seen){c.translate(e.g.x,e.g.y);iceBloom(e,t,e.radius)}
+  else{
+   const acid=e.i===5
+   for(let k=6;k>=0;k--){
+    const f=Math.max(0,t-k*.022)
+    const x=e.g.x+(e.hit.x-e.g.x)*f,y=e.g.y+(e.hit.y-e.g.y)*f-25*(1-f)-(acid?130:420)*f*(1-f)
+    disk(x,y,14-k*1.6,acid?'#69bf36':'#f4541c')
+    disk(x-2,y-2,8-k,acid?'#cdff55':'#ffbf25')
+    if(!k)disk(x-5,y-5,4,'#fff9af')
+   }
+  }
+  c.restore()
+ }
+}
+function drawBogs(){
+ for(const e of b.bogs){
+  c.save();c.translate(e.x,e.y);c.globalAlpha=Math.min(.68,e.end-b.time)
+  if(e.source===9){miasmaPool(e);c.restore();continue}
+  disk(0,0,e.radius,'#447a21');meteorRing(e.radius,'#a1dd45',3)
+  for(let j=0;j<20;j++){
+   const d=e.radius*(.18+.075*(j%10)),x=d*Math.cos(j*2.4),y=d*Math.sin(j*2.4)
+   oval(x,y,e.radius*.14,e.radius*.09,'#77ac29')
+   const r=2+4*((b.time+j*.37)%1)
+   disk(x,y,r,'#b5f144');disk(x-1,y-1,r*.55,'#537725')
+  }
+  c.restore()
+ }
+}
 const impactArt=[featherVolley,fireBloom,iceBloom,arcChain,starStrike,toxicVines,prismRay,cyclone]
 function attackFx(e){
- const i=e.g.i,t=Math.max(0,Math.min(1,(b.time-e.start)/(e.end-e.start)))
+ const i=e.g.i===9?5:e.g.i,t=Math.max(0,Math.min(1,(b.time-e.start)/(e.end-e.start)))
  const r=e.radius
  c.save();c.lineCap='round';c.lineJoin='round';c.globalAlpha=1-t**3
  if(i!==0&&i!==3&&i!==6)c.translate(e.x,e.y)
- impactArt[i](e,t,r)
+ if(e.g.i===9)miasmaBloom(e,t,r)
+ else impactArt[i](e,t,r)
  if(i===0||i===3||i===6)c.translate(e.x,e.y)
  if(e.ult||e.proc||i===4){
   const title=(e.proc||'✦')+' '+Math.round(e.amount)
   c.font='bold 19px sans-serif';c.textAlign='center';c.strokeStyle='#301a30';c.lineWidth=4
-  c.strokeText(title,0,-24-38*t);word(0,-24-38*t,title,19,'#ffed9c')
+  c.strokeText(title,0,(e.g.i===9?-64:-24)-38*t);word(0,(e.g.i===9?-64:-24)-38*t,title,19,'#ffed9c')
  }
  c.restore()
 }

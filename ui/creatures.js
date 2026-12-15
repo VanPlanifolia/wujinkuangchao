@@ -68,7 +68,21 @@ function creature(t,frame){
  oval(0,0,12,12,ink,rim)
  poly([[-6,5],[0,11],[6,5]],rim)
  }
- if(t>=24){
+ if(t>=48){
+ const accent=['#ffef85','#7cffee','#ffe3f9'][t%3]
+ const bob=Math.round(2*s)
+ if(t%3===0){
+ for(const m of [-1,1])poly([[m*3,-7],[m*11,-15+bob],[m*9,-6]],accent)
+ }else if(t%3===1){
+ strokePath([[-8,-7],[0,-10],[8,-7]],rim,5)
+ poly([[0,-15+bob],[5,-10+bob],[0,-5+bob],[-5,-10+bob]],accent)
+ }else{
+ for(const m of [-1,1]){
+ strokePath([[m*5,-6],[m*10,-13+bob]],rim,2)
+ disk(m*10,-13+bob,3,accent)
+ }
+ }
+ }else if(t>=24){
  const accent=['#ffdc78','#79ffc5','#d1e8ff','#ff8c71'][t%4]
  if(t%3===0)poly([[-8,-7],[-5,-15],[0,-11],[6,-16],[8,-7]],accent)
  else if(t%3===1)strokePath([[-8,-7],[0,-10],[8,-7]],accent,3)
@@ -92,15 +106,28 @@ const pixelMobs=document.createElement('canvas')
 pixelMobs.width=12*28;pixelMobs.height=28*mobs.length
 pixelMobs.getContext('2d').drawImage(atlas,0,0,pixelMobs.width,pixelMobs.height)
 function drawMob(u,a){
- const {x,y}=u,t=u.boss?[1,16,14,38][a]:u.type
+ const {x,y}=u,t=u.boss?[1,16,14,38,71][a]:u.type
  const size=u.boss?68:u.elite?40:23+t%4*2
  const frame=Math.floor(u.d*.22+u.off+36)%12
  if(u.elite||u.boss){disk(x,y,size*.45,'#ffbc3dcc');word(x,y-size*.39,'♛',18,'#ffe985')}
- if(u.boss&&a===3){
+ if(u.boss&&a>=3){
  oval(x,y+30,46,12,'#0a3456aa');c.drawImage(pixelMobs,frame*28,t*28,28,28,x-52,y-52,104,104);word(x,y-25,'♛',29,'#ffe667')
  }else if(u.boss&&sheets.world){oval(x,y+25,39,11,'#1a1b3477');sprite('world',12+a,x,y-6+Math.round(Math.sin(frame*Math.PI/6)*3),82)}
  else c.drawImage(pixelMobs,frame*28,t*28,28,28,Math.round(x-size/2),Math.round(y-size/2),size,size)
+ if(u.exposed>b.time||u.support){
+  const line=y+size*.4
+  if(u.exposed>b.time){c.fillStyle='#ff9656';c.fillRect(x-6,line,12,3)}
+  else{
+   if(u.support&GUARD){c.fillStyle='#9ae4ff';c.fillRect(x-7,line,4,3)}
+   if(u.support&VEIL){c.fillStyle='#dbabff';c.fillRect(x-2,line,4,3)}
+   if(u.support&MEND){c.fillStyle='#94f095';c.fillRect(x+3,line,4,3)}
+  }
+ }
  if(u.flash>b.time||u.freeze>b.time)disk(x,y,size*.34,u.freeze>b.time?'#b4faffaa':(u.flashColor||'#fffce9')+'98')
+ if(u.openUntil>b.time||u.stagger>b.time||u.melt>b.time){
+ c.strokeStyle=u.stagger>b.time?'#b3efff':'#ffdd65';c.lineWidth=2
+ c.beginPath();c.arc(x,y,size*.53,b.time*5,b.time*5+4.8);c.stroke()
+ }
  if(u.cocoon>b.time||u.resist>b.time||u.dive>b.time){
  c.strokeStyle='#89ffff';c.lineWidth=2;c.beginPath();c.arc(x,y,size*.5,0,7);c.stroke()
  }
@@ -108,26 +135,25 @@ function drawMob(u,a){
  c.fillStyle=u.scorch>b.time||u.burn>b.time?'#ff6427':u.poison>b.time?'#cbff55':u.mark>b.time?'#cb82ff':'#84efff'
  c.fillRect(x-3,y-size*.44,6,4)
  }
+ if(u.fragile&&u.poison>b.time){
+ if(b.venom===2){
+ c.fillStyle='#221b32';c.fillRect(x-10,y-17,20,4)
+ c.fillStyle='#caff49';c.fillRect(x-10,y-16,20*u.venomStacks/b.hitsNeeded,2)
+ }
+ if(u.elite||u.boss)word(x,y-20,'+'+u.fragile+'%',13,'#ecff92')
+ }
  if(u.boss){
  word(x,y-48,bosses[a]);c.fillStyle='#372636';c.fillRect(x-36,y-43,72,6)
  c.fillStyle='#ffcc64';c.fillRect(x-35,y-42,70*u.hp/u.max,4)
  }
 }
-function bestiary(){
- return '<div class="card" id="trait"></div><div class="species">'+breeds.map((name,k)=>!pools[chapter(p.level)].some(t=>breed[t]===k)?'':'<div><b>'+name+'</b><div>'+mobs.map((m,t)=>breed[t]===k&&pools[chapter(p.level)].includes(t)?'<span onclick="inspectMob('+t+')" tabindex="0" role="button" onkeydown="if(event.key===\'Enter\')inspectMob('+t+')"><canvas width="56" height="56" data-mob="'+t+'"></canvas>'+m+'</span>':'').join('')+'</div></div>').join('')+'</div>'
-}
-function inspectMob(t){
- const f=family[t]
- const strong=towers.filter((_,i)=>counters[i][0]===f).map(x=>x[0]).join('、')
- document.getElementById('trait').innerHTML='<b>'+mobs[t]+' · '+breeds[breed[t]]+' / '+families[f]+'</b>　'+abilities[t]+'<br><small>属性克制塔　'+strong+'　·　点击其他怪物查看应对方法</small>'
-}
 function animateBook(){
- if(!modal.open||page!==5||document.hidden)return
- if(!document.getElementById('trait').textContent)inspectMob(0)
+ if(modal.hidden||page!==5||document.hidden)return
+
  const f=Math.floor(performance.now()/70)%12
- modal.querySelectorAll('[data-mob]').forEach(el=>{
+ modal.querySelectorAll('[data-mob],#portrait').forEach(el=>{
  const g=el.getContext('2d');g.clearRect(0,0,56,56)
- g.imageSmoothingEnabled=false;g.drawImage(pixelMobs,f*28,+el.dataset.mob*28,28,28,0,0,56,56)
+ g.imageSmoothingEnabled=false;g.drawImage(pixelMobs,f*28,+(el.dataset.mob??bookMob)*28,28,28,0,0,56,56)
  })
 }
 setInterval(animateBook,70)

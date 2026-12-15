@@ -11,7 +11,7 @@ function terrain(a){
  if(terrainKey===key)return
  terrainKey=key
  c=bg.getContext('2d')
- if(a===3)return lagoon(p.level)
+ if(a>=3)return lagoon(p.level)
  let [grass,dark,leaf,tip]=[['#518c60','#1f5044','#2b6e49','#79b75d'],['#b8794e','#733f34','#984f36','#efaa54'],['#729ca9','#2d4c69','#416b84','#bbdddd']][a]
  c.fillStyle=grass;c.fillRect(0,0,bg.width,bg.height)
  let seed=91+p.level,rand=()=> (seed=seed*16807%2147483647)/2147483647
@@ -32,20 +32,20 @@ function terrain(a){
  disk(x,y,23,dark);word(x,y+10,t,29,'#ffe7ac')}
 }
 function draw(){
- beginFrame();overview()
+ beginFrame();overview();positionTowerMenu()
  let a=chapter(b?.demo?0:p.level)
- if(a===3)currentMarkers(p.level)
- if(b){drawRemains();drawMeteors(true)}
+ if(a>=3)currentMarkers(p.level)
+ if(b){drawRemains();drawBogs();drawMiasma();drawMeteors(true)}
  layout().forEach(({x,y,i},j)=>{
  const rank=towerOrdinal(layout(),i,j)
- turret(x,y,i,j===focus,i===4?rank<meteorLimit(p):p.evolved[i])
- if(!b&&j===focus){disk(x,y,stats(p,i,p.level,rank).range,'#fffacd24');c.strokeStyle='#fff5ac';c.stroke()}
+ turret(x,y,i,j===focus,p.evolved[i])
+ if(j===focus&&drag<0){disk(x,y,b?.guns[j]?.range??stats(p,i,p.level,rank).range,'#fffacd24');c.strokeStyle='#fff5ac';c.stroke()}
  })
  if(!b&&preview){
  let {x,y,i}=preview
  const rank=towerOrdinal(layout(),i,drag<0?layout().length:drag)
  disk(x,y,stats(p,i,p.level,rank).range,'#fffacd32');c.strokeStyle='#fff5ac';c.stroke()
- if(valid(x,y,drag)&&sheets.towers)pixelTower(x,y,i,true,i===4?rank<meteorLimit(p):p.evolved[i])
+ if(valid(x,y,drag)&&sheets.towers)pixelTower(x,y,i,true,p.evolved[i])
  else disk(x,y,26,valid(x,y,drag)?towers[i][2]:'#e76756')
  }
  if(!b)return
@@ -57,58 +57,87 @@ function draw(){
  else drawMob(u,a)
  }
  drawDebris()
- pixelEffects()
+ pixelEffects();drawCasts()
  drawMeteors(false)
  if(boss)drawMob(boss,a)
 }
 function lagoon(n){
- const W=worldW(n),H=worldH(n)
- let seed=421+n,rand=()=> (seed=seed*16807%2147483647)/2147483647
- const deep=c.createLinearGradient(0,0,0,H)
- deep.addColorStop(0,'#154266');deep.addColorStop(.55,'#126183');deep.addColorStop(1,'#0e3856')
- c.fillStyle=deep;c.fillRect(0,0,W,H)
- for(let k=0;k<17500;k++){
- const x=rand()*W|0,y=rand()*H|0
- c.fillStyle=k%4?'#7bfff620':'#06173325'
- c.fillRect(x,y,3+rand()*13,2)
- if(k%4===0)c.fillRect(x+10,y+3,4,2)
+ const w=worldW(n),h=worldH(n),lava=n>=40
+ let seed=1921+n,rand=()=> (seed=seed*16807%2147483647)/2147483647
+ const {land,ports,goal}=navigation(n)
+ // Low-resolution current bands and broken crust, baked once per level.
+ const palette=lava?['#251e2b','#30232f','#3b2731','#4a2931','#632f32','#803633','#a14531','#c46038']:['#093151','#0c4266','#0e5076','#105b84','#13678d','#14759a','#1985a2','#2195a6']
+ for(let y=0;y<h;y+=6)for(let x=0;x<w;x+=8){
+  const u=x+53*Math.sin(y/84+n),v=y+37*Math.sin(x/89)
+  const field=Math.sin(u/124+v/63)+Math.sin(v/95-u/86)+.54*Math.sin(u/38+v/24)+.28*Math.sin(v/10+u/18)
+  const k=lava?7.1-Math.sqrt(Math.abs(field))*4.9+.65*rand():3.5+field*1.3+rand()
+  c.fillStyle=palette[Math.max(0,Math.min(7,Math.floor(k)))]
+  c.fillRect(x,y,8,6)
  }
- c.save()
- c.lineJoin='round'
- for(const width of [110,82,56,34]){
- strokePath(routes[n],'#4be7ed15',width)
+ for(let k=0;k<6000;k++){
+  c.fillStyle=lava?(k%2?'#e7976b35':'#42152d65'):'#91efff41'
+  c.fillRect(rand()*w,rand()*h,4+rand()*(lava?9:22),2+rand()*3)
  }
- c.setLineDash([11,24])
- strokePath(routes[n],'#aaffe98c',3)
- c.restore()
- for(const {x,y,r} of islands(n)){
- for(const [dr,col,dy] of [[18,'#138da1',3],[12,'#32bfb5',2],[8,'#98eee0',2],[5,'#765438',4],[4,'#ffd187',0],[0,'#619539',0],[-4,'#95c052',0]]){
- c.fillStyle=col
- for(let h=-r-dr;h<=r+dr;h+=2){
- const w=Math.round(Math.sqrt((r+dr)**2-h*h))
- c.fillRect(x-w,y+h+dy,2*w,2)
- }}
- for(let j=0;j<300;j++){
- const a=rand()*6.28,d=rand()*(r-6)
- c.fillStyle=j%3?'#52813488':'#deef7888'
- c.fillRect(x+Math.cos(a)*d,y+Math.sin(a)*d,4,3)
+ if(lava){c.fillStyle="#180e2222";c.fillRect(0,0,w,h)}
+ for(const {x,y,r} of land){
+  const edge=Array.from({length:48},(_,j)=>[j*Math.PI/24,rand()*9])
+  const ring=(dr,dy,col)=>poly(edge.map(([a,q])=>[x+(r+q+dr)*Math.cos(a),y+dy+(r+q+dr)*Math.sin(a)]),col)
+  ring(28,4,lava?'#a7402b55':'#39f2da3d')
+  ring(14,3,lava?'#be693e':'#8ef9ee')
+  ring(6,9,lava?'#612032':'#036978')
+  ring(4,0,lava?'#281625':'#b48043')
+  ring(0,-4,lava?'#93504b':'#ffdb88')
+  ring(-12,-4,lava?'#4a3646':'#5e983e')
+  ring(-18,-6,lava?'#624250':'#90bd50')
+  for(let k=0;k<260;k++){
+   const a=rand()*circle,d=Math.sqrt(rand())*(r-23)
+   c.fillStyle=lava?(k%2?'#271c364d':'#be756342'):(k%2?'#38653944':'#fff08455')
+   c.fillRect(x+d*Math.cos(a),y+d*Math.sin(a),4+rand()*13,4)
+  }
+  for(let j=0;j<11;j++){
+   const a=j*circle/11+rand()*.24,u=x+(r-13)*Math.cos(a),v=y+(r-13)*Math.sin(a)
+   if(!lava){if(j%3===0)sprite('world',rand()<.5?2:3,u,v,34+rand()*23);continue}
+   const z=9+rand()*18
+   poly([[u-z,v+7],[u-5,v-z],[u+10,v-z*.7],[u+z,v+7]],'#2e2030')
+   poly([[u-z,v+7],[u-5,v-z],[u+2,v-6]],'#b96552')
+   if(j%3===0)strokePath([[u-6,v+4],[u+1,v-7],[u+8,v-1]],'#dd854b',3)
+  }
  }
- sprite('world',rand()<.65?2:3,x-r*.82,y+8,25+Math.floor(rand()*10))
- sprite('world',rand()<.72?0:1,x+r*.8,y-19,28+Math.floor(rand()*17))
+ for(const [x,y] of ports){
+  disk(x,y,44,'#260f2eee');disk(x,y,35,'#981f35')
+  c.strokeStyle='#ffab65';c.lineWidth=5;c.stroke()
+  word(x,y+14,'☠',42,'#fff4ce')
  }
- sprite('world',15,27,seaY(n,0),64)
- sprite('towers',8,W-31,seaY(n,W),72)
+ disk(...goal,64,'#092537db');c.strokeStyle='#ffe88b';c.lineWidth=6;c.stroke()
+ sprite('towers',8,...goal,102)
+ word(goal[0],goal[1]+(goal[1]>h-105?-78:94),lava?'熔心堡':'守望港',30,'#fff5bc')
 }
 function currentMarkers(n){
- const r=routes[n]
- for(let k=8;k<r.length-1;k+=5){
- const [x,y]=r[k],[u,v]=r[k+1]
- c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x))
- c.globalAlpha=b?.38:.96
- strokePath([[-10,-10],[4,0],[-10,10]],'#abfffb',3);c.restore()
+ const {land,paths,ports}=navigation(n)
+ const time=b?.time||0
+ const {main,second,phase}=assault(n,time)
+ if(n>=40)for(let j=0;j<100;j++){
+  const f=(time*.44+j*.37)%1
+  disk((j*793)%bg.width+18*Math.sin(f*4),(j*139)%bg.height-90*f,4*(1-f),'#f3ae7399')
  }
- if(!b)for(const {x,y,r} of islands(n)){
- c.save();c.setLineDash([4,5]);c.strokeStyle='#fff6bb';c.lineWidth=4
- c.beginPath();c.arc(x,y,r-28,0,Math.PI*2);c.stroke();c.restore()
+ for(let j=0;j<ports.length;j++){
+  const [x,y]=ports[j],hot=j===main||j===second
+  const track=paths[j+(phase%3)*ports.length]
+  const [u,v]=track.find(([a,b])=>Math.hypot(a-x,b-y)>100)||track[1]
+  if(hot){
+   c.save();c.translate(x,y)
+   meteorRing(51+5*Math.sin(time*5),'#ff563b',6)
+   c.restore()
+  }
+  c.save();c.translate(x,y);c.rotate(Math.atan2(v-y,u-x))
+  for(let k=0;k<3;k++){
+   const d=61+23*k+(time*30)%23
+   strokePath([[d,-13],[d+12,0],[d,13]],hot?'#ff6841':'#ffce88',hot?9:5)
+  }
+  c.restore()
+ }
+ if(!b)for(const {x,y,r} of land){
+  c.save();c.setLineDash([11,11]);c.strokeStyle='#fff6bb';c.lineWidth=3
+  c.beginPath();c.arc(x,y,r-28,0,circle);c.stroke();c.restore()
  }
 }
