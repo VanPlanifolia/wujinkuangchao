@@ -1,5 +1,5 @@
 # 构建产物（build.cjs 生成，可随时重建）
-dist/无尽守域.html
+dist/*.html
 
 # IDE / 编辑器
 .idea/

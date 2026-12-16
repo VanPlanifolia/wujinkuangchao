@@ -9,12 +9,13 @@ $('log').textContent=bonus?'离线获得 '+bonus+' 金币':'拖动浏览地图�
 function note(s){toastMap();$('log').textContent=s}
 function hud(){
  $('wallet').innerHTML='● '+p.gold.toLocaleString()+' 金币　 <span style="color:#9ee5ff">◆ '+p.cores+' 核心</span>'
- $('info').innerHTML='<b>'+(b?.demo?'像素演示 · 翡翠林地':label(p.level)+'　'+regions[chapter(p.level)]+(p.level>=30?' · '+arena(p.level).name:''))+'</b>'+(b?'♥ '+b.hp+'　击杀 '+b.kills+' / '+b.total+'　'+Math.floor(b.time)+' 秒'+(b.demo?'　演示不结算':'　预计 +'+reward(p,b)+' 金币'):'持续出怪 '+spawnSeconds(p.level)+' 秒　共 '+count(p.level)+' 只'+(p.level%10===9?' · '+bosses[chapter(p.level)]:''))
+ $('info').innerHTML='<b>'+(b?.demo?'像素演示 · 翡翠林地':label(p.level)+'　'+regions[chapter(p.level)]+(p.level>=30?' · '+arena(p.level).name:''))+'</b>'+(b?'♥ '+b.hp+'　击杀 '+b.kills+' / '+b.total+'　'+Math.floor(b.time)+' 秒'+(b.demo?'　演示不结算':'　预计 +'+reward(p,b)+' 金币'):(priorityAt(p.level)<0?'':'<button class=threatLink onclick="showPage(5)">'+priorityRules[priorityAt(p.level)][0]+' ›</button>')+'持续出怪 '+spawnSeconds(p.level)+' 秒　共 '+count(p.level)+' 只'+(p.level%10===9?' · '+bosses[chapter(p.level)]:''))
 }
 function refresh(){
+ gameMusic.update(b,p.speed)
  if(!b?.demo)save()
  hud();terrain(chapter(b?.demo?0:p.level));draw()
- $('tabs').innerHTML=btn('战场','closePage()',modal.hidden)+['关卡','研究所','符文','收益增益','挂机设置','怪物情报','战报','存档 '+activeSlot].map((x,i)=>btn(x,'showPage('+i+')',false,i!==6&&(!!b||!!timer))).join('')
+ $('tabs').innerHTML=btn('战场','closePage()',modal.hidden)+['关卡','研究所','符文','收益增益','挂机设置','怪物情报','战报','存档 '+activeSlot,'♫ 音乐收藏室'].map((x,i)=>btn(x,'showPage('+i+')',false,i!==6&&i!==8&&(!!b||!!timer))).join('')
  $('bar').innerHTML='<div>'+[1,2,3,5].map(x=>btn('×'+x,'p.speed='+x+';refresh()',p.speed===x)).join('')+'</div><select onchange="p.mode=+this.value;save()">'+modes.map((x,i)=>'<option value="'+i+'" '+(p.mode===i?'selected':'')+'>'+x+'</option>').join('')+'</select>'+(b||timer?btn(b?'结束并结算':'停止挂机','stopRun()'):btn('像素演示','demo()')+'<button class="start" onclick="start()">▶　开始战斗</button>')
  let t=towers[chosen],s=stats(p,chosen,p.level,towerOrdinal(layout(),chosen,focus>=0?focus:layout().length))
  $('panel').innerHTML=b?'<div id="meters">'+report(summary(b))+'</div><div id="live"></div>':
@@ -46,11 +47,12 @@ function buyCapacity(i){
  note(towerName(p,i)+'已永久扩建，所有地图可部署 '+capacity(p,i)+' 座。')
  }
 }
-function levelUp(i,n){while(n--&&upgrade(p,i)){}update()}
+function levelUp(i,n){const old=p.lv[i];while(n--&&upgrade(p,i)){}if(p.lv[i]>old)gameAudio.cue("upgrade");update()}
 function update(){refresh();if(!modal.hidden)showPage(page)}
 function selectMap(n){p.level=n;resetMapInput();closePage();refresh()}
 function purchaseTower(i,currency){
  if(!unlockTower(p,i,currency))return
+ gameAudio.cue("upgrade")
  chosen=i
  update()
  note('已解锁'+towers[i][0]+'，返回战场点塔卡布阵。')
@@ -74,15 +76,14 @@ function rune(i){
  update()
 }
 function showPage(j){
+ if(!modal.hidden&&page===8&&j!==8)leaveCollection()
  if(placing||drag>=0||focus>=0||origin)browseMap()
  const same=!modal.hidden&&page===j
  if(!same)swapSlot=-1
  page=j
- const title=['远征地图','防御塔研究所','战前符文 · '+p.runes.length+'/3','永久收益增益','放置设置','怪物情报 · '+label(p.level),'战斗分析','存档管理'][j]
+ const title=['远征地图','防御塔研究所','战前符文 · '+p.runes.length+'/3','永久收益增益','放置设置','怪物情报 · '+label(p.level),'战斗分析','存档管理','音乐收藏室'][j]
  let html=''
- if(j===0)regions.forEach((r,a)=>{
- html+='<h3>'+r+' · 首领 '+bosses[a]+'</h3>'+Array.from({length:10},(_,k)=>{let n=a*10+k;return btn(label(n)+(n>=30?' '+arena(n).name:'')+(p.wins.includes(n)?' ✓':''),'selectMap('+n+')',p.level===n,n>p.open)}).join('')+'<hr>'
- })
+ if(j===0)html=stagePage()
  if(j===1){
  const i=study,t=towers[i]
  html+=studyRail()+ '<div class="studyBody">'+studyHero(i)+'<div class="studyColumns"><div>'
@@ -102,11 +103,14 @@ function showPage(j){
  html+='<small>克制 '+families[counters[i][0]]+' ×1.7　受制 '+families[counters[i][1]]+' ×0.48</small>'
  for(let j=0;j<2;j++){
  let v=p.talent[i][j],req=j?a<3:l<3
- html+='<div class="talent">'+(j?'③ ':'② ')+traits[i][2*j]+' '+v+'/8 · '+traits[i][2*j+1]+btn(v===8?'已满':req?(j?'专精需 3 级':'攻击需 3 级'):'＋ '+talentCost(p,i,j),'train('+i+','+j+')',false,!canTrain(p,i,j))+'</div>'
+ const effect=i===1&&j===1?'本关爆炸半径 '+[v,...(v<8?[v+1]:[])].map(rank=>+volleyRadius(1,s,rank,p.level).toFixed(1)).join(' → '):traits[i][2*j+1]
+ html+='<div class="talent">'+(j?'③ ':'② ')+traits[i][2*j]+' '+v+'/8 · '+effect+btn(v===8?'已满':req?(j?'专精需 3 级':'攻击需 3 级'):'＋ '+talentCost(p,i,j),'train('+i+','+j+')',false,!canTrain(p,i,j))+'</div>'
  }
  }
  html+=studySkills(i,s,k)+'</div></div><div class="card"><h3>'+ (heroes[i]?'英雄专精':'建造与进化')+'</h3>'
  if(i===5)html+='<p>毒沼持续 3.5 秒，减速 35%。与蚀骨共同施毒时，腐藤毒伤 +25%，延长蚀骨毒性，不增加斩杀层数。</p>'
+ if(i===1)html+='<div class="evolve"><b>子母弹 · '+(p.lavaShards?'已解锁':'独立特性')+'</b><p>主爆炸从中心 100% 递减至半径一半处 60%、边缘 35%。解锁后，每发落地向周围随机溅出 3 枚岩浆碎片，留下小片熔岩，持续 2.5 秒，每秒造成攻击力 22% 的灼烧伤害。重叠取最高值。</p>'+
+  (p.lavaShards?'':btn('◆ '+lavaCost+' 解锁子母弹',"if(unlockLava(p)){gameAudio.cue('upgrade');update()}",false,!p.owned[1]||p.cores<lavaCost))+'</div>'
  if(!p.owned[i]&&i<=3)html+='<p>有空闲符文槽时，解锁后自动装备本塔威力符文。</p>'
  if(!p.owned[i])html+='<p>'+ (i===9?'易损与处决需单独研究。叠加毒性可处决首领。':variants[i===8?4:i][1])+'</p><p>克制 '+families[counters[i][0]]+' ×1.7 · 受制 '+families[counters[i][1]]+' ×0.48</p>'
  if(i===4||i===5)html+=btn('查看英雄 · '+towers[i+4][0],'selectStudy('+(i+4)+')')
@@ -122,15 +126,18 @@ function showPage(j){
  html+='<div class="row">'+x+' Lv.'+l+'　'+['全收益 +4%','击杀 +8%','精英 +12%','首领 +20%','失败系数 +0.1','胜利系数 +0.1','满血系数 +0.1','效率 +5%','时长 +1 小时','收益倍率 +8%','核心所需进度 -1','解锁自动强化'][i]+btn(l>=max?'已满':(i<9?'金币 ':'◆ ')+k,'p.'+cur+'-='+k+';p.buff['+i+']++;update()',false,l>=max||p[cur]<k)+'</div>'
  })
  if(j===4)html+='<p>已结算 '+p.runs+' 场 · 累计核心进度 '+p.progress.toFixed(2)+' / '+(6-p.buff[10])+'<br>离线按最高通关每秒收益的 '+(50+p.buff[7]*5)+'% 计算，上限 '+(8+p.buff[8])+' 小时。<br>每局结算需确认。循环刷图可再次挑战，自动推进可确认进入下一关，智能挂机失败时可选择回刷上一关。</p>'+modes.map((m,i)=>btn(m,'p.mode='+i+';update()',p.mode===i)).join('')+'<hr>每局结算后将可用金币投入指定塔强化<br>'+btn('关闭','p.auto=-1;update()',p.auto===-1)+towers.map((t,i)=>btn(t[0],'p.auto='+i+';update()',p.auto===i,!p.owned[i]||!p.buff[11])).join('')+'<p>在收益增益中解锁自动研究后可选。核心始终手动使用。</p>'
- if(j===5)html+=bestiary()+familyGuide()+'<h3>元素联动</h3><p>灼烧 → 霜晶热裂 +20%　·　毒沼 → 雷鸣导电 +20%（优先超导）<br>霜晶减速 → 雷鸣超导 +25%　·　极夜冻结 → 星陨碎冰 ×2.5 并解冻<br>腐藤中毒 → 烬火毒爆 +50%　·　燃烧 → 旋风助燃延长 0.5 秒</p>'
+ if(j===5)html+=threatCard(p.level)+'<p>本关基础生命 '+baseHealth(p.level)+' · 精英 ×5 · 首领 ×32 · 实际生命受物种倍率影响</p>'+bestiary()+familyGuide()+'<h3>元素联动</h3><p>灼烧 → 霜晶热裂 +20%　·　毒沼 → 雷鸣导电 +20%（优先超导）<br>霜晶减速 → 雷鸣超导 +25%　·　极夜冻结 → 星陨碎冰 ×2.5 并解冻<br>腐藤中毒 → 烬火毒爆 +50%　·　燃烧 → 旋风助燃延长 0.5 秒</p>'
  if(j===6)html+=report(b?summary(b):p.lastReport,true)
  if(j===7)html+=slotsPage()
+ if(j===8)html=collectionPage()
  renderPage(j,title,html,same)
+ if(j===8)startCollection()
 }
 function demo(meteor=false){
  if(b||timer)return
  closePage()
  const settings=fresh()
+ settings.lavaShards=true
  settings.evolved[1]=settings.evolved[3]=true
  settings.talent[1][0]=3
  b=battle(settings,0,[[0,59,206],[1,483,463],[2,626,213],[3,1050,352],[1,59,434],[3,483,263]].map(([i,x,y])=>({i,x,y})))
@@ -141,6 +148,7 @@ function demo(meteor=false){
  b.guns[0].ready=4
  b.showMeteor=true
  }
+ b.sound=gameAudio.sound
  b.demo=true;b.total=640
  resetMapInput();last=performance.now();acc=0
  refresh()
@@ -154,13 +162,14 @@ function start(){
  timer=null;resetMapInput()
  if(!layout().length){refresh();return note('请先部署防御塔。')}
  if(!legalLayout(p,p.level,layout())){refresh();return note("请检查布阵位置和各塔建造上限。")}
- b=battle(p,p.level,layout());acc=0;last=performance.now();refresh()
+ b=battle(p,p.level,layout());b.sound=gameAudio.sound;gameAudio.cue("start");acc=0;last=performance.now();refresh()
 }
 function finish(manual){
  if(!b||p.pendingResult)return
  const first=b.win&&!p.wins.includes(b.n)
  p.lastReport=summary(b)
  const payout=settle(p,b)
+ gameAudio.cue(b.win?"win":"loss")
  p.pendingResult={...payout,first,manual,win:b.win,hp:b.hp,elite:b.elite,boss:b.boss,
   advice:battleAdvice(b,p.lastReport),auto:p.auto}
  b=null;resetMapInput();closePage();refresh()
@@ -177,6 +186,7 @@ function tick(){
  if(!b)return
  let now=performance.now();acc+=Math.min(3,(now-last)/1000)*(b.demo?1:p.speed);last=now
  while(acc>=.05&&!b.done){step(b,.05,!document.hidden);acc-=.05}
+ gameMusic.update(b,b.demo?1:p.speed)
  if(b.done)return b.demo?endDemo():finish(false)
  if(!document.hidden){
  if(!renderDue(now))return

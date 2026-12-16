@@ -15,7 +15,7 @@ function battle(p,n,layout){
  guns.push({evo:i===8||p.evolved[i],...st,i,x,y,ready:st.meteor?1.5+skyCount++*1.05:0,shots:0,lo:reach[0],hi:reach.at(-1)})
  })
  let rows=towers.map(()=>({total:0,dot:0,kills:0,shots:0,hits:0,elite:0,reactions:0,control:0,assist:0,executeDamage:0,executes:0,peak:0}))
- return {pack:{blocked:0,healed:0,bonus:0,breaks:0},packRadius:Math.round(86*reachAt(n)),breaks:[],nextPulse:0,casts:[],bogs:[],venom:p.venom||0,...venomStats(p),pool:roster(n),rows,leakTypes:{},leakGates:{},leaks:0,n,path,paths,guns,time:0,hp:100,sent:0,kills:0,elite:0,boss:0,units:[],marks:new Map(),meteors:[],debris:[],fx:[],done:false,win:false,total:count(n)}
+ return {priority:priorityAt(n),pack:{repelled:0,openings:0,blocked:0,healed:0,bonus:0,breaks:0},packRadius:Math.round(86*reachAt(n)),breaks:[],nextPulse:0,casts:[],lava:[],bogs:[],venom:p.venom||0,...venomStats(p),pool:spawnPool(n),rows,leakTypes:{},leakGates:{},leaks:0,n,path,paths,guns,time:0,hp:100,sent:0,kills:0,elite:0,boss:0,units:[],marks:new Map(),meteors:[],debris:[],fx:[],done:false,win:false,total:count(n)}
 }
 function spawn(b,j){
  let a=chapter(b.n),boss=b.n%10===9&&j===Math.floor(b.total*.68),elite=j%83===82&&!boss
@@ -23,8 +23,7 @@ function spawn(b,j){
  if(b.demo){
  boss=j===210;elite=!boss&&j%35===0;type=boss?0:[0,1,2,5,7,11][j%6]
  }
- let hp=1.065*(58+4.6*b.n)*healthScale(b.n)*(b.n===17?.89:b.n===27?.86:b.n===19?1.09:b.n===29?.89:1)*(boss?1:additions[type-24]?.[3]??[1,.65,1.8,.7,1.25,.8,2,.75,1,1.6,1.1,1.4,1,.65,2.4,.62,1.7,.9,1.2,1,.78,1.15,1.25,.95][type])*(elite?5:boss?32:1)
- if(checkpoint(b.n))hp*=boss?1.32:elite?1.36:1.1
+ let hp=baseHealth(b.n)*(boss?1:additions[type-24]?.[3]??[1,.65,1.8,.7,1.25,.8,2,.75,1,1.6,1.1,1.4,1,.65,2.4,.62,1.7,.9,1.2,1,.78,1.15,1.25,.95][type])*(elite?5:boss?32:1)
  if(b.demo)hp=boss?2600:elite?650:175
  let lane=0
  if(b.n>=30){
@@ -60,6 +59,54 @@ function hurt(b,u,i,d,dot=false,execute=false){
   u.finish=i===8?(dot?1:4):i===9?5:i
  }
 }
+// Falloff uses the actual blast radius, including talents and empowered casts.
+function emberDamage(distanceSquared,radius){
+ const x=Math.min(1,Math.sqrt(distanceSquared)/radius)
+ return 1-x*(.95-.3*x)
+}
+function scatterLava(b,g,hit,radius){
+ const phase=Math.random()*Math.PI*2
+ for(let j=0;j<3;j++){
+  const angle=phase+(j+Math.random()*.6)*Math.PI*2/3
+  const distance=radius*(.32+.63*Math.random())
+  const at=b.time+.2+.05*Math.floor(Math.random()*4)
+  b.lava.push({fromX:hit.x,fromY:hit.y,start:b.time,at,end:at+2.5,
+   x:Math.max(0,Math.min(worldW(b.n),hit.x+distance*Math.cos(angle))),
+   y:Math.max(0,Math.min(worldH(b.n),hit.y+distance*Math.sin(angle))),
+   radius:22*[1,1.28,1.58,1.95,2.25][chapter(b.n)],dps:g.damage*.22})
+ }
+}
+// Index landed patches only. Overlapping lava uses the strongest patch.
+function lavaGrid(b){
+ if(!b.lava.length)return null
+ b.lava=b.lava.filter(e=>e.end>b.time+1e-8)
+ const grid=new Map()
+ for(const e of b.lava){
+  if(e.at>b.time+1e-8)continue
+  for(let x=(e.x-e.radius)>>7;x<=(e.x+e.radius)>>7;x++)
+   for(let y=(e.y-e.radius)>>7;y<=(e.y+e.radius)>>7;y++){
+    const key=x+y*64
+    if(!grid.has(key))grid.set(key,[])
+    grid.get(key).push(e)
+   }
+ }
+ return grid
+}
+function lavaTick(b,u,tiles,dt){
+ if(!tiles||u.type===21||u.washUntil>b.time)return
+ let dps=0
+ for(const e of tiles)if((e.x-u.x)**2+(e.y-u.y)**2<=e.radius**2)dps=Math.max(dps,e.dps)
+ if(!dps)return
+ u.scorch=b.time+dt*1.5
+ const row=b.rows[1],before=row.total
+ hurt(b,u,1,dps*dt*(u.type===12?2:1),true)
+ row.lavaDamage=(row.lavaDamage||0)+row.total-before
+}
+function volleyRadius(i,skills,h,n,ult=false){
+ const base=[34,31,63,125,100,76,30,54][i]
+ const bonus=[0,6,0,10,10,0,0,6][i]*h
+ return (base*(skills>=2?1.6:1)*(ult?3:1)+bonus)*[1,1.28,1.58,1.95,2.25][chapter(n)]
+}
 function step(b,dt,visual=true){
  if(b.done)return
  b.time+=dt
@@ -67,6 +114,7 @@ function step(b,dt,visual=true){
  let f=Math.min(1,b.time/(b.demo?32:spawnSeconds(b.n))),target=Math.floor(b.total*(.35*f+.65*f*f)+.00001)
  while(b.sent<target)spawn(b,b.sent++)
  b.meteors=b.meteors.filter(e=>b.time<=e.end+1e-8)
+ const lava=lavaGrid(b)
  const fields=b.meteors.filter(e=>e.impacted&&e.dps)
  b.bogs=b.bogs.filter(e=>e.end>b.time)
  let bins=[],active=[]
@@ -78,14 +126,18 @@ function step(b,dt,visual=true){
  if(u.hp<=0)continue
  if((u.type===4||u.type===18)&&!(u.burn>b.time||u.scorch>b.time||u.poison>b.time))u.hp=Math.min(u.max,u.hp+u.max*(u.type===18?.05:.015)*dt)
  let speed=1
+ if(!u.boss&&b.priority===family[u.type]&&!priorityBroken(u,b.time)){
+  if(b.priority===1)speed=1.12
+  if(b.priority===4&&!healingBlocked(u,b.time)&&u.hp<u.max)u.hp=Math.min(u.max,u.hp+u.max*.025*dt)
+ }
  const bog=b.bogs.find(e=>(u.x-e.x)**2+(u.y-e.y)**2<=e.radius**2)
  if(bog){
   if(u.mire<=b.time||!u.mire)b.rows[bog.source].control++
   u.mire=b.time+.15
  }
- if(u.type===15&&b.time%3<.6&&u.slow<=b.time)speed=1.55
- if(u.type===1&&b.time%4<.6&&u.slow<=b.time)speed=1.35
- if(u.type===5&&u.hp<u.max*.5&&u.poison<=b.time)speed=1.25
+ if(u.type===15&&b.time%3<.6&&u.slow<=b.time)speed*=1.55
+ if(u.type===1&&b.time%4<.6&&u.slow<=b.time)speed*=1.35
+ if(u.type===5&&u.hp<u.max*.5&&u.poison<=b.time)speed*=1.25
  if(u.type===20&&u.hp<u.max*.5&&!(u.pinned>b.time))speed=1.45
  if((u.support&MEND)&&family[u.type]===1&&u.slow<=b.time&&!(u.mire>b.time)&&!healingBlocked(u,b.time))speed*=1.12
  if(u.type>=24)speed*=specialMove(u,b.time,dt)
@@ -102,6 +154,10 @@ function step(b,dt,visual=true){
  }
  let [x,y,h,v]=u.path[u.d|0]
  u.x=x-v*u.off;u.y=y+h*u.off
+ if(lava){
+  lavaTick(b,u,lava.get((u.x>>7)+64*(u.y>>7)),dt)
+  if(u.hp<=0)continue
+ }
  if(fields.length&&u.type!==21&&!(u.washUntil>b.time)){
  let heat=0
  for(const e of fields)if((u.x-e.x)**2+(u.y-e.y)**2<=e.radius**2)heat=Math.max(heat,e.dps)
@@ -133,7 +189,10 @@ function step(b,dt,visual=true){
   impactMeteor(b,g.pending,visual)
   g.pending=null
  }
- if(!g.pending&&g.ready<=1e-8)launchMeteor(b,g)
+ if(!g.pending&&g.ready<=1e-8){
+  launchMeteor(b,g)
+  if(visual&&g.pending)b.sound?.(8,g.pending.x,g.pending.y)
+ }
  continue
  }
  if((g.ready-=dt)>0)continue
@@ -149,14 +208,13 @@ function step(b,dt,visual=true){
  if(!multi&&hit&&i!==6)break
  }
  if(!hit){g.ready=0;continue}
+ if(visual)b.sound?.(g.i,g.x,g.y)
  g.ready+=g.cool
  let ult=++g.shots%6===0&&g.s>=4
  b.rows[g.i].shots++
  const surge=g.evo&&g.shots%3===0,wide=surge&&i===0||g.evo&&i===6&&(hit.boss||hit.elite)
- let radius=[34,62,63,125,100,76,30,54][i]*(g.s>=2?1.6:1)*(ult?3:1)
+ let radius=volleyRadius(i,g.s,g.h,b.n,ult)
  let cap=[3,60,45,14,120,60,2,40][i]*(g.s>=2?2:1)*(ult?5:1)
- radius+=[0,6,0,10,10,0,0,6][i]*g.h
- radius*=[1,1.28,1.58,1.95,2.25][chapter(b.n)]
  cap=Math.ceil(cap*(1+b.n*.06))
  cap+=[2*g.h,0,0,4*g.a,0,0,g.h,0][i]
  if(wide){radius*=2;cap*=2}
@@ -345,6 +403,7 @@ function launchMeteor(b,g){
 }
 function impactMeteor(b,e,visual){
  e.impacted=true
+ if(visual)b.sound?.('crash',e.x,e.y)
  if(visual)b.quake={start:performance.now(),strength:e.heavy?4:2.8}
  const before=b.rows[8].total
  for(const u of b.units){
@@ -371,6 +430,7 @@ function resolveVolley(b,bins,event,visual){
  function damage(u){
  const f=u.boss?-1:family[u.type], [strong,weak]=counters[i]
  let d=g.damage*(ult?3:1)*(f===strong?1.7:f===weak?.48:1)
+ if(i===1)d*=emberDamage((u.x-hit.x)**2+(u.y-hit.y)**2,radius)
  if(i===4&&f===2)d*=1+.15*g.a
  if(i===6&&(u.boss||u.elite))d*=2+.2*g.a
  if(!u.boss)d*=traitMultiplier(u,i,b.time,u!==hit,d)
@@ -441,7 +501,10 @@ function resolveVolley(b,bins,event,visual){
  if((area||u!==hit)&&u.hp>0&&(u.x-hit.x)**2+(u.y-hit.y)**2<=radius*radius&&(!seen||!seen.has(u))){damage(u);if(seen)seen.add(u)}
  if(!cap)break
  }}
+ if(i===1&&g.lava)scatterLava(b,g,hit,radius)
  if(visual&&!seen){
+ if(executions)b.sound?.('execute',...executions[0])
+ else if(i===1||i===5)b.sound?.(i===1?'lava':g.i===9?'mist':'slime',hit.x,hit.y)
  b.fx.push({g,x:hit.x,y:hit.y,points,proc,executions,radius,ult:ult||wide||surge,amount:b.rows[g.i].total-before,start:b.time,end:b.time+[.27,.52,.55,.32,.57,.65,.36,.6][i]})
  }
 }

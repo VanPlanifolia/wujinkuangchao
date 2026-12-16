@@ -67,10 +67,33 @@ function breakFormation(b,u){
  b.breaks.push({x:u.x,y:u.y})
  b.pack.breaks++
 }
+const priorityRules=[
+ ['密集虫潮','风羽、光棱的直击伤害降低 45%。用旋风开路，或在弯道用烬火、霜晶覆盖整群。'],
+ ['急行突袭','移速提高 12%。用风羽截击，或在长直道前段铺设冰缓、毒沼。'],
+ ['层叠重甲','直击减伤 42%。用星陨、光棱或天崩开甲，冻结和中毒也能瓦解护甲。'],
+ ['幻影回声','1.5 秒内重复同系直击减伤 45%。用雷鸣标记目标，或让两种塔交叉覆盖。'],
+ ['旺盛再生','每秒额外回复 2.5% 最大生命。用腐藤、蚀骨施毒，或用烬火的余烬持续灼烧。'],
+ ['冰壳护体','直击减伤 36%。烬火可融壳，也可用天崩的地火持续压制。']
+]
+function priorityBroken(u,t){
+ return u.exposed>t||u.silenced>t||u.freeze>t
+}
+function priorityDamage(b,u,kind,d){
+ const t=b.time,f=b.priority
+ if(f!==family[u.type]||priorityBroken(u,t))return d
+ let loss=0
+ if(f===0&&(kind===0||kind===6))loss=.45
+ if(f===2&&!(u.poison>t))loss=.42
+ if(f===3&&u.lastKind===kind&&u.repeatUntil>t&&!(u.mark>t))loss=.45
+ if(f===5&&!(u.burn>t||u.scorch>t))loss=.36
+ b.pack.repelled+=Math.min(u.hp,d)-Math.min(u.hp,d*(1-loss))
+ return d*(1-loss)
+}
 function formationDamage(b,u,i,d){
  const t=b.time,kind=i===8?4:i===9?5:i
  // A counter hit suppresses the source even when it survives the hit.
  if(counters[i][0]===family[u.type]){
+  if(b.priority===family[u.type]&&!priorityBroken(u,t))b.pack.openings++
   u.silenced=t+1.5
   if(u.support)breakFormation(b,u)
  }
@@ -80,6 +103,7 @@ function formationDamage(b,u,i,d){
   if((u.support&GUARD)&&kind!==4&&kind!==6&&!(u.poison>t))factor*=family[u.type]===0?.7:.78
   if((u.support&VEIL)&&u.lastKind===kind&&t<u.repeatUntil&&!(u.mark>t))factor*=family[u.type]===5?.65:.75
  }
+ const result=priorityDamage(b,u,kind,d*Math.max(.55,factor))
  u.lastKind=kind;u.repeatUntil=t+1.5
- return d*Math.max(.55,factor)
+ return result
 }

@@ -13,7 +13,9 @@ function prepareSheet(name,edges){
  }
  sheets[name]=cells
  terrain(chapter(b?.demo?0:p.level));draw();paintIcons()
+ if(typeof realmLoad!=='undefined'&&sheets.towers&&sheets.world)realmLoad.ready()
  }
+ if(typeof realmLoad!=='undefined')image.onerror=realmLoad.fail
  image.src='assets/'+name+'.png'
 }
 function sprite(name,i,x,y,size){
@@ -102,8 +104,13 @@ function drawDebris(){
  }
  }
 }
-prepareSheet('towers',[0,300,605,915,1254])
-prepareSheet('world',[0,309,607,917,1254])
+// A slow HTML stream can finish decoding the images before app.js arrives.
+function loadSheets(){
+ prepareSheet('towers',[0,300,605,915,1254])
+ prepareSheet('world',[0,309,607,917,1254])
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadSheets,{once:true})
+else loadSheets()
 const magic=document.createElement('canvas')
 magic.width=W/2;magic.height=H/2
 const fxContext=magic.getContext('2d')

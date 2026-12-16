@@ -77,3 +77,40 @@ section,aside,dialog{border:2px solid #6c817c;outline:3px solid #091622}
 .rankLine i{display:block;height:5px;background:var(--ink)}
 .resultActions{position:sticky;bottom:0;background:#102731;display:flex;justify-content:flex-end;flex-wrap:wrap;padding:10px 0}
 @media(max-width:560px){#settlement .metrics{grid-template-columns:repeat(2,1fr)}#settlement{padding:10px 10px 0}.resultActions button{padding:7px}}
+
+#soundButton{white-space:nowrap;color:#ffe0a1;padding:5px 9px}
+#audioSettings{width:min(490px,94vw);max-height:90dvh;padding:0 16px 16px}
+#audioSettings>.row:first-child{position:sticky;top:0;background:#173137;z-index:1;padding:5px 0}
+#audioSettings h3{margin:0;color:#ffda92}
+#audioSettings>label{display:grid;grid-template-columns:70px 1fr 49px;align-items:center;gap:8px;min-height:44px}
+#audioSettings input{accent-color:#f1c170;min-width:0}
+#audioSettings input[type=range]{width:100%;height:32px}
+#audioSettings output{text-align:right;color:#ffdc8f}
+#audioSettings .audition{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));margin:6px 0}
+#audioSettings button{min-height:38px;padding:5px}
+
+@media (orientation:landscape) and (max-height:500px) and (min-width:560px){
+ #audioSettings[open]{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;width:min(94vw,750px);max-height:96dvh;padding-bottom:8px}
+ #audioSettings>.row:first-child{grid-column:1/-1}
+ #audioSettings>label,#audioSettings>.row:nth-child(6){grid-column:1}
+ #audioSettings>label{grid-template-columns:50px 1fr 40px;min-height:36px}
+ #audioSettings hr{display:none}
+ #audioSettings>b{grid-column:2;grid-row:2}
+ #audioSettings .audition{grid-column:2;grid-row:2/7;align-content:start;margin-top:26px;grid-template-columns:repeat(4,1fr)}
+ #audioSettings small{grid-column:1/-1}
+}
+
+#info .threatLink{font-size:13px;padding:2px 8px;border-color:#ce9d59;color:#ffdf98;margin:0}
+.mobile #info .threatLink{flex:none;font-size:11px;padding:0 4px;height:26px}
+#modal .threat{border-left:4px solid #d99f52;background:linear-gradient(110deg,#343832,#163039)}
+#modal .threat p{margin:4px 0}
+#modal[data-page="0"] .pageContent>button{vertical-align:top}
+
+#audioSettings .idleMusic{display:flex;align-items:center;gap:4px;grid-column:1/-1;font-size:13px;color:#c5e0d6}
+@media(orientation:landscape) and (max-height:500px){
+ #audioSettings .idleMusic{min-height:28px}
+ #audioSettings>.row:nth-child(6){gap:0;font-size:12px}
+ #audioSettings>.row:nth-child(6) button{font-size:12px}
+ #audioSettings small{font-size:12px}
+
+}

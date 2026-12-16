@@ -30,6 +30,8 @@ function fireBloom(e,t,r){
   disk(d*Math.cos(a),d*Math.sin(a)-160*t*(1-t),7*(1-t),'#ffb51c')
  }
  disk(0,0,wave*r,'#d13b263d')
+ disk(0,0,wave*r*.74,'#ff681c42')
+ disk(0,0,wave*r*.46,'#ffb63373')
  for(let k=0;k<14*graphics.particles;k++){
   const a=k*2.4,d=wave*r*(.25+.13*(k%6)),x=Math.cos(a)*d,y=Math.sin(a)*d
   const h=(34+k%5*7)*(1-t),w=h*.43
@@ -155,4 +157,39 @@ function attackFx(e){
   c.strokeText(title,0,(e.g.i===9?-64:-24)-38*t);word(0,(e.g.i===9?-64:-24)-38*t,title,19,'#ffed9c')
  }
  c.restore()
+}
+
+function drawShards(){
+ for(const e of b.lava){
+  if(b.time>=e.at)continue
+  const t=(b.time-e.start)/(e.at-e.start)
+  for(let j=4;j>=0;j--){
+   const f=Math.max(0,t-.06*j),x=e.fromX+(e.x-e.fromX)*f
+   const y=e.fromY+(e.y-e.fromY)*f-10*(1-f)-180*f*(1-f)
+   disk(x,y,7-j,j?'#f76a26':'#98281a')
+   if(!j)disk(x-1,y-1,4,'#fff59b')
+  }
+ }
+}
+function drawLava(){
+ for(const e of b.lava){
+  const age=b.time-e.at
+  if(age<0)continue
+  const r=e.radius
+  c.save();c.translate(e.x,e.y)
+  c.globalAlpha=Math.min(.88,(e.end-b.time)*2)
+  disk(0,0,r,'#85241c')
+  disk(0,0,r*.87,'#ed5918')
+  for(let j=0;j<7;j++){
+   const a=j*2.4,d=r*(.36+.31*Math.sin(age*4+j))
+   disk(Math.cos(a)*d,Math.sin(a)*d,r*.18,j%2?'#ab3722':'#ffba36')
+  }
+  if(age<.2)meteorRing(r*(.45+age*3),'#fff3a5',3)
+  for(let j=0;j<3;j++){
+   const t=(age*1.6+j*.31)%1,x=(j-1)*r*.53,h=r*(1-t)
+   poly([[x-5,1],[x-3,-h*.45],[x+3,-h],[x+6,0]],'#ffcf47')
+   disk(x,-r*(.3+t),2*(1-t),'#ffeca2')
+  }
+  c.restore()
+ }
 }

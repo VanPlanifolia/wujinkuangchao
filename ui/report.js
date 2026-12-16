@@ -21,9 +21,11 @@ function report(data,full=false){
  '<div class="metrics"><div>有效伤害<b>'+fmt(total)+'</b></div><div>平均 DPS<b>'+fmt(total/(time||1))+'</b></div></div>'+
  '<small>击杀 '+kills+'　漏怪 '+leaks+'　同类塔合计 · DPS 按战斗秒数计算</small>'+
  (data.pack?'<div class="formationStats">破阵 '+fmt(data.pack.breaks)+' 次 · 额外伤害 '+fmt(data.pack.bonus)+'<br>敌方减伤 '+fmt(data.pack.blocked)+' · 共生治疗 '+fmt(data.pack.healed)+'</div>':'')+
+ (data.pack?.openings||data.pack?.repelled?'<small>主力压制 '+data.pack.openings+' 次 · 主力特性减伤 '+fmt(data.pack.repelled)+'</small>':'')+
  rows.map(r=>{
  let share=r.total*100/(total||1),col=towers[r.i][2]
  return '<div class="meter" style="--ink:'+col+'"><div class="row"><span>'+r.name+(r.mixed?'':' ×'+r.qty)+'</span><strong>'+fmt(r.total)+'　'+share.toFixed(1)+'%</strong></div><i style="width:'+share+'%"></i><small>DPS '+fmt(r.total/(time||1))+' · 击杀 '+r.kills+' · 命中 '+r.hits+'</small>'+
+ (r.i===1&&r.lavaDamage?'<br><small>子母弹地火 '+fmt(r.lavaDamage)+' · 已计入持续伤害</small>':'')+
  (r.i===9&&r.assist!=null?'<br><small>易损助攻 +'+fmt(r.assist)+'（+'+fmt(r.assist/(time||1))+' DPS）<br>处决 '+r.executes+' 次 · 伤害 '+fmt(r.executeDamage)+'</small>':'')+
  (full?'<br>出手 '+r.shots+' 次　平均命中 '+(r.hits/(r.shots||1)).toFixed(1)+' 个　最高直击 '+fmt(r.peak)+'<br>持续伤害 '+fmt(r.dot)+'　精英及首领伤害 '+fmt(r.elite)+'　联动 '+(r.reactions||0)+'　控制命中 '+r.control+(r.i===9&&r.assist==null?'　处决 '+(r.executes||0):''):'')+'</div>'
  }).join('')+(full?'<p>有效伤害扣除了溢出。持续伤害和精英伤害均计入总量，两者可重叠。控制命中含减速和击退，易损助攻只统计其他塔因易损多扣的生命，已计入攻击塔，不重复累加。处决扣除的剩余生命计入蚀骨 DPS，不计入最高直击。</p>':'')

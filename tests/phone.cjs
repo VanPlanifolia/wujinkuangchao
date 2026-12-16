@@ -28,6 +28,12 @@ module.exports=async({call,run,shot,wait})=>{
   await size(w,h)
   await run(`for(let j=0;j<8;j++){showPage(j);if(document.documentElement.scrollWidth>innerWidth+1)throw Error(j+' overflow '+innerWidth)}closePage();'pages '+innerWidth`)
  }
+ await size(667,320)
+ await run("p.wins=[0,1,2];p.stars={0:3,1:2,2:1};p.coreClaims={0:2,1:1,2:1};p.open=3;showPage(0);if(modal.querySelectorAll('.stageStars').length!==50)throw Error('stars')")
+ await shot('phone-stars')
+ await run("selectMap(10);document.querySelector('.threatLink').click();if(!modal.querySelector('.threat')||!modal.innerText.includes('重甲'))throw Error('strategy')")
+ await shot('phone-strategy')
+ await run("closePage()")
  await size(568,320);await run('toggleDrawer("nav")');await shot('phone-menu')
  await run("if(document.querySelector('header').getBoundingClientRect().left>10)throw Error('drawer')")
  await run('showPage(1)');await shot('phone-study')

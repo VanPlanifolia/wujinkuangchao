@@ -12,6 +12,7 @@ function highlightPage(){
 }
 function closePage(){
  if(modal.hidden)return
+ if(page===8)leaveCollection()
  modal.hidden=true;battlefield.hidden=false
  swapSlot=-1;highlightPage();window.scrollTo(0,0)
  draw()
@@ -81,7 +82,7 @@ function bestiary(){
  return '<div class="bookFilters">'+btn('本关 '+current.length,'localOnly=true;bookFilter=-1;showPage(5)',localOnly)+
  btn('本章 '+pool.length,'localOnly=false;bookFilter=-1;showPage(5)',!localOnly)+'　'+
  ['全部族群',...breeds].map((v,i)=>btn(v,'bookFilter='+(i-1)+';showPage(5)',bookFilter===i-1,i>0&&!list.some(t=>breed[t]===i-1))).join('')+
- '</div><div class="bookLayout"><div class="mobGrid">'+filtered.map(t=>'<button onclick="inspectMob('+t+',true)"><canvas data-mob="'+t+'" width="56" height="56"></canvas>'+mobs[t]+'<small>'+breeds[breed[t]]+(current.includes(t)?' · 本关':'')+'</small></button>').join('')+
+ '</div><div class="bookLayout"><div class="mobGrid">'+filtered.map(t=>'<button onclick="inspectMob('+t+',true)"><canvas data-mob="'+t+'" width="56" height="56"></canvas>'+mobs[t]+'<small>'+breeds[breed[t]]+(current.includes(t)?family[t]===priorityAt(p.level)?' · 主力':' · 本关':'')+'</small></button>').join('')+
  '</div><div id="trait" class="card" aria-live="polite"></div></div>'
 }
 function inspectMob(t,scroll=false){
@@ -109,4 +110,37 @@ function familyGuide(){
   const names=k=>towers.filter((_,i)=>counters[i][k]===f).map(t=>t[0]).join('、')||'无'
   return group.length?'<p><b>'+name+'</b>　'+group.map(t=>mobs[t]).join('、')+'<br>推荐 '+names(0)+'　受制 '+names(1)+'</p>':''
  }).join('')+'</details>'
+}
+
+function threatCard(n){
+ const f=priorityAt(n)
+ if(f<0)return ''
+ const [name,rule]=priorityRules[f],pool=spawnPool(n)
+ const share=Math.round(100*pool.filter(t=>family[t]===f).length/pool.length)
+ const list=counters.flatMap(([strong],i)=>strong===f?[i]:[])
+ const options=list.map(i=>btn(towerName(p,i)+(p.owned[i]?'':' · 未解锁'),'selectStudy('+i+')')).join('')
+ const countered=layout().some(o=>list.includes(o.i))
+ return '<div class="card threat"><b>'+name+' · '+families[f]+'约占 '+share+'%</b><p>'+rule+'</p>'+
+  '<small>克制塔直击可压制主力特性 1.5 秒，冻结、破阵期间也会失效。'+
+  (countered?'当前阵容已有克制塔。':'当前阵容未部署克制塔。')+'</small><div>'+options+'</div></div>'
+}
+
+function starRow(stars){
+ return '<span class="stageStars" aria-label="'+stars+' 星">'+'★'.repeat(stars)+'<span>'+'★'.repeat(3-stars)+'</span></span>'
+}
+function stagePage(){
+ const ratings=Array.from({length:lastLevel+1},(_,n)=>bestStars(p,n))
+ const sum=values=>values.reduce((a,b)=>a+b,0)
+ return '<div class="card"><b>★ '+sum(ratings)+' / '+ratings.length*3+'</b>　通关一星　·　城防超过 50% 二星　·　全歼三星'+
+  '<br><small>保留最高星级。关卡核心通关领一半，无伤领满，重复挑战只补差额。</small></div>'+
+  regions.map((region,a)=>{
+   const chapterStars=ratings.slice(a*10,a*10+10)
+   return '<h3 class="row">'+region+' · 首领 '+bosses[a]+'<b>★ '+sum(chapterStars)+' / 30</b></h3><div class="stageGrid">'+
+    chapterStars.map((stars,k)=>{
+     const n=a*10+k,rule=priorityRules[priorityAt(n)]
+     return btn('<b>'+label(n)+(n>=30?' '+arena(n).name:'')+'</b>'+starRow(stars)+
+      '<small>'+(rule?rule[0]:'初次布阵')+'</small><small>◆ '+claimedCores(p,n)+' / '+stageCores(n)+'</small>',
+      'selectMap('+n+')',p.level===n,n>p.open)
+    }).join('')+'</div>'
+  }).join('')
 }

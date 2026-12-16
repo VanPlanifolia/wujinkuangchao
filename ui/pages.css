@@ -79,3 +79,12 @@ button:focus-visible{outline:3px solid #89eedc;outline-offset:2px}
 .formationStats{font-size:13px;color:#b7e6dc;padding:8px 0;border-bottom:1px solid #36545b}.packHelp p{max-width:76ch}
 #modal .deleteSlot{color:#ffb8ac;border-color:#97584f;background:#422b32}
 #modal .deleteSlot:hover{background:#783d40;color:white}
+
+.stageGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:20px}
+#modal .stageGrid button{margin:0;padding:8px 2px;display:grid;align-content:center}
+#modal .stageGrid button:disabled b{color:#93a7a9}
+.stageStars{color:#ffd46e;font-size:20px;letter-spacing:3px;line-height:1.4;white-space:nowrap}
+.stageStars span{color:#526970}
+.resultStars{display:flex;align-items:center;gap:10px;color:#ffdf9a;margin:4px 0}
+.resultStars .stageStars{font-size:26px}
+@media(max-width:740px){.stageGrid{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}}

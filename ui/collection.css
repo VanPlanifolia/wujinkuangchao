@@ -1,0 +1,54 @@
+#modal[data-page="8"]{max-width:1120px}
+#modal[data-page="8"] .pageContent{padding:0;border:0;background:none}
+.collection{display:grid;grid-template-columns:43% 1fr;gap:16px}
+.turntable,.sleeve{border:1px solid #41606a;border-radius:12px;overflow:hidden;background:#10252e}
+.turntable{display:grid;align-content:center;justify-items:center;background:radial-gradient(ellipse at 50% 26%,#335653,#122931 65%,#11212a);padding:22px}
+.platter{width:min(90%,335px,41dvh);aspect-ratio:1;position:relative}
+#vinyl,.seal,.spindle,.arm{position:absolute;border-radius:50%}
+#vinyl{inset:0;border:5px solid #091012;box-shadow:0 0 0 1px #738882,0 0 0 5px #152529,0 0 0 7px #59736d,0 0 25px #01090a;
+ background:radial-gradient(circle,transparent 45%,#010609 46%,transparent 47%,transparent 58%,#010609 59%,transparent 60%),
+ conic-gradient(from 15deg,transparent,#a6d0db47 11%,transparent 22%,#fff1 30%,transparent 45%,#a6d0db47 61%,transparent 72%,#ffdfaa12 82%,transparent),
+ repeating-radial-gradient(circle,#070f14 0 2px,#202a32 2.5px 3px,#10171b 3px 4px)}
+.seal{inset:30%;background:var(--ink);border:2px solid #f1dcac;box-shadow:0 0 0 7px #0b1217;overflow:hidden}
+.seal svg{display:block;width:100%}
+.spindle{inset:48.1%;background:#13262d;box-shadow:0 0 0 2px #fceac5}
+.arm{right:-5%;top:2%;width:10%;height:10%;background:radial-gradient(#d6c699 24%,#485655 26% 49%,#a49066 51% 64%,#0c191e 65%);box-shadow:0 4px 5px #0008}
+.arm:after{content:"";position:absolute;left:43%;top:50%;width:17%;height:425%;transform:rotate(19deg);transform-origin:top;background:linear-gradient(90deg,#968569,#fff1cb,#917847);box-shadow:0 5px 3px #0008}
+.arm:before{content:"";position:absolute;left:-108%;top:418%;width:39%;height:104%;transform:rotate(30deg);background:#b99058;border:1px solid #f7da9a;z-index:1}
+.recordMeta{width:min(100%,348px);text-align:center;margin-top:24px}
+.recordMeta h2{font-size:26px;color:#ffe2a6;letter-spacing:.12em}
+#recordProgress{display:block;accent-color:#eac17a;pointer-events:none;height:10px}
+.recordClock{display:flex;justify-content:space-between;color:#b1c9c5;font:13px/2 monospace}
+#modal #pauseRecord{min-width:148px;margin:10px auto 0;color:#202c2c;font-weight:bold;background:#ecca86;border-color:#ffe2a8;border-radius:24px}
+#mutedRecord{display:block}
+.sleeve{padding:12px;display:flex;flex-direction:column;min-height:0}
+.sleeve>.row{padding:4px 10px 12px}
+#records{overflow:auto;scrollbar-color:#506e71 #12252d;max-height:min(660px,70dvh)}
+#modal #records button{width:100%;margin:0;display:grid;align-items:center;grid-template-columns:30px 1fr 1fr 84px;gap:6px;border:0;border-radius:0;border-top:1px solid #304650;background:transparent;text-align:left;padding:10px}
+#records button span{font:13px monospace;color:#acc6c5}
+#records button span:last-child{text-align:right}
+#records button b{color:#e8eee1}
+#modal #records button:disabled{opacity:.58}
+#modal #records button[aria-pressed=true]{background:linear-gradient(90deg,#524932,#2d3530);box-shadow:inset 3px 0 #f2be6f}
+#records [aria-pressed=true] b,#records [aria-pressed=true] span{color:#ffda92}
+#modal #records button:enabled:hover{background-color:#244149}
+@media(max-width:880px){
+ .collection{gap:6px;grid-template-columns:40% 1fr}
+ #modal #records button{grid-template-columns:24px 1fr 72px;padding:4px 8px;gap:0}
+ #records small{grid-column:2;font-size:12px}
+ #records span{grid-row:1/3}
+ #records span:last-child{grid-column:3}
+}
+@media(max-width:540px) and (orientation:portrait){.collection{grid-template-columns:1fr}}
+@media(orientation:landscape) and (max-height:600px){
+ .collection{height:calc(var(--h,100dvh) - 104px);min-height:182px}
+ .turntable{padding:8px;grid-template-rows:minmax(0,1fr) auto}
+ .platter{width:auto;height:92%;max-width:85%}
+ .recordMeta{margin-top:7px;line-height:1.2}
+ .recordMeta h2{font-size:16px;margin:3px 0}
+ #modal .recordMeta small,#modal #records small,.recordClock{font-size:11px}
+ #modal #pauseRecord{min-height:32px;margin:0;padding:2px}
+ .sleeve{padding:4px}
+ .sleeve>.row{padding:2px 6px}
+ #records{max-height:none}
+}

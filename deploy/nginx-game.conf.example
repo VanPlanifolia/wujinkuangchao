@@ -1,0 +1,9 @@
+# 静态文件示例。放入现有 server 块，沿用站点的 root。
+# 将路径改成实际访问游戏的 URI。如果已有匹配的 location，
+# 只合并内部指令，并移除冲突的 Cache-Control 或 expires 设置。
+location = /tafang/index.html {
+    etag on;
+    if_modified_since exact;
+    # 负值生成 Cache-Control: no-cache，浏览器可保存副本，每次使用前验证。
+    expires -1s;
+}

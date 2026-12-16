@@ -35,7 +35,7 @@ function draw(){
  beginFrame();overview();positionTowerMenu()
  let a=chapter(b?.demo?0:p.level)
  if(a>=3)currentMarkers(p.level)
- if(b){drawRemains();drawBogs();drawMiasma();drawMeteors(true)}
+ if(b){drawRemains();drawBogs();drawLava();drawMiasma();drawMeteors(true)}
  layout().forEach(({x,y,i},j)=>{
  const rank=towerOrdinal(layout(),i,j)
  turret(x,y,i,j===focus,p.evolved[i])
@@ -57,7 +57,7 @@ function draw(){
  else drawMob(u,a)
  }
  drawDebris()
- pixelEffects();drawCasts()
+ pixelEffects();drawCasts();drawShards()
  drawMeteors(false)
  if(boss)drawMob(boss,a)
 }

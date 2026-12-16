@@ -1,10 +1,17 @@
+const lavaCost=5
+function unlockLava(p){
+ if(!p.owned[1]||p.lavaShards||p.cores<lavaCost)return false
+ p.cores-=lavaCost
+ p.lavaShards=true
+ return true
+}
 function stats(p,i,n=p.level,index=0){
  let [, , ,d,c,r]=towers[i],s=p.skills[i],has=k=>p.runes.includes(i*3+k)
  let [a,h]=p.talent[i]
  const meteor=i===8
  if(meteor){d*=8;c=9;r=.92*Math.hypot(worldW(n),worldH(n))/reachAt(n)}
  const blast=meteor?(128+10*h+8*(p.meteorRadius||0))*[1,1.28,1.58,1.95,2.25][chapter(n)]*(s>=2?1.6:1):0
- return {a,h,meteor,blast,fire:meteor?p.meteorFire||0:0,damage:d*(1+p.lv[i]*.15)*(has(0)?1.45:1)*(s>=1?1.35:1),cool:c/(i===0?1+.06*a:1)/(has(1)?1.4:1),range:r*reachAt(n)*(i===2&&s>=2?1.15:1)*(has(2)?1.3:1)*(s>=3?1.35:1),s}
+ return {a,h,meteor,blast,lava:i===1&&!!p.lavaShards,fire:meteor?p.meteorFire||0:0,damage:d*(1+p.lv[i]*.15)*(has(0)?1.45:1)*(s>=1?1.35:1),cool:c/(i===0?1+.06*a:1)/(has(1)?1.4:1),range:r*reachAt(n)*(i===2&&s>=2?1.15:1)*(has(2)?1.3:1)*(s>=3?1.35:1),s}
 }
 const cost=l=>360+120*l
 function upgrade(p,i){
@@ -20,11 +27,33 @@ function reward(p,b){
  if(n===0&&b.done&&!w&&p.best<0&&!p.owned[1]&&!p.startAid)return Math.max(unlocks[1].gold,payout)
  return payout
 }
+const stageCores=n=>n%10===9?5:2
+// Older saves received the full first-clear reward, regardless of remaining HP.
+function claimedCores(p,n){
+ return p.coreClaims?.[n]??(p.wins.includes(n)?stageCores(n):0)
+}
+function clearStars(b){
+ if(!b.win||b.manual)return 0
+ if(b.total>0&&b.kills===b.total&&!b.leaks)return 3
+ return b.hp>50?2:1
+}
+function bestStars(p,n){
+ if(!p.wins.includes(n))return 0
+ return p.stars?.[n]??1
+}
 function settle(p,b){
- let n=b.n,g=reward(p,b),k=0
+ const stars=clearStars(b),previousStars=bestStars(p,b.n)
+ let n=b.n,g=reward(p,b),k=0,stageAward=0
  if(n===0&&b.done&&!b.win)p.startAid=true
  if(b.win){
- if(!p.wins.includes(n)){p.wins.push(n);k+=n%10===9?5:2}
+ p.stars??={}
+ p.stars[n]=Math.max(previousStars,stars)
+ const paid=claimedCores(p,n),earned=stageCores(n)*(b.hp===100?1:.5)
+ stageAward=Math.max(0,earned-paid)
+ k+=stageAward
+ p.coreClaims??={}
+ p.coreClaims[n]=paid+stageAward
+ if(!p.wins.includes(n))p.wins.push(n)
  p.best=Math.max(n,p.best);p.open=Math.min(lastLevel,p.best+1)
  p.rate=Math.max(p.rate,g/Math.max(spawnSeconds(n),b.time))
  }
@@ -33,7 +62,7 @@ function settle(p,b){
  p.runs++;p.gold+=g;p.cores+=k
  let before=p.lv[p.auto]
  while(upgrade(p,p.auto)){}
- return {g,k,levels:p.auto<0?0:p.lv[p.auto]-before}
+ return {g,k,stageAward,stars,previousStars,levels:p.auto<0?0:p.lv[p.auto]-before}
 }
 function talentCost(p,i,j){return 500+350*p.talent[i][j]}
 function canTrain(p,i,j){

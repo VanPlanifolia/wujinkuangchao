@@ -37,6 +37,11 @@ function battleAdvice(game,data){
   else if(deployed(2)&&deployed(3))tips.push('让霜晶先减速，再让雷鸣覆盖同一区域，超导可让雷击增伤 25%。')
   else tips.push(n>=30?'红圈标记主攻入口。留一组塔守住据点附近的汇合区，应对主攻方向轮换。':'把霜晶放在弯道内侧，让减速范围同时覆盖来路和去路。')
  }
+ if(!game.win||game.hp<100){
+  const rule=priorityRules[priorityAt(n)]
+  if(rule)tips.push(rule[0]+' · '+rule[1])
+ }
+ if(!game.win&&n<3&&deployed(1)&&p.talent[1][1]<5)tips.push('烬火的火圈可以扩大爆炸范围。攻击升到 3 级后，先把余烬升至 3 级，再升级火圈。')
  const nextTower=[1,2,3].find(i=>!p.owned[i])
  if(nextTower&&n<10)tips.push('下一座可研究 '+towers[nextTower][0]+'（'+unlockLabel(nextTower)+'），解锁后记得回到战场布阵。')
  if(game.pack.blocked+game.pack.healed>data.total*.05){
@@ -48,6 +53,7 @@ function showSettlement(){
  const r=p.pendingResult,d=p.lastReport,n=d.n
  const fmt=x=>Math.round(x).toLocaleString()
  const heading=r.win?(n===lastLevel?'全章通关':'守卫成功'):r.manual?'提前结算':'防线失守'
+ const stars=r.stars??clearStars({...r,total:count(n),kills:d.kills,leaks:d.leaks})
  const next=r.win&&n<lastLevel
  const rank=d.rows.map((row,j)=>{
   const share=row.total*100/(d.total||1)
@@ -59,9 +65,13 @@ function showSettlement(){
  const item=(title,value)=>'<div>'+title+'<b>'+value+'</b></div>'
  resultDialog.innerHTML='<div class="row"><h2 id="resultTitle" style="color:'+(r.win?'#ffdc86':'#ffad91')+'">'+heading+
   '</h2><b>'+label(n)+' · '+(n>=30?arena(n).name:regions[chapter(n)])+'</b></div>'+
+  (r.win?'<div class="resultStars">'+starRow(stars)+' 本次 '+stars+' 星　·　最佳 '+bestStars(p,n)+' 星'+
+    (stars>r.previousStars?'　新纪录':'')+'</div>':'')+
   '<small>'+d.time.toFixed(1)+' 秒　城防 '+r.hp+'/100　击杀 '+fmt(d.kills)+'　精英 '+r.elite+'　首领 '+r.boss+'　漏怪 '+d.leaks+'</small>'+
-  '<div class="metrics">'+item('获得金币','+'+fmt(r.g))+item(r.first?'核心 · 含首通':'获得核心','+'+r.k)+
+  '<div class="metrics">'+item('获得金币','+'+fmt(r.g))+item('获得核心','+'+r.k)+
   item('金币 / 分钟',fmt(r.g*60/Math.max(1,d.time)))+item('累计核心进度',p.progress.toFixed(2)+' / '+(6-p.buff[10]))+'</div>'+
+  (r.stageAward!==undefined?'<p>关卡核心 +'+r.stageAward+'　·　累计挑战 +'+(r.k-r.stageAward)+'　·　已领 '+claimedCores(p,n)+' / '+stageCores(n)+
+   (claimedCores(p,n)===stageCores(n)?'（已领满）':p.wins.includes(n)?'（无伤再领 '+stageCores(n)/2+'）':'（通关领一半，无伤领满）')+'</p>':'')+
   (n===0&&!p.owned[1]&&p.gold>=unlocks[1].gold?btn('前往研究所 · 烬火','studyFromResult(1)'):'')+
   (d.pack&&d.pack.breaks+d.pack.blocked+d.pack.healed>0?'<p>破阵 '+fmt(d.pack.breaks)+' 次 · 增伤 '+fmt(d.pack.bonus)+' · 敌方减伤 '+fmt(d.pack.blocked)+' · 共生治疗 '+fmt(d.pack.healed)+'</p>':'')+
   (r.levels?'<p>自动强化 '+towerName(p,r.auto)+' +'+r.levels+' 级，剩余 '+fmt(p.gold)+' 金币。</p>':'')+

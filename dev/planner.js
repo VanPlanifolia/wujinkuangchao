@@ -1,5 +1,5 @@
 function planFormation(p,n){
- const samples=[],spots=[],order=[],result=[],pool=roster(n)
+ const samples=[],spots=[],order=[],result=[],pool=spawnPool(n)
  for(const route of approaches(n))route.slice(1).forEach(([u,v],j)=>{
   const [x,y]=route[j],length=Math.hypot(u-x,v-y),pieces=Math.ceil(length/(n>=30?60:24))
   for(let h=0;h<pieces;h++){

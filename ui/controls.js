@@ -27,6 +27,7 @@ function moveSelected(){
 function removeSelected(){
  if(b||timer||!layout()[focus])return
  layout().splice(focus,1)
+ gameAudio.cue("remove")
  browseMap();note('已撤下防御塔，建造额度已返还。')
 }
 function syncMapMode(){
@@ -91,6 +92,7 @@ function commitPoint(e){
   note('本塔已达上限，可扩建或移动已有塔。')
   return browseMap()
  }else a.push({x,y,i:chosen})
+ gameAudio.cue("place")
  note(drag>=0?'已移动防御塔。':'已部署'+towerName(p,chosen)+'。')
  browseMap()
 }
@@ -169,5 +171,5 @@ canvas.onpointerleave=()=>{if(!origin&&preview){preview=null;draw()}}
 canvas.onpointercancel=()=>{resetMapInput();refresh()}
 canvas.onlostpointercapture=e=>{if(touches.has(e.pointerId))canvas.onpointercancel()}
 canvas.oncontextmenu=e=>{e.preventDefault();if(e.pointerType!=='touch')browseMap()}
-window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!resultDialog.open){if(modal.hidden)browseMap();else closePage()}})
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')){if(modal.hidden)browseMap();else closePage()}})
 window.addEventListener('blur',()=>{if(origin||pinch)browseMap()})

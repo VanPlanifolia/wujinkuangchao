@@ -1,8 +1,8 @@
 const towers=[
-['风羽','箭', '#9fee95',18,.28,170,'速射','双矢','穿云','鹰眼','箭雨'],
-['烬火','炎','#ff9261',24,.85,135,'岩浆溅射','爆燃','扩焰','烈风','火雨'],
+['风羽','箭', '#9fee95',16,.28,170,'速射','双矢','穿云','鹰眼','箭雨'],
+['烬火','炎','#ff9261',21,.85,135,'岩浆溅射','爆燃','扩焰','烈风','火雨'],
 ['霜晶','冰','#8cedff',12,.76,138,'环形寒潮','寒潮','冻土','深寒','碎冰'],
-['雷鸣','雷','#c3a2ff',20,.62,150,'多目标闪电','回流','跳跃','电场','雷暴'],
+['雷鸣','雷','#c3a2ff',19,.62,150,'多目标闪电','回流','跳跃','电场','雷暴'],
 ['星陨','星','#ffe292',65,1.6,225,'远程轰击','双星','坍缩','星轨','流星雨'],
 ['腐藤','毒','#bef66a',18,.73,148,'减速毒沼','强毒','扩散','蔓生','瘟疫'],
 ['光棱','光','#fff6bf',48,.38,195,'优先首领','聚焦','折射','光域','闪耀'],
@@ -134,7 +134,7 @@ const family=[0,1,2,0,4,1,2,3,1,2,5,4,4,3,5,0,2,3,4,5,1,4,0,3]
 const counters=[[1,2],[5,3],[1,5],[3,4],[2,1],[4,3],[2,0],[0,2]]
 const traits=[
  ['连弩','攻速 +6%','贯穿','目标 +2'],
- ['余烬','灼烧 +12% / 秒','火圈','半径 +6'],
+ ['余烬','灼烧 +12% / 秒','火圈','爆炸半径 +6'],
  ['严寒','减速 +3%','凝霜','持续 +0.2 秒'],
  ['跃迁','目标 +4','导电','跳跃距离 +10'],
  ['裂地','重甲增伤 +15%','陨坑','半径 +10'],
@@ -146,9 +146,11 @@ counters.push([2,1],[4,3])
 traits.push(['震裂','重甲增伤 +15%','陨坑','半径 +10'],['腐蚀','毒伤 +15% / 秒','缠毒','持续 +0.4 秒'])
 const count=n=>n===0?1120:n===1?2450:[3300,9600,19000,30000,49000][chapter(n)]+[650,1000,2100,1800,2200][chapter(n)]*(n%10)
 const spawnSeconds=n=>n===0?90:n===1?120:150
-// Opening pressure, then checkpoints for frost, lightning and the first boss.
-const healthScale=n=>[.72,1.08,1.13,1.36,1.65,2,2.18,2.25,2.42,2.55][n]??[1,2.28,2.52,1.55,1.74][chapter(n)]
-const checkpoint=n=>n>=10&&n<30&&n%5===4
+// Fixed progression, independent of the player's upgrades.
+function baseHealth(n){
+ const a=chapter(n)
+ return Math.round([64,340,820,1430,2350][a]*[1.14,1.055,1.03,1.03,1.03][a]**(n%10))
+}
 const baseCapacity=i=>i<2?2:1
 const capacity=(p,i)=>p.owned[i]?p.capacity[i]:0
 const totalCapacity=p=>towers.reduce((sum,_,i)=>sum+capacity(p,i),0)
@@ -156,7 +158,7 @@ const talents=()=>Array.from({length:towers.length},()=>[0,0])
 const chapter=n=>Math.floor(n/10),label=n=>(chapter(n)+1)+'-'+(n%10+1)
 const runes=towers.flatMap(t=>['威力 +45%','攻速 +40%','射程 +30%'].map(x=>t[0]+x))
 function fresh(){
- return {venom:0,venomPower:0,venomSpeed:0,meteorTwin:false,meteorRadius:0,meteorFire:0,capacity:towers.map((_,i)=>baseCapacity(i)),mapVersion:2,evolved:Array(towers.length).fill(false),talent:talents(),gold:0,cores:0,open:0,best:-1,level:0,lv:Array(towers.length).fill(0),skills:Array(towers.length).fill(0),owned:towers.map((_,i)=>i===0),buff:buffs.map(()=>0),runes:[0],maps:{},wins:[],runs:0,progress:0,rate:0,time:Date.now(),mode:1,speed:1,auto:-1}
+ return {lavaShards:false,venom:0,venomPower:0,venomSpeed:0,meteorTwin:false,meteorRadius:0,meteorFire:0,capacity:towers.map((_,i)=>baseCapacity(i)),mapVersion:2,evolved:Array(towers.length).fill(false),talent:talents(),gold:0,cores:0,open:0,best:-1,level:0,lv:Array(towers.length).fill(0),skills:Array(towers.length).fill(0),owned:towers.map((_,i)=>i===0),buff:buffs.map(()=>0),runes:[0],maps:{},wins:[],stars:{},coreClaims:{},runs:0,progress:0,rate:0,time:Date.now(),mode:1,speed:1,auto:-1}
 }
 
 function buildable(n,x,y){
@@ -208,6 +210,14 @@ function transferLayout(items,from,to){
  return relocate(to,items.map(({i,x,y})=>({i,x:Math.round(x*ratio),y:Math.round(y*ratio)})))
 }
 function migrateMaps(p,version=p.mapVersion){
+ p.stars??={}
+ for(const n of p.wins){
+  if(p.stars[n])continue
+  const recent=p.lastReport?.n===n?p.lastReport:null
+  const full=recent?.kills===count(n)&&recent.leaks===0
+  const hp=recent&&p.pendingResult?.win?p.pendingResult.hp:0
+  p.stars[n]=full||p.coreClaims?.[n]===(n%10===9?5:2)?3:hp>50?2:1
+ }
  if(p.owned.length===8){
   const sky=!!p.evolved[4],bone=!!(p.venom||p.capacity[5]>=2)
   for(const [i,owned] of [[8,sky],[9,bone]]){
@@ -345,3 +355,24 @@ const roster=n=>{
  return pool.slice(0,3+Math.ceil((pool.length-3)*(n%10)/9))
 }
 const towerName=(p,i)=>p.evolved[i]?variants[i][0]:towers[i][0]
+
+// Each entry selects a combat trait from that stage's existing species.
+const priorities=[
+ [-1,1,0,4,1,2,4,3,0,2],
+ [2,1,4,2,0,1,4,0,1,2],
+ [3,5,3,5,3,5,1,4,5,3],
+ [2,1,3,4,2,1,0,5,3,4],
+ [0,2,4,3,1,2,4,0,3,2]
+]
+const priorityAt=n=>priorities[chapter(n)][n%10]
+function spawnPool(n){
+ const ids=roster(n),f=priorityAt(n),main=ids.filter(t=>family[t]===f)
+ if(!main.length)return ids
+ // Keep all species. Rotate extra spawns to avoid assigning a single type to one gate.
+ const weighted=[]
+ for(let j=0;j<ids.length*3;j++){
+  weighted.push(ids[j%ids.length])
+  if(j%3===2)weighted.push(main[Math.floor(j/3)%main.length])
+ }
+ return weighted
+}

@@ -1,0 +1,100 @@
+<style>
+#boot{position:fixed;inset:0;z-index:9999;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at center,#234649,#091822 76%);color:#ffdb94;font:14px system-ui,sans-serif}
+#boot h1{font:bold 28px serif;letter-spacing:5px;margin:0}
+#boot h1 small{font:14px system-ui;letter-spacing:0;color:#b5d3ca}
+#boot canvas{width:100%;height:auto;image-rendering:pixelated;cursor:default}
+#boot p{margin:14px 0 0;color:#d4e6dd;line-height:1.6;max-width:min(72vw,360px);min-height:3.2em}
+#boot em{font-style:normal;color:#ffdb94;font-weight:bold}
+@media(max-height:300px){#boot h1{font-size:20px}#boot p{margin-top:4px}#boot canvas{max-width:260px;margin:auto}}
+#boot progress{display:block;width:min(72vw,360px);height:12px;accent-color:#f5c46b}
+#boot div{display:flex;justify-content:space-between;margin-top:10px;color:#c2ddd6}
+#boot button{margin-top:12px}
+</style>
+<div id="boot">
+ <h1>♜ 无尽守域 <small>{{VERSION}}</small></h1>
+ <canvas width="180" height="36" aria-hidden="true"></canvas>
+ <progress aria-label="资源加载进度" max="100" value="0"></progress>
+ <div><span role="status">资源加载中…</span><b>0%</b></div>
+ <p><em>你知道吗？</em><span></span></p>
+ <button hidden onclick="location.reload()">重新加载</button>
+ <button id="bootTune" hidden onclick="gameMusic.loading(this)">♪ 点击开启音乐</button>
+</div>
+<script>
+const realmLoad=(()=>{
+ const root=document.getElementById('boot'),bar=root.querySelector('progress')
+ const status=root.querySelector('span'),percent=root.querySelector('b'),retry=root.querySelector('button')
+ let parts=[],timeout,failed=false
+ const tips=[
+  '霜晶塔能让燃烧中的敌人发生热裂，额外造成 20% 伤害。',
+  '雷鸣塔攻击被霜晶减速的敌人时，超导能让伤害提高 25%。',
+  '腐藤先施毒，烬火再引爆，毒爆能让伤害提高 50%。',
+  '天崩和星陨各有独立的建造上限，可以同时上阵。',
+  '海岛的虚线圈内可以放多座塔。放大地图，更容易找准位置。',
+  '长按一座塔就能拖动它。轻点则能查看它的射程。',
+  '即使城防失守，也能带着金币回研究所强化防御塔。',
+  '每座塔的攻击升到 3 级后，就能开始学习专精。'
+ ]
+ let tip=Math.floor(Math.random()*tips.length),frame=0
+ const c=root.querySelector('canvas').getContext('2d')
+ /* creature drawing */
+ function march(){
+  c.clearRect(0,0,180,36)
+  for(let i=0;i<7;i++){
+   const x=(frame+i*32)%224-22
+   c.save()
+   c.translate(x,19);c.scale(.55,.55)
+   creature([0,1,2,4,5,11,7][i],(frame+i*3)%12)
+   c.restore()
+  }
+  frame++
+ }
+ function hint(){
+  root.querySelector('p span').textContent=tips[tip]
+  tip=(tip+1)%tips.length
+ }
+ hint();march()
+ const hints=setInterval(hint,5500)
+ const motion=matchMedia('(prefers-reduced-motion: reduce)').matches?null:setInterval(march,85)
+ function stop(){clearInterval(hints);clearInterval(motion)}
+ function fail(){
+  stop()
+  failed=true
+  clearTimeout(timeout)
+  status.textContent='加载失败，请重新加载'
+  retry.hidden=false
+ }
+ function update(n,message='资源加载中…'){
+  if(failed)return
+  bar.value=n
+  percent.textContent=n+'%'
+  status.textContent=message
+  retry.hidden=true
+  clearTimeout(timeout)
+  timeout=setTimeout(()=>{
+   status.textContent='加载较慢，仍在等待资源…'
+   retry.hidden=false
+  },15000)
+ }
+ update(0)
+ window.addEventListener('error',fail)
+ return {
+  part(chunk,n){parts.push(chunk);update(n)},
+  unpack(){
+   update(95,'准备地图和防御塔…')
+   const result=JSON.parse(parts.join(''))
+   parts=null
+   return result
+  },
+  fail,
+  ready(){
+   if(failed)return
+   stop()
+   update(100,'加载完成')
+   clearTimeout(timeout)
+   window.removeEventListener('error',fail)
+   gameMusic.enter()
+   root.remove()
+  }
+ }
+})()
+</script>

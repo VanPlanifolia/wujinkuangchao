@@ -1,6 +1,8 @@
 @echo off
 setlocal
-node "%~dp0build.cjs"
+set "promptArg=--prompt"
+if /i "%~1"=="--no-pause" set "promptArg="
+node "%~dp0build.cjs" %promptArg%
 if errorlevel 1 goto failed
 echo [OK] Single HTML created in "%~dp0dist"
 if /i not "%~1"=="--no-pause" pause

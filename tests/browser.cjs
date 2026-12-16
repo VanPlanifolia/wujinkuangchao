@@ -18,6 +18,45 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
  entry=path.join(dir,'独立游戏.html')
  fs.copyFileSync(path.resolve('dist','无尽守域.html'),entry)
  }
+ if(process.argv.includes('--loading')){
+  const data=fs.readFileSync(path.resolve('dist','无尽守域.html'))
+  let response
+  const server=require('http').createServer((req,res)=>{
+   if(req.url!=='/')return res.end()
+   response=res
+   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
+   res.write(data.subarray(0,16384))
+  })
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve))
+  try{
+   await call('Emulation.setDeviceMetricsOverride',{width:844,height:390,deviceScaleFactor:1,mobile:true})
+   await call('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/'})
+   const check=async expression=>{
+    await wait(400)
+    const {result}=await call('Runtime.evaluate',{expression})
+    if(!result.value)throw Error(expression)
+   }
+   await check("document.querySelector('#boot progress').value===0")
+   const mid=Math.floor(data.length/2)
+   await check("document.querySelector('#boot p span').textContent.length>0 && !!(window.pose=document.querySelector('#boot canvas').toDataURL())")
+   response.write(data.subarray(16384,mid))
+   await check("document.getElementById('bootTune').hidden===false")
+   const pos=(await call('Runtime.evaluate',{expression:"document.getElementById('bootTune').getBoundingClientRect().toJSON()",returnByValue:true})).result.value
+   for(const type of ['mousePressed','mouseReleased'])await call('Input.dispatchMouseEvent',{type,x:pos.x+10,y:pos.y+10,button:'left',clickCount:1})
+   await check("gameMusic.current===0")
+   await check("window.pose!==document.querySelector('#boot canvas').toDataURL()")
+   await check("document.querySelector('#boot progress').value>40 && document.querySelector('#boot progress').value<55")
+   if(process.argv.includes('--preview')){
+    fs.mkdirSync('spin',{recursive:true})
+    fs.writeFileSync('spin/loading.png',Buffer.from((await call('Page.captureScreenshot')).data,'base64'))
+   }
+   response.end(data.subarray(mid))
+   await wait(600)
+   await check("gameMusic.current===1 && !document.querySelector('#boot') && !!sheets.world && !!sheets.towers && !!document.querySelector('#panel .tile')")
+   console.log('Streaming load OK')
+  }finally{server.close();server.closeAllConnections()}
+  await call('Browser.close');ws.close();return
+ }
  await call('Page.navigate',{url:require('url').pathToFileURL(entry).href})
  await wait(650)
  const run=async expression=>{let x=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});console.log(x.exceptionDetails?.exception?.description||x.result.value);if(x.exceptionDetails)process.exitCode=1}
@@ -28,6 +67,26 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
   fs.mkdirSync(screenshotDir,{recursive:true})
   const {data}=await call('Page.captureScreenshot')
   fs.writeFileSync(path.join(screenshotDir,name+'.png'),Buffer.from(data,'base64'))
+ }
+ if(process.argv.includes('--lava')){
+  await run(`p.owned[1]=true;p.cores=5;selectStudy(1)
+  modal.querySelector('[onclick*=unlockLava]').click()
+  if(!loadGame().lavaShards||p.cores)throw Error('unlock')
+  closePage();p.maps[0]=[{i:1,x:59,y:206}];start()
+  for(let i=0;i<500&&!b.lava.length;i++)step(b,.05,true)
+  if(!b.lava.length)throw Error('no shards')
+  for(let i=0;i<10;i++)step(b,.05,true)
+  zoom(2,0,0);draw()`)
+  await shot('lava')
+  await call('Browser.close');ws.close();return
+ }
+ if(process.argv.includes('--music')){
+  await require('./music.cjs')({call,run,shot,wait})
+  await call('Browser.close');ws.close();return
+ }
+ if(process.argv.includes('--audio')){
+  await require('./audio.cjs')({call,run,shot,wait})
+  await call('Browser.close');ws.close();return
  }
  if(process.argv.includes('--phone')){
   await require('./phone.cjs')({call,run,shot,wait})
