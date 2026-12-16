@@ -20,8 +20,9 @@
 
 音乐跟随真实时间，战斗倍速不影响节拍。挂机舒缓开启时，3 分钟后停鼓，5 分钟后省略分解和弦，10 分钟后弱化主旋律并简化低音。点击或按键恢复。切到后台自动静音。
 
-- data/music.js 存放 12 首原创乐谱。
-- ui/music.js 负责音色、排拍、战斗分层与转场。
+- [音乐制作与注册指南](music/README.md) 包含可复制的曲谱示例、字段定义、合成器 API 和验证步骤。
+- music/scores/ 每首曲目一份 JSON。修改后执行 node music/register.cjs，打包时也会自动注册。
+- music/engine.js 提供公共合成器与播放器，ui/music.js 负责游戏场景切换。
 - node tests/browser.cjs --single --music --preview 测试成品并在 spin 下生成试听片段和截图。
 
 ## 模块

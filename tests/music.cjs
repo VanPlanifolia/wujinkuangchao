@@ -10,13 +10,13 @@ module.exports=async({call,run,shot,wait})=>{
  for(const s of chipScores)if(s.chords.length!==s.bars.length||s.bars.some(bar=>!/^[1-9.\\-]{8}$/.test(bar)))throw Error('score '+s.name)
  document.querySelector('#soundButton').scrollIntoView()
  `)
- const r=(await call('Runtime.evaluate',{expression:"$('soundButton').getBoundingClientRect().toJSON()",returnByValue:true})).result.value
- for(const type of ['mousePressed','mouseReleased'])await call('Input.dispatchMouseEvent',{type,x:r.x+12,y:r.y+12,button:'left',clickCount:1})
+ // Activate from a browser user gesture without depending on viewport resize timing.
+ await call('Runtime.evaluate',{expression:"$('soundButton').click()",userGesture:true})
  await wait(300)
- await run(`if(gameMusic.current!==1)throw Error('home')
+ await run(`if(gameMusic.current!==gameMusic.home)throw Error('home')
  $('listenRoom').click()
  const release=${process.argv.includes('--single')}
- if(document.querySelectorAll('[data-song]:enabled').length!==(release?2:12))throw Error('locked')
+ if(document.querySelectorAll('[data-song]:enabled').length!==chipScores.filter(s=>!release||!s.unlockAfter).length)throw Error('locked')
  if(!release){
   for(const item of document.querySelectorAll('[data-song]')){
    item.click()
@@ -25,10 +25,16 @@ module.exports=async({call,run,shot,wait})=>{
   if(p.wins.length||loadGame().wins.length)throw Error('preview modified save')
  }
  closePage()
- p.wins=[9,19,29,39,49];showPage(8)
- if(document.querySelectorAll('[data-song]:enabled').length!==12)throw Error('unlocked')
- document.querySelector('[data-song="8"]').click()
- if(gameMusic.current!==8)throw Error('preview')
+ p.wins=Array.from({length:50},(_,i)=>i);showPage(8)
+ if(document.querySelectorAll('[data-song]:enabled').length!==chipScores.length)throw Error('unlocked')
+ for(const s of chipScores){
+  const item=document.querySelectorAll('[data-song]')[s.id]
+  item.click()
+  if(gameMusic.current!==s.id||$('recordName').textContent!==s.name||document.querySelector('#vinyl path').getAttribute('d')!==s.cover.paths[0].d)throw Error('song '+s.key)
+ }
+ const testSong=chipScores.find(s=>s.scene==='chapter-4')
+ document.querySelectorAll('[data-song]')[testSong.id].click()
+ if(gameMusic.current!==testSong.id||document.querySelector('#vinyl path').getAttribute('d')!==testSong.cover.paths[0].d)throw Error('preview')
  'collection OK'`)
  await wait(700)
  await shot('jukebox')
@@ -46,7 +52,7 @@ module.exports=async({call,run,shot,wait})=>{
  await wait(160);await shot('jukebox-phone')
  await run(`$('pauseRecord').click();closePage()`)
  await wait(160)
- await run(`if(gameMusic.current!==1)throw Error('return')
+ await run(`if(gameMusic.current!==gameMusic.home)throw Error('return')
  const dateNow=Date.now
  try{
   const start=dateNow()
@@ -61,31 +67,24 @@ module.exports=async({call,run,shot,wait})=>{
  for(let a=0;a<5;a++){
   const g={n:a*10+9,hp:100,sent:670,total:1000,units:[],leakTypes:{},boss:0}
   gameMusic.update(g,5)
-  if(gameMusic.current!==2+a*2)throw Error('chapter')
+  if(chipScores[gameMusic.current].scene!=='chapter-'+(a+1))throw Error('chapter')
   g.sent=681;gameMusic.update(g,5)
-  if(gameMusic.current!==3+a*2)throw Error('boss')
+  if(chipScores[gameMusic.current].scene!=='boss-'+(a+1))throw Error('boss')
   g.boss=1;gameMusic.update(g,5)
-  if(gameMusic.current!==2+a*2)throw Error('return to stage')
+  if(chipScores[gameMusic.current].scene!=='chapter-'+(a+1))throw Error('return to stage')
  }
  gameMusic.update(null)
  'five boss transitions OK'`)
  await wait(1200)
  await run("if(musicErrors.length)throw Error(musicErrors.join());'no runtime errors'")
- // Exercise the same synthesizer in an offline context, including all twelve instrument arrangements.
- const code=fs.readFileSync('ui/music.js','utf8')
- const engine=code.slice(code.indexOf(' let ctx,'),code.indexOf(' function fadeOut')).replace('new (window.AudioContext||window.webkitAudioContext)()', 'new OfflineAudioContext(1,Math.ceil(seconds*rate),rate)')
  const result=await call('Runtime.evaluate',{expression:`(async()=>{
   const chunks=[]
   for(const song of chipScores){
-   const rate=24000,seconds=song.id===1?32:5
-   ${engine}
-   output=init();volume.gain.value=1
-   const bus=gain(output);bus.connect(echo)
-   for(let j=0;j*30/song.bpm<seconds;j++)phrase(song,j,j*30/song.bpm,bus,0,.65)
-   const samples=(await ctx.startRendering()).getChannelData(0)
+   const seconds=song.scene==='home'?32:5
+   const samples=(await ChipMusic.render(chipLibrary,song.key,seconds)).getChannelData(0)
    const peak=samples.reduce((m,x)=>Math.max(m,Math.abs(x)),0)
    if(!(peak>.05&&peak<1))throw Error(song.name+' peak '+peak)
-   if(song.id===1){
+   if(song.scene==='home'){
     const pcm=new Int16Array(samples.length)
     samples.forEach((x,i)=>pcm[i]=x*27000*Math.min(1,(samples.length-i)/24000))
     const raw=new Uint8Array(pcm.buffer)
@@ -95,7 +94,7 @@ module.exports=async({call,run,shot,wait})=>{
   return chunks
  })()`,returnByValue:true,awaitPromise:true})
  if(result.exceptionDetails)throw Error(result.exceptionDetails.exception.description)
- console.log('12 offline scores OK')
+ console.log('All offline scores OK')
  if(process.argv.includes('--preview')){
   const pcm=Buffer.concat(result.result.value.map(s=>Buffer.from(s,'base64')))
   const header=Buffer.from('524946460000000057415645666d74201000000001000100c05d000080bb0000020010006461746100000000','hex')

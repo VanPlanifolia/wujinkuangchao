@@ -31,6 +31,7 @@ async function main() {
 main().catch(error=>{console.error(error);process.exitCode=1})
 
 function build(version) {
+require('./music/register.cjs').register()
 const assets = {}
 for (const name of fs.readdirSync(path.join(root,'assets')).sort()) {
   if (!name.endsWith('.png')) continue

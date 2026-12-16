@@ -1,0 +1,51 @@
+{
+  "key": "ancient-tree",
+  "order": 4,
+  "name": "古树苏醒",
+  "origin": "苔冠之王",
+  "scene": "boss-1",
+  "unlockAfter": "1-10",
+  "cover": {
+    "color": "#caa65b",
+    "paths": [
+      {
+        "fill": "#fff2be",
+        "d": "M28 7h8v2h3v3h2v7h-2v3H25v-3h-2v-7h2V9h3zM10 25h5v2h-5zM48 19h6v2h-6z"
+      },
+      {
+        "fill": "#183644",
+        "d": "M0 42h6v-5h6v-4h5v6h4v-9h-1v-6h3v3h3v-3h3v6h-1v5h8v-5h-1v-6h3v3h3v-3h3v6h-1v9h5v-5h6v5h5v4h5v21H0z"
+      },
+      {
+        "fill": "#ffcd70",
+        "d": "M24 32h2v4h-2zM38 32h2v4h-2zM30 39h4v7h-4zM15 52h17v1H15zM35 52h12v1H35zM21 55h17v1H21z"
+      }
+    ]
+  },
+  "bpm": 104,
+  "root": 60,
+  "mode": "minor",
+  "style": "intense",
+  "voice": 1,
+  "bass": "0.0.4.20",
+  "doubleLong": false,
+  "chords": "1664575154672451",
+  "bars": [
+    "1.1.3-5-",
+    "6--53.1.",
+    "6-8-6-3-",
+    "4---2.4.",
+    "5.5.8-7-",
+    "7-5-4.2.",
+    "5-45.32.",
+    "1---1...",
+    "5-8.5-3.",
+    "4.46.86.",
+    "6-5-3-1-",
+    "7---4.2.",
+    "2-4-6-4-",
+    "6-8-6-4-",
+    "5.57.52.",
+    "1-----.."
+  ]
+}

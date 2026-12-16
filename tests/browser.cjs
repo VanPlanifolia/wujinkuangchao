@@ -43,7 +43,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
    await check("document.getElementById('bootTune').hidden===false")
    const pos=(await call('Runtime.evaluate',{expression:"document.getElementById('bootTune').getBoundingClientRect().toJSON()",returnByValue:true})).result.value
    for(const type of ['mousePressed','mouseReleased'])await call('Input.dispatchMouseEvent',{type,x:pos.x+10,y:pos.y+10,button:'left',clickCount:1})
-   await check("gameMusic.current===0")
+   await check("chipScores[gameMusic.current]?.scene==='loading'")
    await check("window.pose!==document.querySelector('#boot canvas').toDataURL()")
    await check("document.querySelector('#boot progress').value>40 && document.querySelector('#boot progress').value<55")
    if(process.argv.includes('--preview')){
@@ -52,7 +52,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
    }
    response.end(data.subarray(mid))
    await wait(600)
-   await check("gameMusic.current===1 && !document.querySelector('#boot') && !!sheets.world && !!sheets.towers && !!document.querySelector('#panel .tile')")
+   await check("gameMusic.current===gameMusic.home && !document.querySelector('#boot') && !!sheets.world && !!sheets.towers && !!document.querySelector('#panel .tile')")
    console.log('Streaming load OK')
   }finally{server.close();server.closeAllConnections()}
   await call('Browser.close');ws.close();return
