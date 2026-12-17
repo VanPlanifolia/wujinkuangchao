@@ -123,8 +123,12 @@ function showPage(j){
 
  }
  if(j===2)html+=runePage()
- if(j===3)html+='<div class="row"><b>核心兑换</b>'+(
-  p.wins.includes(lastLevel)?btn('● '+prices.postgameCoreGold.toLocaleString()+' 兑换 ◆ 1','if(exchangeCore(p))update()',false,p.gold<prices.postgameCoreGold):'<small>通关 '+label(lastLevel)+' 后开放金币兑换</small>')+'</div><hr>'
+ if(j===3){
+  const {price,next,goal}=coreExchange(p)
+  html+='<div class="row"><b>核心兑换</b>'+(Number.isFinite(price)?
+   btn('● '+price.toLocaleString()+' 兑换 ◆ 1','if(exchangeCore(p))update()',false,p.gold<price):'')+
+   '</div><small>'+goal+(next?' · '+next.toLocaleString()+' 金币 / 核心':'')+'</small><hr>'
+ }
  if(j===3)buffs.forEach((x,i)=>{
  let l=p.buff[i],k=i<9?prices.buffGold*(l+1):prices.buffCores+l,cur=i<9?'gold':'cores',max=prices.buffLimits[i]
  html+='<div class="row">'+x+' Lv.'+l+'　'+['全收益 +'+percent(income.buff[0]),'击杀 +'+percent(income.buff[1]),'精英 +'+percent(income.buff[2]),'首领 +'+percent(income.buff[3]),'失败系数 +'+income.buff[4],'胜利系数 +'+income.buff[5],'满血系数 +'+income.buff[6],'效率 +'+percent(prices.offlineStep),'时长 +1 小时','收益倍率 +'+percent(income.buff[9]),'非无伤首通 +'+percent(income.buff[10])+'核心','解锁自动强化'][i]+btn(l>=max?'已满':(i<9?'金币 ':'◆ ')+k,(cur==='cores'?'p.cores=coreAmount(p.cores-'+k+')':'p.gold-='+k)+';p.buff['+i+']++;update()',false,l>=max||p[cur]<k)+'</div>'

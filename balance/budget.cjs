@@ -14,4 +14,4 @@ const costs={
 }
 const full=bosses.length*(9*r.cores+r.bossCores)
 const total=sum(Object.values(costs)),gap=Math.max(0,total-full)
-console.log({full,costs,total,gap,exchangeGold:Math.ceil(gap)*economy.postgameCoreGold})
+console.log({full,costs,total,gap,exchangeGold:economy.coreExchangeGold.map(price=>Math.ceil(gap)*price)})

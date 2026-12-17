@@ -109,7 +109,8 @@ function validate(data){
  for(const k of ['economy','combat','rewards'])for(const [field,value] of Object.entries(data[k]))
   assert([value].flat().every(x=>Number.isFinite(x)&&x>=0),k+'.'+field)
  assert(data.economy.attack>0&&formation.interval>0&&formation.radius>0)
- assert(Number.isSafeInteger(data.economy.postgameCoreGold)&&positive(data.economy.postgameCoreGold))
+ const rates=data.economy.coreExchangeGold
+ assert(Array.isArray(rates)&&rates.length===3&&rates.every((v,i)=>Number.isSafeInteger(v)&&v>0&&(!i||v<rates[i-1])),'economy.coreExchangeGold')
  assert(positive(data.rewards.buff[10])&&data.rewards.partial+data.rewards.buff[10]*data.economy.buffLimits[10]<=1)
  return data
 }

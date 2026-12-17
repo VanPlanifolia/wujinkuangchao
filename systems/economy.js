@@ -1,7 +1,19 @@
 const coreAmount=value=>Math.round(value*1000)/1000
+function coreExchange(p){
+ const [early,final,perfect]=prices.coreExchangeGold
+ if(!p.wins.includes(lastLevel)){
+  if(!p.wins.includes(39))return {price:Infinity,next:early,goal:'通关 4-10 开放兑换'}
+  return {price:early,next:final,goal:'通关 '+label(lastLevel)}
+ }
+ let stars=0
+ for(let n=0;n<=lastLevel;n++)if(bestStars(p,n)===3)stars++
+ return stars===lastLevel+1?{price:perfect,goal:'全关三星 · 最低兑换价'}:
+  {price:final,next:perfect,goal:'全关三星（'+stars+'/'+(lastLevel+1)+'）'}
+}
 function exchangeCore(p){
- if(!p.wins.includes(lastLevel)||p.gold<prices.postgameCoreGold)return false
- p.gold-=prices.postgameCoreGold
+ const {price}=coreExchange(p)
+ if(!Number.isFinite(price)||p.gold<price)return false
+ p.gold-=price
  p.cores=coreAmount(p.cores+1)
  return true
 }

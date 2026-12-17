@@ -1,13 +1,26 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 eval(['data/catalog','data/config','systems/economy','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
 const exchange=fresh()
-exchange.gold=prices.postgameCoreGold
+exchange.gold=200000
+exchange.wins=[38]
 assert(!exchangeCore(exchange))
-exchange.wins=[lastLevel]
+exchange.wins.push(39)
 assert(exchangeCore(exchange))
-assert.equal(exchange.cores,1)
 assert.equal(exchange.gold,0)
+exchange.wins=Array.from({length:lastLevel+1},(_,n)=>n)
+exchange.gold=100000
+assert(exchangeCore(exchange))
+assert.equal(exchange.gold,0)
+for(const n of exchange.wins)exchange.stars[n]=3
+exchange.stars[12]=2
+exchange.gold=99999
 assert(!exchangeCore(exchange))
+exchange.stars[12]=3
+assert(exchangeCore(exchange))
+assert.equal(exchange.gold,49999)
+assert.equal(exchange.cores,3)
+assert(!exchangeCore(exchange))
+assert.deepEqual(exchange.coreClaims,{})
 exchange.cores=0.19999999999999996
 migrateMaps(exchange)
 assert.equal(exchange.cores,.2)

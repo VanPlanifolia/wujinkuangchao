@@ -1,5 +1,5 @@
 {
-  "postgameCoreGold": 100000,
+  "coreExchangeGold": [200000, 100000, 50000],
   "attack": 360,
   "attackStep": 120,
   "talent": 500,
