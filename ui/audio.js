@@ -11,7 +11,7 @@ const gameAudio=(()=>{
  dialog.setAttribute('aria-label','音效设置')
  document.body.append(dialog)
  const cache=new Map(),active=new Set(),last=new Map()
- let ctx,master,attack,ui,duck,previewTimer,broken=false
+ let ctx,master,attack,ui,duck,previewTimer,broken=false,nextAward=0
  function apply(){
   gameMusic.configure(prefs)
   if(!ctx)return
@@ -44,7 +44,7 @@ const gameAudio=(()=>{
  function stop(){
   clearTimeout(previewTimer)
   for(const source of active)source.stop()
-  active.clear();last.clear()
+  active.clear();last.clear();nextAward=0
  }
  function play(key,x,y,interfaceCue=false,preview=false){
   if(!ctx||prefs.mute||!prefs.master||!(interfaceCue?prefs.ui:prefs.attack))return
@@ -54,7 +54,8 @@ const gameAudio=(()=>{
   const important=hero||interfaceCue||preview
   const mobile=phoneView.matches,limit=mobile?16:32,now=ctx.currentTime
   const gap=interfaceCue?.045:hero?.16:mobile?.1:.065
-  if(now-(last.get(key)??-1)<gap||active.size>=limit-(important?0:4))return
+  const award=interfaceCue&&typeof key==='string'&&key.startsWith('achievement:')
+  if(!award&&(now-(last.get(key)??-1)<gap||active.size>=limit-(important?0:4)))return
   last.set(key,now)
   if(!cache.has(key))cache.set(key,synthCue(ctx,key))
   const source=ctx.createBufferSource(),gain=ctx.createGain()
@@ -81,7 +82,12 @@ const gameAudio=(()=>{
    duck.gain.linearRampToValueAtTime(1,now+.58)
   }
   source.onended=()=>active.delete(source)
-  active.add(source);source.start()
+  active.add(source)
+  if(award){
+   const at=Math.max(now+.04,nextAward)
+   source.start(at)
+   nextAward=at+source.buffer.duration
+  }else source.start()
  }
  function sound(...args){
   if(broken)return

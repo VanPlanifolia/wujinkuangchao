@@ -143,7 +143,7 @@ const towerOrder=towerDefs.map(t=>t.legacyId).sort((a,b)=>Number(!!heroes[a])-Nu
 const firstHero=towerOrder.find(i=>heroes[i])
 
 function fresh(){
- return {lavaShards:false,venom:0,venomPower:0,venomSpeed:0,meteorTwin:false,meteorRadius:0,meteorFire:0,capacity:towers.map((_,i)=>baseCapacity(i)),mapVersion:2,evolved:Array(towers.length).fill(false),talent:talents(),gold:0,cores:0,open:0,best:-1,level:0,lv:Array(towers.length).fill(0),skills:Array(towers.length).fill(0),owned:towers.map((_,i)=>i===0),buff:buffs.map(()=>0),runes:[0],maps:{},wins:[],stars:{},coreClaims:{},runs:0,rate:0,time:Date.now(),mode:1,speed:1,auto:-1}
+ return {achievements:[],allMusic:false,lavaShards:false,venom:0,venomPower:0,venomSpeed:0,meteorTwin:false,meteorRadius:0,meteorFire:0,capacity:towers.map((_,i)=>baseCapacity(i)),mapVersion:2,evolved:Array(towers.length).fill(false),talent:talents(),gold:0,cores:0,open:0,best:-1,level:0,lv:Array(towers.length).fill(0),skills:Array(towers.length).fill(0),owned:towers.map((_,i)=>i===0),buff:buffs.map(()=>0),runes:[0],maps:{},wins:[],stars:{},coreClaims:{},runs:0,rate:0,time:Date.now(),mode:1,speed:1,auto:-1}
 }
 
 function buildable(n,x,y){
@@ -195,6 +195,8 @@ function transferLayout(items,from,to){
  return relocate(to,items.map(({i,x,y})=>({i,x:Math.round(x*ratio),y:Math.round(y*ratio)})))
 }
 function migrateMaps(p,version=p.mapVersion){
+ p.achievements=Array.isArray(p.achievements)?[...new Set(p.achievements.filter(id=>typeof id==='string'))]:[]
+ p.allMusic=p.allMusic===true
  p.cores=coreAmount(p.cores)
  for(const key of Object.keys(p.coreClaims||{}))p.coreClaims[key]=coreAmount(p.coreClaims[key])
  p.stars??={}

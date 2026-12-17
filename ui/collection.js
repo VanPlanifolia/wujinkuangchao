@@ -1,7 +1,7 @@
 const recordCollected=id=>{
  const song=chipScores[id]
  if(!song)return false
- if(!song.unlockAfter)return true
+ if(p.allMusic||!song.unlockAfter)return true
  const [a,k]=song.unlockAfter.split('-').map(Number)
  return p.wins.includes((a-1)*10+k-1)
 }
@@ -80,10 +80,11 @@ function collectionPage(){
  const count=chipScores.filter(s=>recordCollected(s.id)).length
  return `<div class="collection">
  <div class="turntable">
-  <div class="platter" aria-hidden="true">
+  <div class="platter">
    <div id="vinyl"><div class="seal">
     <svg viewBox="0 0 64 64" shape-rendering="crispEdges"></svg>
    </div></div><i class="spindle"></i><i class="arm"></i>
+   <button id="discButton" aria-label="唱片"></button>
   </div>
   <div class="recordMeta">
    <small id="recordOrigin"></small><h2 id="recordName"></h2>
@@ -94,9 +95,82 @@ function collectionPage(){
   </div>
  </div>
  <div class="sleeve">
-  <div class="row"><b>原声专辑</b><small>已收藏 ${count} / ${chipScores.length}</small></div>
+  <div class="row"><b>原声专辑</b><small id="recordCount">已收藏 ${count} / ${chipScores.length}</small></div>
   <div id="records">${recordAlbums()}</div>
- </div></div>`
+ </div></div>
+ <dialog id="discSecret" aria-labelledby="discSpeech">
+  <div class="row"><b>♪　唱片背后</b><button aria-label="关闭" onclick="this.closest('dialog').close()">✕</button></div>
+  <div class="discGuest"><canvas width="56" height="56"></canvas>
+   <div><b id="guestName"></b><div id="discSpeech" aria-live="polite">哦不！你不应该来到这里的！</div></div>
+  </div>
+  <form autocomplete="off"><input aria-label="暗号" placeholder="输入暗号" maxlength="48" autocapitalize="off" spellcheck="false" autofocus>
+   <button class="start">确认</button></form>
+  <small id="discReply" role="status"></small>
+ </dialog>`
+}
+const recordCodes=new Map([
+ ['music',()=>{
+  const done=p.allMusic
+  p.allMusic=true
+  const list=$('records'),top=list.scrollTop
+  const open=Array.from(list.querySelectorAll('.scrollSheet:not([inert])'),sheet=>sheet.id)
+  list.innerHTML=recordAlbums()
+  for(const id of open){
+   $(id).inert=false
+   $(id).previousElementSibling.setAttribute('aria-expanded','true')
+  }
+  $('recordCount').textContent='已收藏 '+chipScores.length+' / '+chipScores.length
+  list.querySelector('[data-song="'+gameMusic.preview+'"]')?.setAttribute('aria-pressed','true')
+  list.scrollTop=top
+  return done?'全部音乐已经解锁啦！':'全部音乐已解锁，尽情听吧！'
+ }]
+])
+let discClicks
+function bindDiscSecret(){
+ const dialog=$('discSecret'),input=dialog.querySelector('input')
+ const speech=$('discSpeech'),greeting=speech.textContent,submit=input.form.querySelector('button')
+ let taps=[],closeTimer
+ dialog.onclose=()=>{if(!dialog.open)clearTimeout(closeTimer)}
+ // Bind to the stable hit area, including the rotating cover and spindle.
+ discClicks?.abort()
+ discClicks=new AbortController()
+ document.addEventListener('click',onTap,{signal:discClicks.signal})
+ function onTap(e){
+  if(!e.target.closest('.platter')||dialog.open){taps=[];return}
+  const now=performance.now()
+  taps=taps.filter(t=>now-t<=3000)
+  taps.push(now)
+  if(taps.length<3)return
+  taps=[]
+  clearTimeout(closeTimer)
+  speech.textContent=greeting
+  input.disabled=submit.disabled=false
+  const id=Math.floor(Math.random()*mobs.length)
+  $('guestName').textContent=mobs[id]
+  dialog.querySelector('canvas').dataset.mob=id
+  input.value=''
+  $('discReply').textContent=''
+  dialog.showModal()
+  animateBook()
+  grantAchievements('collection.secretOpened')
+ }
+ input.form.onsubmit=e=>{
+  e.preventDefault()
+  if(!dialog.open||input.disabled)return
+  const action=recordCodes.get(input.value.trim().toLowerCase())
+  if(!action){
+   $('discReply').textContent=''
+   speech.textContent='哈！'
+   input.disabled=submit.disabled=true
+   closeTimer=setTimeout(()=>dialog.close(),1500)
+   return
+  }
+  let message=action()
+  if(!save())message+=' 当前进度未能保存。'
+  input.value=''
+  $('discReply').textContent=message
+  input.select()
+ }
 }
 function playRecord(id){
  if(!recordOpen(id)||gameMusic.preview===id)return
@@ -125,6 +199,7 @@ function identifyRecord(){
 }
 function startCollection(){
  cancelAnimationFrame(discFrame)
+ bindDiscSecret()
  if(gameMusic.preview<0)gameMusic.listen(recordOpen(gameMusic.current)?gameMusic.current:gameMusic.home)
  identifyRecord()
  function frame(){
@@ -142,6 +217,8 @@ function startCollection(){
  frame()
 }
 function leaveCollection(){
+ discClicks?.abort()
+ $('discSecret')?.close()
  cancelAnimationFrame(discFrame)
  gameMusic.listen(-1)
 }

@@ -4,6 +4,24 @@
 .turntable,.sleeve{border:1px solid #41606a;border-radius:12px;overflow:hidden;background:#10252e}
 .turntable{display:grid;align-content:center;justify-items:center;background:radial-gradient(ellipse at 50% 26%,#335653,#122931 65%,#11212a);padding:22px}
 .platter{width:min(90%,335px,41dvh);aspect-ratio:1;position:relative}
+#discButton{position:absolute;inset:0;margin:0;border:0;border-radius:50%;background:transparent;box-shadow:none;touch-action:manipulation;user-select:none}
+#discButton:focus-visible{outline:3px solid #ffd784;outline-offset:4px}
+#discButton:active{background:#ffd78415}
+#discSecret{width:min(440px,94vw);padding:14px 20px;border-color:#e8ba72;background:linear-gradient(135deg,#203e42,#0e202c)}
+.discGuest{display:flex;align-items:center;gap:14px;margin:12px 0;background:#0c1e28;border:1px solid #487073;padding:8px 12px}
+.discGuest canvas{width:76px;image-rendering:pixelated;cursor:default;background:radial-gradient(#437978,transparent 70%)}
+#discSpeech{font-size:16px}
+#discSecret form{display:flex;gap:8px;margin-top:14px}
+#discSecret input{min-width:0;flex:1;background:#081922;border:1px solid #618887;color:#fff;padding:8px 12px;font:16px monospace}
+#discSecret input:focus{outline:2px solid #ffd784}
+#discSecret .start{margin:0;min-width:76px}
+#discReply{display:block;color:#ffd784;margin-top:6px}
+@media(max-height:400px){
+ #discSecret{max-height:96dvh;padding:6px 12px}
+ .discGuest{padding:2px 8px;margin:4px 0}
+ .discGuest canvas{width:52px}
+ #discSecret form{margin-top:6px}
+}
 #vinyl,.seal,.spindle,.arm{position:absolute;border-radius:50%}
 #vinyl{inset:0;border:5px solid #091012;box-shadow:0 0 0 1px #738882,0 0 0 5px #152529,0 0 0 7px #59736d,0 0 25px #01090a;
  background:radial-gradient(circle,transparent 45%,#010609 46%,transparent 47%,transparent 58%,#010609 59%,transparent 60%),

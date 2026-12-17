@@ -7,7 +7,11 @@ module.exports=async({call,run,shot,wait})=>{
  }
  await run(`window.musicErrors=[]
  window.addEventListener('error',e=>musicErrors.push(e.message))
- for(const s of chipScores)if(s.chords.length!==s.bars.length||s.bars.some(bar=>!/^[0-9.\\-]{8}$/.test(bar)))throw Error('score '+s.name)
+ for(const s of chipScores){
+  if(s.version===2){
+   if(s.grid.length!==s.measures*16||s.tracks.some(t=>t.bars.length!==s.measures))throw Error('multitrack '+s.name)
+  }else if(s.chords.length!==s.bars.length||s.bars.some(bar=>!/^[0-9.\\-]{8}$/.test(bar)))throw Error('score '+s.name)
+ }
  document.querySelector('#soundButton').scrollIntoView()
  `)
  // Activate from a browser user gesture without depending on viewport resize timing.
@@ -49,6 +53,13 @@ module.exports=async({call,run,shot,wait})=>{
   item.click()
   if(gameMusic.current!==s.id||$('recordName').textContent!==s.name||document.querySelector('#vinyl path').getAttribute('d')!==s.cover.paths[0].d)throw Error('song '+s.key)
  }
+ const finale=chipScores.find(s=>s.scene==='boss-5')
+ if(finale.version!==2||finale.key!=='siegebreaker-finale')throw Error('finale binding')
+ document.querySelector('[data-song="'+finale.id+'"]').click()
+ const finaleStart=gameMusic.elapsed
+ 'multitrack selected'`)
+ await wait(750)
+ await run(`if(gameMusic.current!==finale.id||gameMusic.elapsed<=finaleStart)throw Error('multitrack stalled')
  const testSong=chipScores.find(s=>s.scene==='chapter-4')
  document.querySelector('[data-song="'+testSong.id+'"]').click()
  if(gameMusic.current!==testSong.id||document.querySelector('#vinyl path').getAttribute('d')!==testSong.cover.paths[0].d)throw Error('preview')
@@ -133,13 +144,98 @@ module.exports=async({call,run,shot,wait})=>{
   if(gameMusic.current!==gameMusic.formation(5))throw Error('ending exit')
  }
  'ending settlement and unlock OK'`)
+ await run(`switchSlot(2,true)
+ if(activeSlot!==2)throw Error('test slot')
+ checkpointAction(false)
+ showPage(8)
+ const tapDisc=()=>$('discButton').click()
+ const secretOpen=()=>$('discSecret').open
+ const oldData=JSON.parse(localStorage.getItem(slotKey(2)))
+ delete oldData.achievements;delete oldData.allMusic
+ localStorage.setItem(slotKey(2),JSON.stringify(oldData))
+ if(loadGame().achievements.length||loadGame().allMusic)throw Error('legacy secret')
+ const openAwards=()=>$('tabs').querySelector('[onclick="showPage(9)"]').click()
+ openAwards()
+ if(!$('achievementCards').querySelector('.locked .achievementDisc svg')||$('achievementCards').textContent.includes('第四面墙'))throw Error('hidden achievement')
+ showPage(8)
+ const oldCue=gameAudio.cue,awardSounds=[]
+ gameAudio.cue=k=>{if(k.startsWith('achievement:'))awardSounds.push(k);oldCue(k)}
+ try{
+  let stamp=0
+  performance.now=()=>stamp
+  tapDisc();tapDisc();stamp=3001;tapDisc()
+  if(secretOpen()||p.achievements.length)throw Error('expired taps')
+ }finally{delete performance.now}
+ closePage();showPage(8)
+ tapDisc();tapDisc()
+ if(secretOpen())throw Error('stale taps')
+ $('pauseRecord').click();tapDisc()
+ if(secretOpen())throw Error('interrupted taps')
+ tapDisc();tapDisc()
+ if(!secretOpen()||!mobs.includes($('guestName').textContent)||!$('awardToast').querySelector('.epic .achievementDisc svg path')||
+  !loadGame().achievements.includes('fourth-wall')||p.allMusic)throw Error('discover secret')
+ if($('discSecret').scrollHeight>$('discSecret').clientHeight+1)throw Error('secret clipped')
+ const secretInput=$('discSecret').querySelector('input')
+ const guest=$('discSecret').querySelector('canvas'),guestCtx=guest.getContext('2d')
+ const guestFrames=new Set(),drawGuest=guestCtx.drawImage.bind(guestCtx)
+ guestCtx.drawImage=(source,x,y,...args)=>{
+  if(source===pixelMobs&&y===mobs.indexOf($('guestName').textContent)*28)guestFrames.add(x)
+  drawGuest(source,x,y,...args)
+ }
+ if(document.activeElement!==secretInput||$('discSecret').contains($('awardToast'))||!$('awardToast').matches(':popover-open'))throw Error('toast focus')
+ 'award shown'`)
+ await wait(2150)
+ await run(`if(!$('awardToast').hidden||!secretOpen()||document.activeElement!==secretInput)throw Error('toast timeout')
+ if(guestFrames.size<2)throw Error('guest animation')
+ guestFrames.clear()
+ secretInput.value='wrong';secretInput.form.requestSubmit()
+ if(p.allMusic||recordCollected(ending.id))throw Error('invalid code')
+ if(!secretOpen()||$('discSpeech').textContent!=='哈！'||!secretInput.disabled)throw Error('wrong code reaction')`)
+ await wait(1050)
+ await run(`if(!secretOpen())throw Error('secret closed early')
+ if(guestFrames.size<2)throw Error('guest stopped during reply')`)
+ await wait(600)
+ await run(`if(secretOpen()||page!==8||!gameMusic.paused)throw Error('wrong code timeout')
+ guestFrames.clear();animateBook()
+ if(guestFrames.size)throw Error('hidden guest animation')
+ delete guestCtx.drawImage
+ tapDisc();tapDisc();tapDisc()
+ secretInput.value='wrong';secretInput.form.requestSubmit()
+ $('discSecret').close();tapDisc();tapDisc();tapDisc()`)
+ await wait(1650)
+ await run(`if(!secretOpen()||secretInput.disabled||secretInput.value||$('discSpeech').textContent!=='哦不！你不应该来到这里的！')throw Error('stale close timer')
+ secretInput.value='music';secretInput.focus()
+ 'disc secret OK'`)
+ for(const type of ['keyDown','keyUp'])await call('Input.dispatchKeyEvent',{type,key:'Enter',code:'Enter',text:type==='keyDown'?'\r':'',windowsVirtualKeyCode:13})
+ await run(`if(!loadGame().allMusic||p.wins.length||p.open||p.gold||p.cores||!recordCollected(ending.id)||
+  document.querySelector('[data-song]:disabled')||!gameMusic.paused)throw Error('music code')
+ $('discSecret').close();tapDisc();tapDisc();tapDisc()
+ if(!secretOpen()||$('awardToast').childElementCount||p.achievements.length!==1)throw Error('duplicate achievement')
+ gameAudio.cue=oldCue
+ if(awardSounds.join()!=='achievement:epic')throw Error('award sound')
+ $('discSecret').close();openAwards()
+ if(page!==9||!$('achievementCards').querySelector('.epic')||$('achievementDetail').open)throw Error('achievement list')
+ $('achievementCards').querySelector('.epic').click()
+ if(!$('achievementDetail').open||$('awardInfo').querySelector('p').textContent!=='哦不不不不，你怎么知道这里有作弊码！')throw Error('achievement detail')
+ $('achievementDetail').close()
+ closePage();switchSlot(3,true)
+ if(p.allMusic||p.achievements.length)throw Error('shared unlock')
+ switchSlot(2,false)
+ if(!p.allMusic||p.achievements.length!==1)throw Error('lost unlock')
+ const savedConfirm=window.confirm
+ try{window.confirm=()=>true;checkpointAction(true)}finally{window.confirm=savedConfirm}
+ if(p.allMusic||p.achievements.length)throw Error('unlock rollback')
+ if(musicErrors.length)throw Error(musicErrors.join())
+ 'music code, achievement and rollback OK'`)
  const endingPreview=process.argv.includes('--ending')
  const result=await call('Runtime.evaluate',{expression:`(async()=>{
   const chunks=[]
   for(const song of chipScores){
    const exportSong=song.scene==='${endingPreview?'ending':'home'}'
-   const seconds=song.scene==='ending'?song.duration:exportSong?32:5
-   const samples=(await ChipMusic.render(chipLibrary,song.key,seconds)).getChannelData(0)
+   const seconds=song.version===2||song.scene==='ending'||song.backing?.includes(0)?song.duration:exportSong?32:5
+   const buffer=await ChipMusic.render(chipLibrary,song.key,seconds)
+   if(song.version===2&&buffer.numberOfChannels!==2)throw Error('stereo '+song.name)
+   const samples=buffer.getChannelData(0)
    const peak=samples.reduce((m,x)=>Math.max(m,Math.abs(x)),0)
    if(!(peak>.05&&peak<1))throw Error(song.name+' peak '+peak)
    if(exportSong){

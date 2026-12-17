@@ -61,7 +61,6 @@ function positionTowerMenu(){
  menu.style.left=Math.max(4,Math.min(w-menu.offsetWidth-4,x-menu.offsetWidth/2))+'px'
  menu.style.top=Math.max(4,Math.min(h-menu.offsetHeight-4,top>=4?top:y+gap))+'px'
 }
-new ResizeObserver(()=>{menuKey='';positionTowerMenu()}).observe(canvas)
 function towerAt(pt,touch){
  let best=-1,distance=touch&&!placing?Math.max(31,16*bg.width/(canvas.clientWidth*view.z)):31
  layout().forEach((o,j)=>{

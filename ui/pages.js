@@ -12,6 +12,7 @@ function highlightPage(){
 }
 function closePage(){
  if(modal.hidden)return
+ $('achievementDetail').close()
  const collection=page===8
  modal.hidden=true;battlefield.hidden=false
  swapSlot=-1;highlightPage();window.scrollTo(0,0)

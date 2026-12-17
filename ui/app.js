@@ -17,7 +17,7 @@ function refresh(){
  syncMusic()
  if(!b?.demo)save()
  hud();terrain(chapter(b?.demo?0:p.level));draw()
- $('tabs').innerHTML=btn('战场','closePage()',modal.hidden)+['关卡','研究所','符文','收益增益','挂机设置','怪物情报','战报','存档 '+activeSlot,'♫ 音乐收藏室'].map((x,i)=>btn(x,'showPage('+i+')',false,i!==6&&i!==8&&(!!b||!!timer))).join('')
+ $('tabs').innerHTML=btn('战场','closePage()',modal.hidden)+['关卡','研究所','符文','收益增益','挂机设置','怪物情报','战报','存档 '+activeSlot,'♫ 音乐收藏室','★ 我的成就'].map((x,i)=>btn(x,'showPage('+i+')',false,i!==6&&i!==8&&i!==9&&(!!b||!!timer))).join('')
  $('bar').innerHTML='<div>'+[1,2,3,5].map(x=>btn('×'+x,'p.speed='+x+';refresh()',p.speed===x)).join('')+'</div><select onchange="p.mode=+this.value;save()">'+modes.map((x,i)=>'<option value="'+i+'" '+(p.mode===i?'selected':'')+'>'+x+'</option>').join('')+'</select>'+(b||timer?btn(b?'结束并结算':'停止挂机','stopRun()'):btn('像素演示','demo()')+'<button class="start" onclick="start()">▶　开始战斗</button>')
  let t=towers[chosen],s=stats(p,chosen,p.level,towerOrdinal(layout(),chosen,focus>=0?focus:layout().length))
  $('panel').innerHTML=b?'<div id="meters">'+report(summary(b))+'</div><div id="live"></div>':
@@ -83,7 +83,7 @@ function showPage(j){
  const same=!modal.hidden&&page===j
  if(!same)swapSlot=-1
  page=j
- const title=['远征地图','防御塔研究所','战前符文 · '+p.runes.length+'/3','永久收益增益','放置设置','怪物情报 · '+label(p.level),'战斗分析','存档管理','音乐收藏室'][j]
+ const title=['远征地图','防御塔研究所','战前符文 · '+p.runes.length+'/3','永久收益增益','放置设置','怪物情报 · '+label(p.level),'战斗分析','存档管理','音乐收藏室','我的成就'][j]
  let html=''
  if(j===0)html=stagePage()
  if(j===1){
@@ -138,8 +138,10 @@ function showPage(j){
  if(j===6)html+=report(b?summary(b):p.lastReport,true)
  if(j===7)html+=slotsPage()
  if(j===8)html=collectionPage()
+ if(j===9)html=achievementsPage()
  renderPage(j,title,html,same)
  if(j===8)startCollection()
+ if(j===9)renderAchievements()
  syncMusic()
 }
 function demo(meteor=false){
@@ -210,4 +212,5 @@ function tick(){
  }
 }
 refresh();if(p.pendingResult)showSettlement();setInterval(tick,33)
+new ResizeObserver(()=>{menuKey='';positionTowerMenu()}).observe(canvas)
 window.addEventListener('pagehide',save)

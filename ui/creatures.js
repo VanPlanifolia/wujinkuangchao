@@ -146,7 +146,8 @@ function drawMob(u,a){
  }
 }
 function animateBook(){
- if(modal.hidden||page!==5||document.hidden)return
+ if(modal.hidden||document.hidden)return
+ if(page!==5&&!(page===8&&$('discSecret')?.open))return
 
  const f=Math.floor(performance.now()/70)%12
  modal.querySelectorAll('[data-mob],#portrait').forEach(el=>{

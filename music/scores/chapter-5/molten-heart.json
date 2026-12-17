@@ -3,7 +3,7 @@
   "order": 12,
   "name": "终焉熔心",
   "origin": "熔核君王",
-  "scene": "boss-5",
+  "scene": null,
   "unlockAfter": "5-10",
   "cover": {
     "color": "#de5655",

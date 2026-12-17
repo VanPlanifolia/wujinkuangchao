@@ -20,7 +20,10 @@ function synthCue(ctx,key){
  const air=(at,d,a,b,v,r)=>layer(at,d,a,b,v,true,r)
  const bell=(at,f,d=.28,v=.28)=>{layer(at,d,f,f,v);layer(at,d*.57,f*2.01,f*2.01,v*.32)}
  const bubbles=(n,f)=>{for(let j=0;j<n;j++)layer(.039*j,.095,f*(1+j%3),f*(2+j%3),.21)}
- switch(key){
+ if(typeof key==='string'&&key.startsWith('achievement:')){
+  const {notes,gap,volume}=achievementBook.ranks[key.slice('achievement:'.length)]
+  notes.forEach((f,i)=>bell(i*gap,f,i===notes.length-1?.29:.16,volume))
+ }else switch(key){
   case 0:air(0,.13,4200,750,.32);layer(0,.065,790,190,.23);air(.065,.06,950,250,.42);break
   case 1:air(0,.25,480,2900,.65,.034);layer(0,.16,120,300,.21);break
   case 'lava':air(0,.45,1800,120,.79);layer(0,.32,155,48,.55);air(.08,.13,4400,650,.26);break

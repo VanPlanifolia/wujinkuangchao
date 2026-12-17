@@ -1,4 +1,10 @@
-# 无尽守域 · 8-bit 音乐制作与注册指南
+# 无尽守域 · 音乐制作与注册指南
+
+ChipMusic 同时支持两代 JSON 曲谱，沿用同一套注册器、收藏室和场景切换。
+
+- 本页的八格谱适合传统芯片音乐。省略 `version` 或填写 `1`，原曲无需迁移。
+- [多轨手册](multitrack.md) 介绍 `version: 2` 的十六分音符、半音、鼓组、滑音与立体声混音，有可直接注册的示例。完整作品见 [《破阵曲 · 终焉》](scores/chapter-5/siegebreaker-finale.json)。
+- 通用字段包括 key、order、name、origin、scene、unlockAfter、cover、bpm。下文的 root、mode、style、voice、bass、answer、backing、doubleLong、chords 和顶层 bars 仅用于八格谱。
 
 从项目根目录运行下文命令。需要 Node.js，无需 npm 依赖。其他 agent 接手作曲时，先读这份文件，再参考 [远方的灯火](scores/theme/lanterns.json) 和 [终焉熔心](scores/chapter-5/molten-heart.json)。
 
@@ -89,11 +95,13 @@
 
 ### 场景与解锁
 
+收藏室还支持当前存档独立的全曲解锁。触发、成就和回档规则见 [成就与彩蛋手册](../achievements/README.md)。开发版试听权限与正式收藏进度分别由 recordOpen 和 recordCollected 判定。
+
 | scene | 用途 |
 |---|---|
 | ending | 最终关胜利结算，放在 theme，通关 5-10 解锁 |
 | loading、home | 加载曲、主菜单曲，各需一首，必须默认收藏 |
-| formation-1 到 formation-5 | 第一至第五章布阵曲，各需一首 |
+| formation-1 到 formation-5 | 每章一首。仅第一章《茉莉》与加载曲、主菜单曲默认收藏。第二至第五章布阵曲依次在通关 1-10、2-10、3-10、4-10 后收藏 |
 | chapter-1 到 chapter-5 | 第一至第五章常规曲，各需一首 |
 | boss-1 到 boss-5 | 第一至第五章首领曲，各需一首 |
 | null | 不参与自动切歌，数量不限 |
@@ -129,7 +137,7 @@ document.getElementById('pause').onclick = () => player.pause(!player.paused)
 - `player.play(key)` 循环播放并自动转场，重复选择同曲不会重置。首次播放需用户点击。暂停用 pause(true)，继续用 pause(false)。
 - `player.layers(intensity, quiet, alarm)` 控制强度 0–1、舒缓级别 0–3、低音预警布尔值。setVolume 接受 0–1。accent() 短时压低音量，signal([440,660]) 播放提示音。
 - `player.current` 返回当前曲谱，elapsed 返回播放秒数。进度用 elapsed % current.duration。播放器不提供快进接口。结束使用后调用 dispose() 释放时钟与音频上下文。
-- 浏览器可用 `await ChipMusic.render(library, 'lanterns', 8, 24000)` 离线合成前 8 秒，返回 AudioBuffer。实时播放和离线渲染均需 Web Audio 环境。
+- 浏览器可用 `await ChipMusic.render(library, 'lanterns', 8, 24000)` 在内存中合成前 8 秒，返回 AudioBuffer。旧谱为单声道，多轨谱为双声道。实时播放使用 Web Audio，多轨谱还可以在 Node.js 中用 `ChipMusic.stereo` 检查音频数据。
 - `ui/music.js` 处理游戏场景、音量、挂机及首领事件，`ui/collection.js` 负责封面和收藏规则。新增普通收藏曲无需修改这些文件。
 
 ## 交付检查

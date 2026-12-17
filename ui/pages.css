@@ -9,6 +9,40 @@ button:focus-visible{outline:3px solid #89eedc;outline-offset:2px}
 .pageHeading,.towerBanner,.towerRail button,.skillStep{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pageHeading{padding:14px 0}
 .pageHeading h2{margin:0;font-size:24px}
+#modal[data-page="9"]{max-width:1080px}
+#achievementCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,410px),1fr));gap:12px;margin-top:16px}
+#achievementCards button{text-align:left;margin:0;min-height:110px}
+#achievementCards button:enabled:hover{box-shadow:inset 0 0 20px #d79dff2e}
+#achievementCards button:disabled{opacity:.8}
+#achievementCards button>span:last-child{margin-left:auto;color:var(--medal);white-space:nowrap}
+#achievementDetail{width:min(460px,94vw)}
+#awardInfo{text-align:center;--medal:#f7cc89}
+#awardInfo .achievementDisc{margin:8px auto 14px;width:82px}
+#awardInfo b{display:block;font-size:18px}
+#awardInfo b,#awardInfo small{color:var(--medal)}
+#awardInfo p{margin:12px 0 0;border-top:1px solid #496269;padding-top:12px;font-size:16px;color:#f4eddd}
+#awardToast{position:fixed;inset:16px 16px auto auto;z-index:1000;width:min(387px,94vw);margin:0;padding:0;border:0;background:none;color:white;pointer-events:none;overflow:visible}
+#awardToast .achievementCard{margin:0;border-radius:12px;box-shadow:0 6px 22px #0009;animation:awardSlide 2s ease-out both}
+#awardToast .achievementDisc{width:54px}
+@keyframes awardSlide{0%{opacity:0;transform:translateY(-16px)}10%,90%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){#awardToast .achievementCard{animation:none}}
+@media(max-height:400px){
+ #awardToast{inset:5px 6px auto auto;width:min(336px,96vw)}
+ #awardToast .achievementDisc{width:38px}
+ #awardInfo .achievementDisc{width:54px;margin:0 auto 4px}
+ #achievementDetail{padding:8px 16px;max-height:95dvh}
+}
+.achievementCard{--medal:#f5c479;display:flex;gap:16px;align-items:center;border:1px solid var(--medal);background:#172a35;padding:10px 16px;margin:6px 0}
+.achievementCard.epic{--medal:#dbacff;background:linear-gradient(105deg,#43275e,#201f38)}
+.achievementCard.rare{--medal:#89ceff}
+.achievementCard.common{--medal:#9de5d0}
+.achievementCard.locked{--medal:#96aab4}
+.achievementCard.collectible{--medal:#ffd373}
+.achievementDisc{display:grid;place-items:center;flex:none;width:68px;aspect-ratio:1;border-radius:50%;border:2px solid var(--medal);box-shadow:0 0 0 3px #0b1221,0 0 14px color-mix(in srgb,var(--medal) 38%,transparent);background:conic-gradient(from 22deg,transparent,#ffffff5c,transparent 26%,transparent 53%,#ffffff42,transparent 78%),repeating-radial-gradient(#0b1020 0 2px,#374356 2px 3px)}
+.achievementDisc svg{width:76%;border-radius:50%;outline:1px solid var(--medal);shape-rendering:crispEdges}
+@media(max-height:400px){.achievementDisc{width:46px}.achievementCard{padding:6px 12px;gap:10px;font-size:14px}}
+.achievementCard small,.achievementCard b{display:block;color:var(--medal)}
+.achievementCard b{color:#fff}
 .pageContent{padding:20px;background:#10262ef0;border:1px solid #3c5961;border-radius:10px}
 #modal .card{margin:0;border:1px solid #39555d;padding:18px}
 #modal p,#modal small,#modal .talent,#modal .evolve{font-size:14px;color:#c1d7d4}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "无尽守域 · 成就"
+  short_description: "维护成就事件、像素唱片徽章、分级解锁音效、彩蛋触发与独立存档"
+  default_prompt: "使用 $tafang-achievements 为无尽守域设计并验证成就。"

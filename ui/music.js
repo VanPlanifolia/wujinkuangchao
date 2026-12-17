@@ -20,7 +20,8 @@ const gameMusic=(()=>{
 
  let alarm=false
  function syncLayers(){
-  player.layers(preview>=0?.6:pressure,restLevel(),preview<0&&alarm)
+  const previewStrength=chipScores[preview]?.version===2?1:.6
+  player.layers(preview>=0?previewStrength:pressure,restLevel(),preview<0&&alarm)
  }
  function playScene(){
   syncLayers()

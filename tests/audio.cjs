@@ -53,6 +53,7 @@ module.exports=async({call,run,shot,wait})=>{
  $('audioSettings').querySelector('[name=mute]').click()
  const oldCount=played.length
  gameAudio.cue('win')
+ gameAudio.cue('achievement:epic')
  if(oldCount!==played.length)throw Error('mute')
  'preview and mute OK'`)
  await call('Page.reload');await wait(750)
@@ -73,6 +74,17 @@ module.exports=async({call,run,shot,wait})=>{
  for(let j=0;j<100;j++)for(let i=0;i<10;i++)gameAudio.sound(i)
  if(started.length!==10)throw Error('throttling '+started.length)
  '1000 events -> '+started.length`)
+ await run(`let previousPower=0,previousGap=1
+ for(const rank of ['common','rare','collectible','epic']){
+  const before=started.length
+  gameAudio.cue('achievement:'+rank)
+  if(started.length!==before+1)throw Error('missing cue '+rank)
+  const buffer=started.at(-1).buffer,pcm=buffer.getChannelData(0)
+  const power=pcm.reduce((s,x)=>s+x*x,0)/pcm.length,gap=achievementBook.ranks[rank].gap
+  if(!(gap<previousGap&&power>previousPower&&buffer.duration<.6&&pcm.every(x=>Math.abs(x)<1)))throw Error('rank audio '+rank)
+  previousGap=gap;previousPower=power
+ }
+ 'four achievement cues OK'`)
  await run(`const check=battle(fresh(),0,[8,9].map(i=>({i,x:35,y:routes[0][0][1]})))
  check.sent=0;spawn(check,2)
  for(const u of check.units)Object.assign(u,{type:0,v:0,hp:1e8,max:1e8,off:0})

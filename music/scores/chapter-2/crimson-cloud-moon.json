@@ -4,7 +4,7 @@
   "name": "赤霞逐月",
   "origin": "落日峡谷 · 布阵主题",
   "scene": "formation-2",
-  "unlockAfter": null,
+  "unlockAfter": "1-10",
   "composer": "《彩云追月》主题改编",
   "source": "《彩云追月》",
   "cover": {

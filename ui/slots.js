@@ -44,6 +44,7 @@ function deleteSlot(id){
  }catch{alert('删除未完成，请检查浏览器存储权限。')}
 }
 function resumeSlot(data,message){
+ clearAwardNotices()
  for(const k of Object.keys(p))delete p[k]
  Object.assign(p,fresh(),data)
  migrateMaps(p,data.mapVersion||1)
