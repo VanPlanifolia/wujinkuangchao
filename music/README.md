@@ -3,7 +3,7 @@
 ChipMusic 同时支持两代 JSON 曲谱，沿用同一套注册器、收藏室和场景切换。
 
 - 本页的八格谱适合传统芯片音乐。省略 `version` 或填写 `1`，原曲无需迁移。
-- [多轨手册](multitrack.md) 介绍 `version: 2` 的十六分音符、半音、鼓组、滑音与立体声混音，有可直接注册的示例。完整作品见 [《破阵曲 · 终焉》](scores/chapter-5/siegebreaker-finale.json)。
+- [多轨手册](multitrack.md) 介绍 `version: 2` 的十六分音符、半音、鼓组、滑音与立体声混音，有可直接注册的示例。参考作品包括舒缓的 [《茉莉》](scores/chapter-1/jasmine-in-formation.json) 和首领曲 [《破阵曲 · 终焉》](scores/chapter-5/siegebreaker-finale.json)。
 - 通用字段包括 key、order、name、origin、scene、unlockAfter、cover、bpm。下文的 root、mode、style、voice、bass、answer、backing、doubleLong、chords 和顶层 bars 仅用于八格谱。
 
 从项目根目录运行下文命令。需要 Node.js，无需 npm 依赖。其他 agent 接手作曲时，先读这份文件，再参考 [远方的灯火](scores/theme/lanterns.json) 和 [终焉熔心](scores/chapter-5/molten-heart.json)。

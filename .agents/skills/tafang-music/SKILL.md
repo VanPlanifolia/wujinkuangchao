@@ -11,7 +11,7 @@ description: 为《无尽守域》制作、修改和注册原创 8-bit 芯片音
 
 - 每首曲目使用 `music/scores/<专辑>/<key>.json`。新曲使用唯一英文短标识，修改既有曲目时保留原 key。按用户指定的情绪、场景和节拍创作原创旋律。
 - 舒缓主题可参考 [远方的灯火](../../../music/scores/theme/lanterns.json) 的乐句留白。首领曲可对照 [熔火征途](../../../music/scores/chapter-5/volcano.json) 与 [终焉熔心](../../../music/scores/chapter-5/molten-heart.json)，沿用同章 BPM 和主音，通过低音、节奏和调式制造变化。
-- 旧谱每小节八格，和弦根音数量应与小节数相等。需要多轨、半音、独立鼓谱或立体声时使用 version 2，每小节十六格，按 [多轨手册](../../../music/multitrack.md) 编写。示例见《破阵曲 · 终焉》。检查最后一小节回到开头的衔接，长时间挂机曲注意保留休止与强弱变化。
+- 旧谱每小节八格，和弦根音数量应与小节数相等。需要多轨、半音、独立鼓谱或立体声时使用 version 2，每小节十六格，按 [多轨手册](../../../music/multitrack.md) 编写。舒缓布阵曲参考 [《茉莉》](../../../music/scores/chapter-1/jasmine-in-formation.json)，首领曲参考《破阵曲 · 终焉》。检查最后一小节回到开头的衔接，长时间挂机曲注意保留休止与强弱变化。
 - 为新曲设计匹配主题的 `cover.color` 和 `cover.paths`。按 64 × 64 圆形唱片构图，避开中心轴。封面路径直接保存在曲谱中。
 
 ## 注册与场景
