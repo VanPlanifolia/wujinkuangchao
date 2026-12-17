@@ -1,0 +1,34 @@
+{
+  "id": "beasts-56",
+  "legacyId": 56,
+  "name": "雪脊牦牛",
+  "race": "beasts",
+  "family": 5,
+  "color": "#afbadb",
+  "chapter": 3,
+  "order": 7,
+  "health": 1.46,
+  "speed": 54,
+  "description": "受击退后重整 2 秒，移速减半并额外承伤 30%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "stagger",
+      "seconds": 2,
+      "factor": 1.3
+    },
+    {
+      "event": "move",
+      "rule": "stagger",
+      "factor": 0.5
+    }
+  ]
+}

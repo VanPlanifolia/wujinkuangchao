@@ -1,0 +1,30 @@
+{
+  "id": "demons-60",
+  "legacyId": 60,
+  "name": "熔核魔",
+  "race": "demons",
+  "family": 2,
+  "color": "#ff573c",
+  "chapter": 2,
+  "order": 16,
+  "health": 1.32,
+  "speed": 55,
+  "description": "每三次受击泄露核心 1.5 秒，期间直击增伤 50%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "expose",
+      "seconds": 1.5,
+      "interval": 3,
+      "exposed": 1.5
+    }
+  ]
+}

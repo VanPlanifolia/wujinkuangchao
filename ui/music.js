@@ -5,8 +5,10 @@ const gameMusic=(()=>{
  const player=ChipMusic.createPlayer(chipLibrary)
  const scenes=new Map(chipScores.filter(s=>s.scene).map(s=>[s.scene,s.id]))
  const home=scenes.get('home')
+ const formation=n=>scenes.get('formation-'+n)??home
+ let idleScene=formation(1)
  let scene=scenes.get('loading'),preview=-1,activity=Date.now(),pressure=0,ready=false
- let prefs={master:65,music:36,mute:false,relax:true},loaded=false
+ let prefs={master:65,music:36,mute:false,relax:true,backgroundMusic:true,backgroundVolume:70},loaded=false
  try{
   const saved=JSON.parse(localStorage.getItem('realm.audio'))
   for(const k in prefs)if(typeof saved?.[k]===typeof prefs[k])prefs[k]=saved[k]
@@ -26,7 +28,8 @@ const gameMusic=(()=>{
  }
  function configure(settings){
   Object.assign(prefs,settings)
-  player.setVolume(prefs.mute||document.hidden?0:prefs.master*prefs.music/10000)
+  const factor=document.hidden?(prefs.backgroundMusic?prefs.backgroundVolume/100:0):1
+  player.setVolume(prefs.mute?0:prefs.master*prefs.music/10000*factor,document.hidden?2:.25)
   syncLayers()
  }
  function unlock(){
@@ -41,12 +44,13 @@ const gameMusic=(()=>{
   loaded=true
   player.pause(false)
   player.signal([392,494,587])
-  scene=home
+  scene=idleScene
   playScene()
  }
- function update(game,speed=1){
+ function update(game,speed=1,ending=false,idle='home'){
+  idleScene=ending?scenes.get('ending'):scenes.get(idle)??home
   if(!loaded)return
-  let target=home
+  let target=idleScene
   if(game){
    const bossIndex=game.demo?210:Math.floor(game.total*.68)
    const hasBoss=game.demo||game.n%10===9
@@ -85,7 +89,7 @@ const gameMusic=(()=>{
  else enter()
  setInterval(syncLayers,1000)
  document.addEventListener('visibilitychange',()=>configure({}))
- return {configure,unlock,loading,enter,update,accent:player.accent,listen,togglePause,home,
+ return {configure,unlock,loading,enter,update,accent:player.accent,listen,togglePause,home,formation,
   get paused(){return player.paused},get elapsed(){return player.elapsed},
   get muted(){return prefs.mute||!prefs.music||!prefs.master},
   get rest(){return restLevel()},get current(){return player.current?.id},get preview(){return preview}}

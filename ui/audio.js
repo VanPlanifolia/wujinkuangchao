@@ -1,5 +1,5 @@
 const gameAudio=(()=>{
- const defaults={master:65,music:36,relax:true,attack:60,ui:65,mute:false,spatial:true}
+ const defaults={master:65,music:36,relax:true,attack:60,ui:65,mute:false,spatial:true,backgroundMusic:true,backgroundAttack:false,backgroundVolume:70}
  const prefs={...defaults},storage='realm.audio'
  try{
   const saved=JSON.parse(localStorage.getItem(storage))
@@ -16,9 +16,9 @@ const gameAudio=(()=>{
   gameMusic.configure(prefs)
   if(!ctx)return
   const time=ctx.currentTime
-  master.gain.setTargetAtTime(prefs.mute||document.hidden?0:prefs.master/100,time,.012)
-  attack.gain.setTargetAtTime(prefs.attack/100,time,.012)
-  ui.gain.setTargetAtTime(prefs.ui/100,time,.012)
+  master.gain.setTargetAtTime(prefs.mute?0:prefs.master/100,time,.012)
+  attack.gain.setTargetAtTime(document.hidden&&!prefs.backgroundAttack?0:prefs.attack/100,time,.012)
+  ui.gain.setTargetAtTime(document.hidden?0:prefs.ui/100,time,.012)
  }
  function unlock(){
   if(broken||document.hidden||prefs.mute)return
@@ -47,8 +47,9 @@ const gameAudio=(()=>{
   active.clear();last.clear()
  }
  function play(key,x,y,interfaceCue=false,preview=false){
-  if(!ctx||prefs.mute||!prefs.master||document.hidden||!(interfaceCue?prefs.ui:prefs.attack))return
-  if(dialog.open&&!interfaceCue&&!preview)return
+  if(!ctx||prefs.mute||!prefs.master||!(interfaceCue?prefs.ui:prefs.attack))return
+  if(document.hidden&&(interfaceCue||preview||!prefs.backgroundAttack))return
+  if(dialog.open&&!document.hidden&&!interfaceCue&&!preview)return
   const hero=['crash','execute','mist',8,9].includes(key)
   const important=hero||interfaceCue||preview
   const mobile=phoneView.matches,limit=mobile?16:32,now=ctx.currentTime
@@ -98,8 +99,14 @@ const gameAudio=(()=>{
    Object.entries({master:'主音量',attack:'防御塔',ui:'界面',music:'音乐'}).map(([k,title])=>
     '<label>'+title+'<input type="range" min="0" max="100" value="'+prefs[k]+'" name="'+k+'"><output>'+prefs[k]+'%</output></label>').join('')+
    '<div class="row"><label><input type="checkbox" name="mute" '+(prefs.mute?'checked':'')+'>全部静音</label><label><input type="checkbox" name="spatial" '+(prefs.spatial?'checked':'')+'>左右声道定位</label><button id="audioReset">恢复默认</button></div>'+
-   '<label class="idleMusic"><input type="checkbox" name="relax" '+(prefs.relax?'checked':'')+'>挂机舒缓 · 3 / 5 / 10 分钟逐步精简伴奏</label><hr><b>防御塔试听</b><div class="audition">'+towers.map((t,i)=>'<button data-cue="'+i+'">'+t[0]+'</button>').join('')+'<button data-cue="execute">处决</button></div>'+
-   '<small>'+(broken?'当前浏览器无法播放音效':'切到后台自动静音 · 所有存档共用设置')+'</small>'
+   '<label class="idleMusic"><input type="checkbox" name="relax" '+(prefs.relax?'checked':'')+'>挂机舒缓 · 3 / 5 / 10 分钟逐步精简伴奏</label>'+
+   '<div class="backgroundSound"><div class="row">'+
+    '<label><input type="checkbox" name="backgroundMusic" '+(prefs.backgroundMusic?'checked':'')+'>后台播放音乐</label>'+
+    '<label><input type="checkbox" name="backgroundAttack" '+(prefs.backgroundAttack?'checked':'')+'>后台播放战斗音效</label></div>'+
+    '<label>后台音乐音量<input type="range" name="backgroundVolume" min="0" max="100" value="'+prefs.backgroundVolume+'" '+(prefs.backgroundMusic?'':'disabled')+'><output>'+prefs.backgroundVolume+'%</output></label>'+
+    '<small>按前台音乐音量的比例播放，后台界面音效始终静音。</small></div>'+
+   '<hr><b>防御塔试听</b><div class="audition">'+towers.map((t,i)=>'<button data-cue="'+i+'">'+t[0]+'</button>').join('')+'<button data-cue="execute">处决</button></div>'+
+   '<small>'+(broken?'当前浏览器无法播放音效':'所有存档共用声音设置')+'</small>'
  }
  dialog.oninput=e=>{
   const el=e.target
@@ -107,6 +114,7 @@ const gameAudio=(()=>{
    prefs[el.name]=el.valueAsNumber
    el.nextElementSibling.textContent=el.value+'%'
   }else prefs[el.name]=el.checked
+  if(el.name==='backgroundMusic')dialog.querySelector('[name=backgroundVolume]').disabled=!el.checked
   savePrefs()
  }
  dialog.onclick=e=>{
@@ -127,8 +135,11 @@ const gameAudio=(()=>{
   if(e.target.closest('button:not([disabled])')&&!dialog.contains(e.target))cue('tap')
  },true)
  document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)stop()
+  if(document.hidden){
+   clearTimeout(previewTimer)
+   if(!prefs.backgroundAttack||dialog.open)stop()
+  }
   apply()
  })
- return {sound,cue,open(){unlock();stop();render();dialog.showModal()}}
+ return {sound,cue,get backgroundAttack(){return prefs.backgroundAttack&&!prefs.mute&&prefs.master>0&&prefs.attack>0},open(){unlock();stop();render();dialog.showModal()}}
 })()

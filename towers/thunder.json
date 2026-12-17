@@ -1,0 +1,91 @@
+{
+  "id": "thunder",
+  "legacyId": 3,
+  "name": "雷鸣",
+  "glyph": "雷",
+  "color": "#c3a2ff",
+  "summary": "多目标闪电",
+  "base": {
+    "damage": 19,
+    "cooldown": 0.62,
+    "range": 150
+  },
+  "attack": {
+    "element": "lightning",
+    "radius": 125,
+    "targets": 14,
+    "delay": 0
+  },
+  "counter": {
+    "strong": 3,
+    "weak": 4
+  },
+  "growth": 0.15,
+  "talents": [
+    {
+      "name": "跃迁",
+      "description": "目标 +{step}",
+      "step": 4
+    },
+    {
+      "name": "导电",
+      "description": "跳跃距离 +{step}",
+      "step": 10
+    }
+  ],
+  "skills": [
+    {
+      "name": "回流",
+      "cores": 2
+    },
+    {
+      "name": "跳跃",
+      "cores": 3
+    },
+    {
+      "name": "电场",
+      "cores": 4
+    },
+    {
+      "name": "雷暴",
+      "cores": 5
+    }
+  ],
+  "special": {},
+  "unlock": {
+    "cores": 9,
+    "gold": 14500
+  },
+  "hero": null,
+  "capacity": {
+    "initial": 1,
+    "prices": [
+      0,
+      6500,
+      15000,
+      85000,
+      270000
+    ]
+  },
+  "evolution": {
+    "name": "天链",
+    "description": "每次放电附带 4 秒易伤，受到直击 +30%",
+    "level": 12,
+    "talent": 2,
+    "cores": 4
+  },
+  "media": {
+    "sprite": 3,
+    "evolvedSprite": 11,
+    "sound": 3,
+    "fxSeconds": 0.32
+  },
+  "crowd": 1.5,
+  "effects": [
+    {
+      "trigger": "evolvedHit",
+      "status": "mark",
+      "seconds": 4
+    }
+  ]
+}

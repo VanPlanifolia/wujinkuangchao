@@ -1,0 +1,28 @@
+{
+  "id": "spirits-27",
+  "legacyId": 27,
+  "name": "萤灯灵",
+  "race": "spirits",
+  "family": 3,
+  "color": "#ffde74",
+  "chapter": 1,
+  "order": 14,
+  "health": 0.78,
+  "speed": 73,
+  "description": "未受控制时溅射减伤 30%，雷鸣可穿透",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "evade",
+      "factor": 0.7
+    }
+  ]
+}

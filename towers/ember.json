@@ -1,0 +1,97 @@
+{
+  "id": "ember",
+  "legacyId": 1,
+  "name": "烬火",
+  "glyph": "炎",
+  "color": "#ff9261",
+  "summary": "岩浆溅射",
+  "base": {
+    "damage": 21,
+    "cooldown": 0.85,
+    "range": 135
+  },
+  "attack": {
+    "element": "fire",
+    "radius": 31,
+    "targets": 60,
+    "delay": 0.4
+  },
+  "counter": {
+    "strong": 5,
+    "weak": 3
+  },
+  "growth": 0.15,
+  "talents": [
+    {
+      "name": "余烬",
+      "description": "灼烧 +{percent} / 秒",
+      "step": 0.12
+    },
+    {
+      "name": "火圈",
+      "description": "爆炸半径 +{step}",
+      "step": 6
+    }
+  ],
+  "skills": [
+    {
+      "name": "爆燃",
+      "cores": 2
+    },
+    {
+      "name": "扩焰",
+      "cores": 3
+    },
+    {
+      "name": "烈风",
+      "cores": 4
+    },
+    {
+      "name": "火雨",
+      "cores": 5
+    }
+  ],
+  "special": {
+    "linear": 0.95,
+    "curve": 0.3,
+    "burnSeconds": 2,
+    "evolvedSeconds": 4,
+    "evolvedMin": 0.8,
+    "lava": {
+      "cost": 5,
+      "count": 3,
+      "radius": 22,
+      "seconds": 2.5,
+      "dps": 0.22
+    }
+  },
+  "unlock": {
+    "gold": 650
+  },
+  "hero": null,
+  "capacity": {
+    "initial": 2,
+    "prices": [
+      0,
+      6500,
+      15000,
+      85000,
+      270000
+    ]
+  },
+  "evolution": {
+    "name": "熔核",
+    "description": "直接伤害附加 4 秒燃烧，最低每秒 80%",
+    "level": 12,
+    "talent": 2,
+    "cores": 4
+  },
+  "media": {
+    "sprite": 1,
+    "evolvedSprite": 9,
+    "sound": 1,
+    "fxSeconds": 0.52
+  },
+  "crowd": 3,
+  "effects": []
+}

@@ -1,0 +1,29 @@
+{
+  "id": "insects-03",
+  "legacyId": 3,
+  "name": "蜜蜂",
+  "race": "insects",
+  "family": 0,
+  "color": "#ffbb38",
+  "chapter": 1,
+  "order": 2,
+  "health": 0.7,
+  "speed": 100,
+  "description": "振翅抵抗击退，雷鸣额外增伤 30%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 0,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "element",
+      "element": "lightning",
+      "factor": 1.3
+    }
+  ]
+}

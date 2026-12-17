@@ -1,0 +1,29 @@
+{
+  "id": "demons-14",
+  "legacyId": 14,
+  "name": "魔像",
+  "race": "demons",
+  "family": 5,
+  "color": "#9273dc",
+  "chapter": 3,
+  "order": 3,
+  "health": 2.4,
+  "speed": 39,
+  "description": "体型巨大，免疫击退，光棱额外增伤 50%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 0,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "element",
+      "element": "light",
+      "factor": 1.5
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "frost",
+  "legacyId": 2,
+  "name": "霜晶",
+  "glyph": "冰",
+  "color": "#8cedff",
+  "summary": "环形寒潮",
+  "base": {
+    "damage": 12,
+    "cooldown": 0.76,
+    "range": 138
+  },
+  "attack": {
+    "element": "ice",
+    "radius": 63,
+    "targets": 45,
+    "delay": 0.35
+  },
+  "counter": {
+    "strong": 1,
+    "weak": 5
+  },
+  "growth": 0.15,
+  "talents": [
+    {
+      "name": "严寒",
+      "description": "减速 +{percent}",
+      "step": 0.03
+    },
+    {
+      "name": "凝霜",
+      "description": "持续 +{step} 秒",
+      "step": 0.2
+    }
+  ],
+  "skills": [
+    {
+      "name": "寒潮",
+      "cores": 2
+    },
+    {
+      "name": "冻土",
+      "cores": 3
+    },
+    {
+      "name": "深寒",
+      "cores": 4
+    },
+    {
+      "name": "碎冰",
+      "cores": 5
+    }
+  ],
+  "special": {
+    "duration": 1.6,
+    "chill": 0.48,
+    "skillRange": 1.15
+  },
+  "unlock": {
+    "cores": 5,
+    "gold": 5900
+  },
+  "hero": null,
+  "capacity": {
+    "initial": 1,
+    "prices": [
+      0,
+      6500,
+      15000,
+      85000,
+      270000
+    ]
+  },
+  "evolution": {
+    "name": "极夜",
+    "description": "每四击冻结 1.2 秒，首领除外",
+    "level": 12,
+    "talent": 2,
+    "cores": 4
+  },
+  "media": {
+    "sprite": 2,
+    "evolvedSprite": 10,
+    "sound": 2,
+    "fxSeconds": 0.55
+  },
+  "crowd": 2,
+  "effects": [
+    {
+      "trigger": "evolvedHit",
+      "status": "freeze",
+      "every": 4,
+      "seconds": 1.2,
+      "excludeBoss": true
+    }
+  ]
+}

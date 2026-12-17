@@ -24,7 +24,7 @@ try{
  assert.deepEqual(song.cover,example.cover)
  const good=fs.readFileSync(cache,'utf8')
  assert(good.includes(example.key))
- for(const changes of [{key:original[0].key},{scene:'boss-1'},{bars:['1.......']},{chords:'0'},{bass:'0'},{mode:'unknown'},{bpm:0},{cover:{color:'red'}},{unlockAfter:'6-1'}]){
+ for(const changes of [{key:original[0].key},{scene:'boss-1'},{bars:['1.......']},{chords:'0'},{bass:'0'},{mode:'unknown'},{bpm:0},{answer:['1-------']},{answer:example.bars.map(()=>'x.......')},{backing:example.bars.map(()=>1.1)},{cover:{color:'red'}},{unlockAfter:'6-1'}]){
   save(changes)
   assert.throws(()=>register(scores,cache))
   assert.equal(fs.readFileSync(cache,'utf8'),good)
@@ -32,7 +32,7 @@ try{
  if(process.argv.includes('--browser')){
   const {execFileSync}=require('node:child_process')
   const game=path.join(dir,'game')
-  for(const f of ['ui','systems','data','assets','music','VERSION','index.html','build.cjs']){
+  for(const f of ['ui','systems','data','towers','monsters','mechanics','balance','assets','music','VERSION','index.html','build.cjs']){
    fs.cpSync(path.join(root,'..',f),path.join(game,f),{recursive:true})
   }
   fs.writeFileSync(path.join(game,'music','scores','test-example.json'),JSON.stringify(example))

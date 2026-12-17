@@ -1,0 +1,28 @@
+{
+  "id": "spirits-17",
+  "legacyId": 17,
+  "name": "镜灵",
+  "race": "spirits",
+  "family": 3,
+  "color": "#c6a2ff",
+  "chapter": 3,
+  "order": 5,
+  "health": 0.9,
+  "speed": 80,
+  "description": "溅射减伤 40%，光棱折射可穿透",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "mirror",
+      "factor": 0.6
+    }
+  ]
+}

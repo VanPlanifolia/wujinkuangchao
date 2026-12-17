@@ -52,7 +52,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
    }
    response.end(data.subarray(mid))
    await wait(600)
-   await check("gameMusic.current===gameMusic.home && !document.querySelector('#boot') && !!sheets.world && !!sheets.towers && !!document.querySelector('#panel .tile')")
+   await check("gameMusic.current===gameMusic.formation(1) && !document.querySelector('#boot') && !!sheets.world && !!sheets.towers && !!document.querySelector('#panel .tile')")
    console.log('Streaming load OK')
   }finally{server.close();server.closeAllConnections()}
   await call('Browser.close');ws.close();return
@@ -213,6 +213,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
  await shot('book')
  await run("selectStudy(0)")
  await shot('study')
+ await run("selectStudy(4);if(!modal.textContent.includes('陨击伤害随距离递减'))throw Error('starfall study');selectStudy(0);'starfall study OK'")
  await run("showPage(2);setSwap(0);rune(1);if(p.runes[0]!==1)throw Error('swap');setSwap(0);rune(0)")
  await shot('runes')
  await call('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true})

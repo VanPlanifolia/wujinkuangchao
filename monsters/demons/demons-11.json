@@ -1,0 +1,29 @@
+{
+  "id": "demons-11",
+  "legacyId": 11,
+  "name": "狂魔",
+  "race": "demons",
+  "family": 4,
+  "color": "#f66a54",
+  "chapter": 2,
+  "order": 5,
+  "health": 1.4,
+  "speed": 90,
+  "description": "低于四成生命时减伤 25%，中毒时失效",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "fury",
+      "threshold": 0.4,
+      "factor": 0.75
+    }
+  ]
+}

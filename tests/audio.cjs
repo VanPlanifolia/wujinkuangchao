@@ -14,6 +14,36 @@ module.exports=async({call,run,shot,wait})=>{
  await wait(180)
  await shot('audio')
  await run(`if(!$('audioSettings').open||played[0]?.context.state!=='running')throw Error('activation')
+ const settings=$('audioSettings'),field=k=>settings.querySelector('[name='+k+']')
+ if(!field('backgroundMusic').checked||field('backgroundAttack').checked||field('backgroundVolume').value!=='70')throw Error('background defaults')
+ const savedTarget=AudioParam.prototype.setTargetAtTime
+ let musicGain
+ AudioParam.prototype.setTargetAtTime=function(v,t,tau){
+  if(tau===.025)musicGain=v
+  return savedTarget.apply(this,arguments)
+ }
+ function hiddenState(hidden,scale){
+  Object.defineProperty(document,'hidden',{configurable:true,value:hidden})
+  document.dispatchEvent(new Event('visibilitychange'))
+  if(!(Math.abs(musicGain-.65*.36*scale)<1e-6))throw Error('background music gain '+musicGain)
+ }
+ hiddenState(true,.7)
+ const before=played.length
+ gameAudio.sound(2)
+ if(played.length!==before)throw Error('background default attacks')
+ field('backgroundAttack').click()
+ gameAudio.sound(3)
+ gameAudio.cue('win')
+ if(played.length!==before+1)throw Error('background effects')
+ field('backgroundVolume').value=45
+ field('backgroundVolume').dispatchEvent(new Event('input',{bubbles:true}))
+ hiddenState(true,.45)
+ field('backgroundMusic').click()
+ hiddenState(true,0)
+ if(!field('backgroundVolume').disabled)throw Error('disabled volume')
+ hiddenState(false,1)
+ delete document.hidden
+ AudioParam.prototype.setTargetAtTime=savedTarget
  for(const button of document.querySelectorAll('[data-cue]'))button.click()
  if(played.length<12)throw Error('previews')
  for(const s of played){
@@ -34,7 +64,9 @@ module.exports=async({call,run,shot,wait})=>{
  await shot('audio-phone')
  await run(`const mute=$('audioSettings').querySelector('[name=mute]')
  if(!mute?.checked||!$('audioSettings').open)throw Error('persist')
- mute.click();$('audioSettings').close()
+ const savedPrefs=JSON.parse(localStorage.getItem('realm.audio'))
+ if(savedPrefs.backgroundMusic||!savedPrefs.backgroundAttack||savedPrefs.backgroundVolume!==45)throw Error('background persistence')
+ mute.click();$('audioReset').click();$('audioSettings').close()
  window.started=[]
  const original=AudioBufferSourceNode.prototype.start
  AudioBufferSourceNode.prototype.start=function(...args){started.push(this);return original.apply(this,args)}
@@ -48,9 +80,10 @@ module.exports=async({call,run,shot,wait})=>{
  check.sound=k=>cues.push(k)
  check.venom=2;check.hitsNeeded=1
  check.guns[0].ready=0
- for(let i=0;i<8;i++)step(check,.05,true)
+ for(let i=0;i<8;i++)step(check,.05,false,true)
  if(!cues.includes(8)||cues.includes('crash')||cues.filter(x=>x==='execute').length!==1)throw Error('execution '+cues)
- for(let i=0;i<13;i++)step(check,.05,true)
+ for(let i=0;i<13;i++)step(check,.05,false,true)
+ if(check.fx.length||check.quake)throw Error('background visuals')
  if(!cues.includes('crash'))throw Error('impact '+cues)
  cues`)
 }

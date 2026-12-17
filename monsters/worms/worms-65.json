@@ -1,0 +1,29 @@
+{
+  "id": "worms-65",
+  "legacyId": 65,
+  "name": "夜光海蛞蝓",
+  "race": "worms",
+  "family": 4,
+  "color": "#97e952",
+  "chapter": 4,
+  "order": 10,
+  "health": 1.08,
+  "speed": 62,
+  "description": "受雷击后发光 3 秒，期间任何直击增伤 35%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "shockExpose",
+      "seconds": 3,
+      "factor": 1.35
+    }
+  ]
+}

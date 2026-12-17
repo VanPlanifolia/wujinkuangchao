@@ -1,0 +1,31 @@
+{
+  "id": "insects-38",
+  "legacyId": 38,
+  "name": "潮汐蟹",
+  "race": "insects",
+  "family": 2,
+  "color": "#ef6751",
+  "chapter": 4,
+  "order": 0,
+  "health": 1.35,
+  "speed": 54,
+  "description": "每 6 秒闭壳 2 秒，雷鸣可破壳",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "shield",
+      "seconds": 2,
+      "period": 6,
+      "window": 2,
+      "factor": 0.6
+    }
+  ]
+}

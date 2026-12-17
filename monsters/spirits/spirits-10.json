@@ -1,0 +1,29 @@
+{
+  "id": "spirits-10",
+  "legacyId": 10,
+  "name": "雪妖",
+  "race": "spirits",
+  "family": 5,
+  "color": "#96edff",
+  "chapter": 3,
+  "order": 0,
+  "health": 1.1,
+  "speed": 75,
+  "description": "减速后仍保留 80% 移速，受烬火额外伤害 30%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": true,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "element",
+      "element": "fire",
+      "factor": 1.3
+    }
+  ]
+}

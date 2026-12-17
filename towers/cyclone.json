@@ -1,0 +1,87 @@
+{
+  "id": "cyclone",
+  "legacyId": 7,
+  "name": "旋风",
+  "glyph": "风",
+  "color": "#58e3bc",
+  "summary": "群体击退",
+  "base": {
+    "damage": 15,
+    "cooldown": 1,
+    "range": 132
+  },
+  "attack": {
+    "element": "wind",
+    "radius": 54,
+    "targets": 40,
+    "delay": 0
+  },
+  "counter": {
+    "strong": 0,
+    "weak": 2
+  },
+  "growth": 0.15,
+  "talents": [
+    {
+      "name": "逆风",
+      "description": "击退 +{step}",
+      "step": 2
+    },
+    {
+      "name": "风眼",
+      "description": "半径 +{step}",
+      "step": 6
+    }
+  ],
+  "skills": [
+    {
+      "name": "风刃",
+      "cores": 2
+    },
+    {
+      "name": "风墙",
+      "cores": 3
+    },
+    {
+      "name": "气旋",
+      "cores": 4
+    },
+    {
+      "name": "飓风",
+      "cores": 5
+    }
+  ],
+  "special": {
+    "push": 12,
+    "surge": 70
+  },
+  "unlock": {
+    "cores": 4
+  },
+  "hero": null,
+  "capacity": {
+    "initial": 1,
+    "prices": [
+      0,
+      6500,
+      15000,
+      85000,
+      270000
+    ]
+  },
+  "evolution": {
+    "name": "龙卷",
+    "description": "每三击产生涡流，将非首领拖回 70 像素",
+    "level": 12,
+    "talent": 2,
+    "cores": 4
+  },
+  "media": {
+    "sprite": 7,
+    "evolvedSprite": 15,
+    "sound": 7,
+    "fxSeconds": 0.6
+  },
+  "crowd": 2,
+  "effects": []
+}

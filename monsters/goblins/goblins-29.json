@@ -1,0 +1,30 @@
+{
+  "id": "goblins-29",
+  "legacyId": 29,
+  "name": "砂岩投手",
+  "race": "goblins",
+  "family": 2,
+  "color": "#e08555",
+  "chapter": 2,
+  "order": 11,
+  "health": 1.35,
+  "speed": 52,
+  "description": "护甲每次受击减弱，初始减伤 36%，风羽可快速剥离",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "erode",
+      "armor": 0.48,
+      "arrowLoss": 0.24,
+      "loss": 0.12
+    }
+  ]
+}

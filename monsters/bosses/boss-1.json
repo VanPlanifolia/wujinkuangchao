@@ -1,0 +1,11 @@
+{
+  "id": "boss-1",
+  "name": "苔冠之王",
+  "chapter": 1,
+  "race": "goblins",
+  "health": 32,
+  "speed": 52,
+  "leak": 100,
+  "spawnAt": 0.68,
+  "sprite": 1
+}

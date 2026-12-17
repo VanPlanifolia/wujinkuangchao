@@ -1,0 +1,29 @@
+{
+  "id": "insects-02",
+  "legacyId": 2,
+  "name": "铁甲虫",
+  "race": "insects",
+  "family": 2,
+  "color": "#5195bb",
+  "chapter": 2,
+  "order": 1,
+  "health": 1.8,
+  "speed": 44,
+  "description": "硬壳降低直击 15%，中毒或遭星陨时失效",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "plate",
+      "bypassed": 1,
+      "armored": 0.85
+    }
+  ]
+}

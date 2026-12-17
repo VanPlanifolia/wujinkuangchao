@@ -1,0 +1,29 @@
+{
+  "id": "goblins-25",
+  "legacyId": 25,
+  "name": "草药师",
+  "race": "goblins",
+  "family": 4,
+  "color": "#59bf8a",
+  "chapter": 1,
+  "order": 11,
+  "health": 0.9,
+  "speed": 69,
+  "description": "半血时回复 20% 生命一次，灼烧阻断",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "move",
+      "rule": "recover",
+      "threshold": 0.5,
+      "heal": 0.2
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "insects-22",
+  "legacyId": 22,
+  "name": "雷礁甲虫",
+  "race": "insects",
+  "family": 0,
+  "color": "#bea2ff",
+  "chapter": 4,
+  "order": 15,
+  "health": 1.25,
+  "speed": 65,
+  "description": "雷电减伤 40%，中毒后逆转为增伤 30%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "charge",
+      "poisoned": 1.3,
+      "normal": 0.6
+    }
+  ]
+}

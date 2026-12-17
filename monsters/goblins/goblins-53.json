@@ -1,0 +1,29 @@
+{
+  "id": "goblins-53",
+  "legacyId": 53,
+  "name": "潜水工匠",
+  "race": "goblins",
+  "family": 2,
+  "color": "#29baba",
+  "chapter": 4,
+  "order": 7,
+  "health": 1.26,
+  "speed": 58,
+  "description": "气罩抵挡 40% 伤害，雷鸣或光棱可永久击破",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "fracture",
+      "cracked": 1,
+      "normal": 0.6
+    }
+  ]
+}

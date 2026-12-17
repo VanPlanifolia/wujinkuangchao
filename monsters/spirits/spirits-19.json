@@ -1,0 +1,29 @@
+{
+  "id": "spirits-19",
+  "legacyId": 19,
+  "name": "冰魄",
+  "race": "spirits",
+  "family": 5,
+  "color": "#65ceff",
+  "chapter": 3,
+  "order": 6,
+  "health": 1,
+  "speed": 74,
+  "description": "免疫冻结，减速后仍保留 80% 移速，烬火额外增伤 40%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": true,
+    "slow": true,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "element",
+      "element": "fire",
+      "factor": 1.4
+    }
+  ]
+}

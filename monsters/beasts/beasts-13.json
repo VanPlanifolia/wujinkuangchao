@@ -1,0 +1,30 @@
+{
+  "id": "beasts-13",
+  "legacyId": 13,
+  "name": "影豹",
+  "race": "beasts",
+  "family": 3,
+  "color": "#888dc8",
+  "chapter": 3,
+  "order": 2,
+  "health": 0.65,
+  "speed": 119,
+  "description": "周期闪避风羽直击的 50%，减速可破除",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "shadow",
+      "period": 3,
+      "window": 1,
+      "factor": 0.5
+    }
+  ]
+}

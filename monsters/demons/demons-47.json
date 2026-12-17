@@ -1,0 +1,28 @@
+{
+  "id": "demons-47",
+  "legacyId": 47,
+  "name": "漩涡魔",
+  "race": "demons",
+  "family": 5,
+  "color": "#407fdf",
+  "chapter": 4,
+  "order": 12,
+  "health": 1.16,
+  "speed": 64,
+  "description": "击退强度减半，减速时受到 40% 额外直击",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 0.5,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "chilled",
+      "factor": 1.4
+    }
+  ]
+}

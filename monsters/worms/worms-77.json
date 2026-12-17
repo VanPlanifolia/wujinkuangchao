@@ -1,0 +1,29 @@
+{
+  "id": "worms-77",
+  "legacyId": 77,
+  "name": "黑曜巨蠕",
+  "race": "worms",
+  "family": 2,
+  "color": "#9372af",
+  "chapter": 5,
+  "order": 11,
+  "health": 1.6,
+  "speed": 45,
+  "description": "光棱破甲 3 秒，其间直击增伤 40%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "lightExpose",
+      "seconds": 3,
+      "factor": 1.4
+    }
+  ]
+}

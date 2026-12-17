@@ -1,0 +1,28 @@
+{
+  "id": "insects-48",
+  "legacyId": 48,
+  "name": "蜜露蜂",
+  "race": "insects",
+  "family": 1,
+  "color": "#ffda43",
+  "chapter": 1,
+  "order": 4,
+  "health": 0.68,
+  "speed": 101,
+  "description": "满血加速 30%，受伤后恢复常速",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "move",
+      "rule": "ambush",
+      "factor": 1.3
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "spirits-75",
+  "legacyId": 75,
+  "name": "烟尘精",
+  "race": "spirits",
+  "family": 3,
+  "color": "#ceacd2",
+  "chapter": 5,
+  "order": 9,
+  "health": 0.81,
+  "speed": 77,
+  "description": "溅射减伤 30%，雷鸣无视",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "arcDodge",
+      "factor": 0.7
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-eval(['data/config','systems/economy','systems/formation','systems/battle','dev/planner'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
+eval(['data/catalog','data/config','systems/economy','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
 const ratings=fresh()
 for(const [hp,expected,best] of [[0,0,0],[1,1,1],[50,1,1],[51,2,2],[99,2,2],[100,3,3],[12,1,3],[0,0,3]]){
  const b={n:0,hp,win:hp>0,kills:1020+hp,total:1120,leaks:100-hp,time:90,elite:0,boss:0}
@@ -14,6 +14,13 @@ old.wins=[0,1,2];old.coreClaims={1:2,2:1};old.pendingResult={win:true,hp:51};old
 migrateMaps(old)
 assert.deepEqual(old.stars,{0:1,1:3,2:2})
 console.log('Star thresholds, replay and legacy OK')
+{
+ const speeds=fresh()
+ speeds.runes=[]
+ assert.equal(stats(speeds,7).cool,1)
+ speeds.runes=[7*3+1]
+ assert(Math.abs(stats(speeds,7).cool-1/1.4)<1e-12)
+}
 for(let n=0;n<=lastLevel;n++){
  if(n){
   const growth=baseHealth(n)/baseHealth(n-1)
@@ -39,14 +46,22 @@ for(let n=0;n<=lastLevel;n++){
  }
  assert.equal(clear(p,0).stageAward,0)
  assert.equal(clear(p,99).stageAward,full/2)
+ assert.equal(clear(p,99).k,0)
  assert.equal(clear(p,90).stageAward,0)
  const restored=JSON.parse(JSON.stringify(p))
  assert.equal(clear(restored,100).stageAward,full/2)
+ assert.equal(clear(restored,100).k,0)
  assert.equal(clear(restored,100).stageAward,0)
  assert.equal(restored.cores,full)
  const direct=fresh()
  assert.equal(clear(direct,100).stageAward,full)
+ assert.equal(clear(direct,100).k,0)
  assert.equal(clear(direct,50).stageAward,0)
+ const boosted=fresh()
+ boosted.buff[10]=prices.buffLimits[10]
+ assert.equal(clear(boosted,99).stageAward,full*Math.min(1,income.partial+income.buff[10]*boosted.buff[10]))
+ assert(Math.abs(clear(boosted,100).k-full*(1-Math.min(1,income.partial+income.buff[10]*boosted.buff[10])))<1e-9)
+ assert.equal(clear(boosted,100).k,0)
  delete direct.coreClaims
  assert.equal(clear(direct,100).stageAward,0)
  assert.equal(direct.cores,full)

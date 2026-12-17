@@ -1,0 +1,31 @@
+{
+  "id": "goblins-39",
+  "legacyId": 39,
+  "name": "礁岛水手",
+  "race": "goblins",
+  "family": 1,
+  "color": "#42cbb9",
+  "chapter": 4,
+  "order": 1,
+  "health": 0.89,
+  "speed": 81,
+  "description": "半血后乘浪冲刺一次，霜晶打断",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "move",
+      "rule": "rush",
+      "threshold": 0.5,
+      "seconds": 1.5,
+      "cancel": 1,
+      "speed": 1.7
+    }
+  ]
+}

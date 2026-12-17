@@ -1,0 +1,28 @@
+{
+  "id": "insects-28",
+  "legacyId": 28,
+  "name": "潜沙蝎",
+  "race": "insects",
+  "family": 0,
+  "color": "#c99139",
+  "chapter": 2,
+  "order": 9,
+  "health": 0.93,
+  "speed": 78,
+  "description": "首击后潜伏 1 秒，直击减伤 40%，中毒可破除",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "dive",
+      "factor": 0.6
+    }
+  ]
+}

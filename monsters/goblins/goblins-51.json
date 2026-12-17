@@ -1,0 +1,29 @@
+{
+  "id": "goblins-51",
+  "legacyId": 51,
+  "name": "苔帽药童",
+  "race": "goblins",
+  "family": 4,
+  "color": "#93d53e",
+  "chapter": 1,
+  "order": 7,
+  "health": 0.92,
+  "speed": 69,
+  "description": "未受伤 2 秒后每秒恢复 5%，持续伤害可打断",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "move",
+      "rule": "regenerate",
+      "rate": 0.05
+    }
+  ],
+  "regenDelay": 2
+}

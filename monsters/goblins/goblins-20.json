@@ -1,0 +1,34 @@
+{
+  "id": "goblins-20",
+  "legacyId": 20,
+  "name": "风行者",
+  "race": "goblins",
+  "family": 1,
+  "color": "#51c998",
+  "chapter": 2,
+  "order": 8,
+  "health": 0.78,
+  "speed": 94,
+  "description": "残血加速 45%，旋风可使加速失效 2 秒",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "pin",
+      "seconds": 2
+    }
+  ],
+  "enrage": {
+    "threshold": 0.5,
+    "block": "pinned",
+    "speed": 1.45,
+    "replace": true
+  }
+}

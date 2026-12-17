@@ -68,7 +68,7 @@ function leaveMark(state,u){
  if(old&&old.until>state.time&&(old.large||!u.elite&&!u.boss&&state.time-old.start<.35))return
  marks.delete(cell)
  const large=u.elite||u.boss
- marks.set(cell,{x:u.x,y:u.y,kind:u.boss?[1,0,4,0,4][chapter(state.n)]:breed[u.type],element:u.finish,flip:(u.d|0)&1,large,
+ marks.set(cell,{x:u.x,y:u.y,kind:u.boss?raceIndex(bossDefs[chapter(state.n)]):breed[u.type],element:u.finish,flip:(u.d|0)&1,large,
   start:state.time,until:state.time+(large?7:4.5),size:u.boss?64:large?38:26})
  while(marks.size>(typeof graphics==="undefined"?360:graphics.marks))marks.delete(marks.keys().next().value)
 }

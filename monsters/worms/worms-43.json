@@ -1,0 +1,33 @@
+{
+  "id": "worms-43",
+  "legacyId": 43,
+  "name": "海葵虫",
+  "race": "worms",
+  "family": 4,
+  "color": "#ff8bc0",
+  "chapter": 4,
+  "order": 6,
+  "health": 1,
+  "speed": 63,
+  "description": "遭受三次直击后再生一次，持续伤害可阻止",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "strikes"
+    },
+    {
+      "event": "move",
+      "rule": "rebound",
+      "hits": 3,
+      "heal": 0.15
+    }
+  ]
+}

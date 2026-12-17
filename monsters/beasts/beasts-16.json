@@ -1,0 +1,29 @@
+{
+  "id": "beasts-16",
+  "legacyId": 16,
+  "name": "玄铁海龟",
+  "race": "beasts",
+  "family": 2,
+  "color": "#72b596",
+  "chapter": 4,
+  "order": 14,
+  "health": 1.7,
+  "speed": 49,
+  "description": "低于 80 的直击减伤 35%，星陨和腐藤绕过硬壳",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "threshold",
+      "minDamage": 80,
+      "reduction": 0.65
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "worms-70",
+  "legacyId": 70,
+  "name": "熔脊虫",
+  "race": "worms",
+  "family": 4,
+  "color": "#e05732",
+  "chapter": 5,
+  "order": 4,
+  "health": 1.12,
+  "speed": 59,
+  "description": "每秒恢复 3% 生命，冰缓或中毒阻断",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "move",
+      "rule": "mend",
+      "factor": 0.03
+    }
+  ]
+}

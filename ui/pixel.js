@@ -46,7 +46,7 @@ function paintIcons(){
  })
 }
 function towerIcon(i){
- return '<canvas width="48" height="48" data-hero="'+i+'" data-tower="'+(i===9?16:i===8?12:i+(p.evolved[i]?8:0))+'"></canvas>'
+ return '<canvas width="48" height="48" data-hero="'+i+'" data-tower="'+(towerDefs[i].media[p.evolved[i]?'evolvedSprite':'sprite'])+'"></canvas>'
 }
 function groundTiles(a,rand){
  const W=bg.width,H=bg.height
@@ -70,13 +70,13 @@ function groundTiles(a,rand){
  for(let y=0;y<H;y+=64)for(let x=0;x<W;x+=64)c.drawImage(tiles[rand()*12|0],x,y,64,64)
 }
 function pixelTower(x,y,i,selected,evolved){
- const evo=b?.demo?b.guns.find(o=>o.x===x&&o.y===y)?.evo:evolved,color=towers[i][2],size=i>=8||evo?76:64
+ const evo=b?.demo?b.guns.find(o=>o.x===x&&o.y===y)?.evo:evolved,color=towers[i][2],size=heroes[i]||evo?76:64
  const g=b?.guns.find(o=>o.x===x&&o.y===y)
  const pulse=g&&g.pulse>b.time?(g.pulse-b.time)*5:0
  oval(x,y+11,25,10,'#1c18299a',selected?'#fff5a4':evo?'#ffcd64':null)
- if(i>=8){oval(x,y+9,29,12,towers[i][2]+'77','#ffd26b');if(i===9)boneSprite()}
- sprite('towers',i===9?16:i===8?12:i+(evo?8:0),x,y-11,size)
- if(i>=8){word(x,y-40,'✦',19,'#ffe888')}
+ if(heroes[i]){oval(x,y+9,29,12,towers[i][2]+'77','#ffd26b');if(i===9)boneSprite()}
+ sprite('towers',towerDefs[i].media[evo?'evolvedSprite':'sprite'],x,y-11,size)
+ if(heroes[i]){word(x,y-40,'✦',19,'#ffe888')}
  if(evo||pulse){
  for(let j=0;j<7;j++){
  const phase=(j*.43+(b?.time||0)*.9)%1

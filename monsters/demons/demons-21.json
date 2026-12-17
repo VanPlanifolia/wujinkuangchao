@@ -1,0 +1,29 @@
+{
+  "id": "demons-21",
+  "legacyId": 21,
+  "name": "灰烬魔",
+  "race": "demons",
+  "family": 4,
+  "color": "#ff8040",
+  "chapter": 2,
+  "order": 6,
+  "health": 1.15,
+  "speed": 64,
+  "description": "免疫灼烧，受到霜晶额外伤害 50%",
+  "resist": {
+    "heat": 0,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "element",
+      "element": "ice",
+      "factor": 1.5
+    }
+  ]
+}

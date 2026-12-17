@@ -1,0 +1,30 @@
+{
+  "id": "insects-49",
+  "legacyId": 49,
+  "name": "琥珀蚁",
+  "race": "insects",
+  "family": 2,
+  "color": "#dc7629",
+  "chapter": 2,
+  "order": 7,
+  "health": 1.28,
+  "speed": 58,
+  "description": "甲壳减伤 30%，烬火熔甲 3 秒",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "melt",
+      "seconds": 3,
+      "melted": 1,
+      "armored": 0.7
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "goblins-33",
+  "legacyId": 33,
+  "name": "冰盾斥候",
+  "race": "goblins",
+  "family": 5,
+  "color": "#90ccf4",
+  "chapter": 3,
+  "order": 9,
+  "health": 0.85,
+  "speed": 91,
+  "description": "抵挡首次减速，灼烧可破盾",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": true
+  },
+  "traits": []
+}

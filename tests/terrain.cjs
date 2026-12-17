@@ -1,8 +1,8 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-eval(['data/config','systems/economy','systems/formation','systems/battle','dev/planner'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
+eval(['data/catalog','data/config','systems/economy','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
 assert.equal(new Set(pools.flat()).size,78)
 assert.equal(pools.flat().length,78)
-for(let k=0;k<6;k++)assert.equal(additions.slice(24,42).filter(a=>a[1]===k).length,3)
+for(let k=0;k<6;k++)assert.equal(breed.slice(48,66).filter(a=>a===k).length,3)
 for(let a=0;a<5;a++)assert.deepEqual(roster(a*10+9),pools[a])
 assert.equal(new Set(battlefields.map(x=>x[0])).size,20)
 const p=fresh()

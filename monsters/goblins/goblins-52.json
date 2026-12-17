@@ -1,0 +1,33 @@
+{
+  "id": "goblins-52",
+  "legacyId": 52,
+  "name": "黄沙旗手",
+  "race": "goblins",
+  "family": 1,
+  "color": "#ffac51",
+  "chapter": 2,
+  "order": 10,
+  "health": 1,
+  "speed": 76,
+  "description": "每三次受击冲刺 1 秒，旋风重置计数并中断冲刺",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "frenzy",
+      "interval": 3
+    },
+    {
+      "event": "move",
+      "rule": "frenzy",
+      "factor": 1.6
+    }
+  ]
+}

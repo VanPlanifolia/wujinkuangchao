@@ -1,0 +1,24 @@
+{
+  "strong": 1.7,
+  "weak": 0.48,
+  "runes": [
+    1.45,
+    1.4,
+    1.3
+  ],
+  "skillDamage": 1.35,
+  "skillRange": 1.35,
+  "skillArea": 1.6,
+  "skillTargets": 2,
+  "targetGrowth": 0.06,
+  "ultimateEvery": 6,
+  "surgeEvery": 3,
+  "ultimateDamage": 3,
+  "ultimateRadius": 3,
+  "ultimateTargets": 5,
+  "mark": 1.3,
+  "mireSpeed": 0.65,
+  "mireDuration": 3.5,
+  "dualPoison": 1.25,
+  "extendPoison": 0.6
+}

@@ -1,0 +1,28 @@
+{
+  "id": "demons-36",
+  "legacyId": 36,
+  "name": "寒晶魔",
+  "race": "demons",
+  "family": 5,
+  "color": "#81a4fa",
+  "chapter": 3,
+  "order": 14,
+  "health": 1.25,
+  "speed": 59,
+  "description": "冻结时易碎，星陨增伤 100%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "shatter",
+      "factor": 2
+    }
+  ]
+}

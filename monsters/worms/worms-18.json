@@ -1,0 +1,23 @@
+{
+  "id": "worms-18",
+  "legacyId": 18,
+  "name": "血藤虫",
+  "race": "worms",
+  "family": 4,
+  "color": "#dc6674",
+  "chapter": 1,
+  "order": 15,
+  "health": 1.2,
+  "speed": 61,
+  "description": "每秒恢复 5%，灼烧或中毒时停止恢复",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [],
+  "regeneration": 0.05
+}

@@ -1,0 +1,28 @@
+{
+  "id": "demons-61",
+  "legacyId": 61,
+  "name": "冻焰魔",
+  "race": "demons",
+  "family": 5,
+  "color": "#746aff",
+  "chapter": 3,
+  "order": 16,
+  "health": 1.09,
+  "speed": 66,
+  "description": "冰火交替命中时，本次伤害翻倍",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "alternate",
+      "factor": 2
+    }
+  ]
+}

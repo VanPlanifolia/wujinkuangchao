@@ -1,0 +1,29 @@
+{
+  "id": "demons-62",
+  "legacyId": 62,
+  "name": "盐雾魔",
+  "race": "demons",
+  "family": 3,
+  "color": "#bc80db",
+  "chapter": 4,
+  "order": 13,
+  "health": 1.01,
+  "speed": 68,
+  "description": "毒沼中直击增伤 60%，其他位置抵抗溅射 25%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "marsh",
+      "trapped": 1.6,
+      "splash": 0.75
+    }
+  ]
+}

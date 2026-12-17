@@ -1,0 +1,35 @@
+{
+  "id": "worms-63",
+  "legacyId": 63,
+  "name": "流沙蠕虫",
+  "race": "worms",
+  "family": 0,
+  "color": "#e1b35c",
+  "chapter": 2,
+  "order": 13,
+  "health": 1.06,
+  "speed": 69,
+  "description": "每 4 秒潜行 1 秒，移速翻倍，星陨震慑 4 秒",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "ground",
+      "seconds": 4
+    },
+    {
+      "event": "move",
+      "rule": "dash",
+      "period": 4,
+      "window": 1,
+      "factor": 2
+    }
+  ]
+}

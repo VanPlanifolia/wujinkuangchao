@@ -31,6 +31,7 @@ async function main() {
 main().catch(error=>{console.error(error);process.exitCode=1})
 
 function build(version) {
+const combatData=require('./data/register.cjs').register()
 require('./music/register.cjs').register()
 const assets = {}
 for (const name of fs.readdirSync(path.join(root,'assets')).sort()) {
@@ -49,7 +50,7 @@ function before(file,marker){
 const preview=[
   before('ui/render.js','function word').slice(read('ui/render.js').indexOf('function disk')),
   before('ui/effects.js','const circle'),
-  before('ui/creatures.js','for(const [,k'),
+  'const breed='+JSON.stringify(combatData.monsters.map(m=>Object.keys(combatData.formation.races).indexOf(m.race)))+',inks='+JSON.stringify(combatData.monsters.map(m=>m.color)),
   'function oval'+before('ui/creatures.js','const atlas=').split('function oval')[1]
 ].join('\n')
 const loading=read('ui/loading.html').replace('/* creature drawing */',()=>preview)
@@ -61,7 +62,7 @@ const stream = chunks.map((chunk,i) =>
 const html = read('index.html')
   .replace('<body>', '')
   .replace('</title>', ()=>' '+version+'</title><body>'+loading)
-  .replace('<script src="data/config.js">',()=>stream+'\n<script src="data/config.js">')
+  .replace('<script src="data/catalog.js">',()=>stream+'\n<script src="data/catalog.js">')
   .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_,file) =>
     '<style>\n'+read(file)+'\n</style>')
   .replace(/<script src="([^"]+)"><\/script>/g, (_,file) => {

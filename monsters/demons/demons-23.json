@@ -1,0 +1,30 @@
+{
+  "id": "demons-23",
+  "legacyId": 23,
+  "name": "暮光使",
+  "race": "demons",
+  "family": 3,
+  "color": "#e778c0",
+  "chapter": 3,
+  "order": 8,
+  "health": 0.95,
+  "speed": 76,
+  "description": "每 5 秒前 1 秒减伤 40%，光棱无视此效果",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "twilight",
+      "period": 5,
+      "window": 1,
+      "factor": 0.6
+    }
+  ]
+}

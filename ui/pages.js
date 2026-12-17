@@ -12,9 +12,11 @@ function highlightPage(){
 }
 function closePage(){
  if(modal.hidden)return
- if(page===8)leaveCollection()
+ const collection=page===8
  modal.hidden=true;battlefield.hidden=false
  swapSlot=-1;highlightPage();window.scrollTo(0,0)
+ syncMusic()
+ if(collection)leaveCollection()
  draw()
 }
 function renderPage(j,title,html,same){
@@ -42,19 +44,22 @@ function selectStudy(i){
  study=i;showPage(1);window.scrollTo(0,0)
 }
 function studyRail(){
- return '<div class="studyLayout"><div class="towerRail">'+towers.map((t,i)=>
-  (i===0||i===8?'<h3>'+(i?'✦ 英雄塔':'普通塔')+'</h3>':'')+
+ return '<div class="studyLayout"><div class="towerRail">'+towerOrder.map(i=>
+  (i===0||i===firstHero?'<h3>'+(i?'✦ 英雄塔':'普通塔')+'</h3>':'')+
   '<button class="'+(i===study?'on':'')+'" onclick="selectStudy('+i+')" aria-pressed="'+(i===study)+'">'+towerIcon(i)+
-  '<span>'+t[0]+'</span><small>'+(p.owned[i]?'Lv.'+p.lv[i]:'未解锁')+'</small></button>').join('')+'</div>'
+  '<span>'+towers[i][0]+'</span><small>'+(p.owned[i]?'Lv.'+p.lv[i]:'未解锁')+'</small></button>').join('')+'</div>'
 }
 function studyHero(i){
  const t=towers[i],s=stats(p,i)
+ const blast=i===4?volleyRadius(i,p.skills[i],p.talent[i][1],p.level):0
+ const spec=towerDefs[i].special
  return '<div class="towerBanner" style="--accent:'+t[2]+'">'+towerIcon(i)+
   '<div><small>'+(heroes[i]?'英雄':'普通')+' · '+t[6]+'</small><h2>'+towerName(p,i)+'　Lv.'+p.lv[i]+'</h2></div>'+
-  [['伤害',s.damage.toFixed(1)],['攻击间隔',s.cool.toFixed(2)+' 秒'],['射程',Math.round(s.range)],['建造额度',capacity(p,i)+' 座']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'
+  [['伤害',s.damage.toFixed(1)],['攻击间隔',s.cool.toFixed(2)+' 秒'],['射程',Math.round(s.range)],['建造额度',capacity(p,i)+' 座']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'+
+  (i===4?'<p>陨击伤害随距离递减：中心 100%，半径一半 '+percent(radialDamage((blast/2)**2,blast,spec))+'，边缘 '+percent(radialDamage(blast**2,blast,spec))+' · 当前半径 '+Math.round(blast)+'</p>':'')
 }
 function studySkills(i,s,k){
- const owned=p.owned[i],effects=['基础伤害 ×1.35',i===2?'寒潮半径 +15%':'扩大攻击范围与目标数','射程 +35%','每六击触发范围重击']
+ const owned=p.owned[i],effects=['基础伤害 ×'+combatConfig.skillDamage+'',attackKind[i]===2?'寒潮半径 +'+percent(towerDefs[i].special.skillRange-1):'扩大攻击范围与目标数','射程 +'+percent(combatConfig.skillRange-1),'每 '+combatConfig.ultimateEvery+' 击触发范围重击']
  return '<h3>核心技能　'+s+' / 4</h3>'+effects.map((v,j)=>'<div class="skillStep '+(s>j?'learned':'')+'"><b>'+
   (s>j?'✓ ':j+1+'　')+towers[i][7+j]+'</b><small>'+v+'</small></div>').join('')+
   (!owned?'':s===4?'<b>已觉醒</b>':btn('◆ '+k+' '+(owned?towers[i][7+s]:'解锁防御塔'),'research('+i+','+k+')',false,p.cores<k||!!heroes[i]&&!owned&&!heroReady(p,i)))
@@ -90,7 +95,7 @@ function inspectMob(t,scroll=false){
  const f=family[t]
  const names=k=>towers.map((v,i)=>counters[i][k]===f?v[0]+(p.owned[i]?'':'（未解锁）'):'').filter(Boolean).join('、')||'无'
  modal.querySelectorAll('[data-mob]').forEach(el=>el.parentElement.classList.toggle('on',+el.dataset.mob===t))
- $('trait').innerHTML='<canvas id="portrait" width="56" height="56"></canvas><h2>'+mobs[t]+'</h2><small>'+breeds[breed[t]]+' · '+families[f]+'</small><p>'+abilities[t]+'</p><p>'+packTraits[f]+'</p><hr><b>推荐 ×1.7</b><p>'+names(0)+'</p><b>受制 ×0.48</b><p>'+names(1)+'</p>'
+ $('trait').innerHTML='<canvas id="portrait" width="56" height="56"></canvas><h2>'+mobs[t]+'</h2><small>'+breeds[breed[t]]+' · '+families[f]+'</small><p>'+abilities[t]+'</p><p>本关生命 '+Math.round(baseHealth(p.level)*monsterDefs[t].health)+' · 移速 '+(difficulty.speed[chapter(p.level)]*difficulty.pace*monsterDefs[t].speed).toFixed(1)+'</p><p>'+packTraits[f]+'</p><hr><b>推荐 ×'+combatConfig.strong+'</b><p>'+names(0)+'</p><b>受制 ×'+combatConfig.weak+'</b><p>'+names(1)+'</p>'
  animateBook()
  if(scroll&&window.innerWidth<=760)$('trait').scrollIntoView({block:'start'})
 }
@@ -103,7 +108,7 @@ function formationGuide(){
  return list.length?'<div class="packHelp card"><b>本关怪群配合</b>'+list.map(x=>'<p>'+x+'</p>').join('')+'</div>':''
 }
 function familyGuide(){
- return formationGuide()+'<details class="packHelp"><summary>怪群支援与破阵 · 本关半径 '+Math.round(86*reachAt(p.level))+'</summary><p>普通怪和精英每 0.25 秒支援周围同伴，不支援自己。首领不参与。同类效果不叠加，支援最多抵消 45% 直击。脚下蓝、紫、绿、橙色标记分别表示掩护、迷雾、共生、破阵。</p>'+
+ return formationGuide()+'<details class="packHelp"><summary>怪群支援与精英庇护 · 本关半径 '+Math.round(86*reachAt(p.level))+'</summary><p>普通怪和精英每 0.25 秒支援周围同伴，不支援自己。首领不参与。同类效果不叠加，支援最多抵消 45% 直击。脚下蓝、紫、绿、橙色标记分别表示掩护、迷雾、共生、破阵。</p><p>第 '+eliteAura.fromChapter+' 章起，活跃精英会庇护周围普通小怪：移速 +'+percent(eliteAura.speed-1)+'、受到伤害 ×'+eliteAura.guard+'、负面持续与相关抗性 ×'+eliteAura.resist+'。不叠加，不作用于精英、首领或处决；脚下金色短线表示受到庇护。冻结、压制或破阵会使精英暂时失去光环。</p>'+
  packTraits.map(text=>'<p>'+text+'</p>').join('')+
  '<p>克制直击能让支援者停供 1.5 秒，命中受支援者还会触发破阵。星陨系、光棱和对中毒目标的直击可穿透掩护。标记可穿透迷雾。持续伤害不受支援减伤影响。</p><p>对受支援或正在提供支援的怪物触发元素联动，可使它和周围敌人破阵 1 秒，失去支援并额外承受 25% 直击。破阵期间不会再次向外传播。</p></details><details><summary>本关出怪与属性克制</summary>'+families.map((name,f)=>{
   const group=roster(p.level).filter(t=>family[t]===f)
@@ -132,7 +137,7 @@ function stagePage(){
  const ratings=Array.from({length:lastLevel+1},(_,n)=>bestStars(p,n))
  const sum=values=>values.reduce((a,b)=>a+b,0)
  return '<div class="card"><b>★ '+sum(ratings)+' / '+ratings.length*3+'</b>　通关一星　·　城防超过 50% 二星　·　全歼三星'+
-  '<br><small>保留最高星级。关卡核心通关领一半，无伤领满，重复挑战只补差额。</small></div>'+
+  '<br><small>保留最高星级。关卡核心只从首次通关与无伤补领获取，重复挑战不再产核心。</small></div>'+
   regions.map((region,a)=>{
    const chapterStars=ratings.slice(a*10,a*10+10)
    return '<h3 class="row">'+region+' · 首领 '+bosses[a]+'<b>★ '+sum(chapterStars)+' / 30</b></h3><div class="stageGrid">'+
@@ -143,4 +148,14 @@ function stagePage(){
       'selectMap('+n+')',p.level===n,n>p.open)
     }).join('')+'</div>'
   }).join('')
+}
+
+function percent(x){return +(x*100).toFixed(2)+'%'}
+function reactionGuide(){
+ const labels={burn:'燃烧',scorch:'地火',slow:'减速',freeze:'冻结',poison:'中毒',mire:'毒沼',mark:'标记'}
+ return [...realmData.reactions].sort((a,b)=>a.priority-b.priority).map(r=>{
+  const names=towerDefs.filter(t=>t.attack.element===r.element).map(t=>t.name)
+  const effect=r.operation==='extend'?'延长 '+r.seconds+' 秒':'×'+r.multiplier+(r.operation==='consume'?' 并解除状态':'')
+  return r.any.map(k=>labels[k]).join('或')+' → '+names.join('、')+' · '+r.name+' '+effect
+ }).join('<br>')
 }

@@ -1,0 +1,30 @@
+{
+  "id": "beasts-55",
+  "legacyId": 55,
+  "name": "沙丘跳鼠",
+  "race": "beasts",
+  "family": 1,
+  "color": "#ffdf9a",
+  "chapter": 2,
+  "order": 4,
+  "health": 0.69,
+  "speed": 94,
+  "description": "每前进 300 像素跳跃加速，冰霜或毒沼压制",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "move",
+      "rule": "leap",
+      "distance": 300,
+      "start": 230,
+      "speed": 1.8
+    }
+  ]
+}

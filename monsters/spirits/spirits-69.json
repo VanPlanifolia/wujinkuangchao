@@ -1,0 +1,34 @@
+{
+  "id": "spirits-69",
+  "legacyId": 69,
+  "name": "灰烬灵",
+  "race": "spirits",
+  "family": 3,
+  "color": "#ffc279",
+  "chapter": 5,
+  "order": 3,
+  "health": 0.85,
+  "speed": 70,
+  "description": "灼烧时加速，雷鸣额外增伤 40%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "element",
+      "element": "lightning",
+      "factor": 1.4
+    },
+    {
+      "event": "move",
+      "rule": "blaze",
+      "factor": 1.35
+    }
+  ]
+}

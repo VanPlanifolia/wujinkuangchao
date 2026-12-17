@@ -1,0 +1,28 @@
+{
+  "id": "beasts-05",
+  "legacyId": 5,
+  "name": "赤狼",
+  "race": "beasts",
+  "family": 1,
+  "color": "#ce653a",
+  "chapter": 1,
+  "order": 3,
+  "health": 0.8,
+  "speed": 107,
+  "description": "半血后加速 25%，中毒可压制加速",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [],
+  "enrage": {
+    "threshold": 0.5,
+    "block": "poison",
+    "speed": 1.25,
+    "replace": false
+  }
+}

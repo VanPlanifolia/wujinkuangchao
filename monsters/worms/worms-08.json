@@ -1,0 +1,28 @@
+{
+  "id": "worms-08",
+  "legacyId": 8,
+  "name": "沙虫",
+  "race": "worms",
+  "family": 1,
+  "color": "#ec9e47",
+  "chapter": 2,
+  "order": 0,
+  "health": 1,
+  "speed": 83,
+  "description": "钻沙减免溅射 20%，减速期间失效",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "burrow",
+      "factor": 0.8
+    }
+  ]
+}

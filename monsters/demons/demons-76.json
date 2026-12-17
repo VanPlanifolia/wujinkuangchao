@@ -1,0 +1,28 @@
+{
+  "id": "demons-76",
+  "legacyId": 76,
+  "name": "硫磺魔",
+  "race": "demons",
+  "family": 4,
+  "color": "#ffd55e",
+  "chapter": 5,
+  "order": 10,
+  "health": 1.17,
+  "speed": 60,
+  "description": "中毒时直击增伤 50%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "poisoned",
+      "factor": 1.5
+    }
+  ]
+}

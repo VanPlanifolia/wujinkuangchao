@@ -1,0 +1,107 @@
+{
+  "id": "cataclysm",
+  "legacyId": 8,
+  "name": "天崩",
+  "glyph": "陨",
+  "color": "#ffb649",
+  "summary": "全域陨击",
+  "base": {
+    "damage": 65,
+    "cooldown": 9,
+    "range": 225
+  },
+  "attack": {
+    "element": "impact",
+    "radius": 128,
+    "targets": 0,
+    "delay": 0.9
+  },
+  "counter": {
+    "strong": 2,
+    "weak": 1
+  },
+  "growth": 0.15,
+  "talents": [
+    {
+      "name": "震裂",
+      "description": "重甲增伤 +{percent}",
+      "step": 0.15
+    },
+    {
+      "name": "陨坑",
+      "description": "半径 +{step}",
+      "step": 10
+    }
+  ],
+  "skills": [
+    {
+      "name": "重陨",
+      "cores": 2
+    },
+    {
+      "name": "震域",
+      "cores": 3
+    },
+    {
+      "name": "天轨",
+      "cores": 4
+    },
+    {
+      "name": "浩劫",
+      "cores": 5
+    }
+  ],
+  "special": {
+    "firePrices": [
+      8000,
+      16000,
+      30000,
+      50000,
+      80000
+    ],
+    "radiusPrices": [
+      6000,
+      12000,
+      22000,
+      36000,
+      55000,
+      80000,
+      115000
+    ],
+    "scorchBase": 0.05,
+    "scorchStep": 0.03,
+    "diagonal": 0.92,
+    "power": 8,
+    "radiusStep": 8,
+    "heavyRadius": 1.25,
+    "heavyDamage": 2,
+    "fireSeconds": 4,
+    "awakenedRadius": 2
+  },
+  "unlock": {
+    "cores": 15
+  },
+  "hero": {
+    "base": 4,
+    "level": 20,
+    "stage": 19
+  },
+  "capacity": {
+    "initial": 1,
+    "second": {
+      "stage": 29,
+      "level": 35,
+      "gold": 350000,
+      "cores": 12
+    }
+  },
+  "evolution": null,
+  "media": {
+    "sprite": 12,
+    "evolvedSprite": 12,
+    "sound": 8,
+    "fxSeconds": 0.57
+  },
+  "crowd": 3,
+  "effects": []
+}

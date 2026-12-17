@@ -1,0 +1,60 @@
+[
+  {
+    "name": "碎冰",
+    "priority": 0,
+    "element": "impact",
+    "any": [
+      "freeze"
+    ],
+    "multiplier": 2.5,
+    "operation": "consume"
+  },
+  {
+    "name": "毒爆",
+    "priority": 1,
+    "element": "fire",
+    "any": [
+      "poison"
+    ],
+    "multiplier": 1.5
+  },
+  {
+    "name": "超导",
+    "priority": 2,
+    "element": "lightning",
+    "any": [
+      "slow"
+    ],
+    "multiplier": 1.25
+  },
+  {
+    "name": "助燃",
+    "priority": 3,
+    "element": "wind",
+    "any": [
+      "burn"
+    ],
+    "multiplier": 1,
+    "operation": "extend",
+    "seconds": 0.5
+  },
+  {
+    "name": "热裂",
+    "priority": 4,
+    "element": "ice",
+    "any": [
+      "burn",
+      "scorch"
+    ],
+    "multiplier": 1.2
+  },
+  {
+    "name": "导电",
+    "priority": 5,
+    "element": "lightning",
+    "any": [
+      "mire"
+    ],
+    "multiplier": 1.2
+  }
+]

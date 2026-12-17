@@ -1,0 +1,29 @@
+{
+  "id": "insects-66",
+  "legacyId": 66,
+  "name": "熔岩蚁",
+  "race": "insects",
+  "family": 0,
+  "color": "#ed7431",
+  "chapter": 5,
+  "order": 0,
+  "health": 0.79,
+  "speed": 76,
+  "description": "成群移动，受霜晶伤害提高 40%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "element",
+      "element": "ice",
+      "factor": 1.4
+    }
+  ]
+}

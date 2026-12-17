@@ -1,0 +1,29 @@
+{
+  "id": "goblins-67",
+  "legacyId": 67,
+  "name": "炭火斥候",
+  "race": "goblins",
+  "family": 1,
+  "color": "#ffbd51",
+  "chapter": 5,
+  "order": 1,
+  "health": 0.72,
+  "speed": 92,
+  "description": "低于半血疾跑，毒沼压制",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "move",
+      "rule": "escape",
+      "threshold": 0.5,
+      "factor": 1.45
+    }
+  ]
+}

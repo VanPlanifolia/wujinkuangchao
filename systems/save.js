@@ -26,7 +26,7 @@ function save(){
  try{localStorage.setItem(slotKey(activeSlot),JSON.stringify(p));return true}catch{document.title='存档不可用，请允许本地存储';return false}
 }
 function offline(){
- let secs=Math.min((Date.now()-p.time)/1000,(8+p.buff[8])*3600)
- let g=secs>60?Math.floor(secs*p.rate*(.5+.05*p.buff[7])):0
+ let secs=Math.min((Date.now()-p.time)/1000,(prices.offlineHours+p.buff[8])*3600)
+ let g=secs>60?Math.floor(secs*p.rate*(prices.offlineRate+prices.offlineStep*p.buff[7])):0
  p.gold+=g;save();return g
 }

@@ -1,0 +1,23 @@
+{
+  "id": "spirits-04",
+  "legacyId": 4,
+  "name": "树灵",
+  "race": "spirits",
+  "family": 4,
+  "color": "#7be4bf",
+  "chapter": 1,
+  "order": 5,
+  "health": 1.25,
+  "speed": 56,
+  "description": "每秒再生 1.5%，灼烧或中毒时停止恢复",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [],
+  "regeneration": 0.015
+}

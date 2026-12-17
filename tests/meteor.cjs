@@ -1,9 +1,28 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-eval(['data/config','systems/economy','systems/formation','systems/battle'].map(x=>fs.readFileSync(x+'.js','utf8')).join('\n')+`
+eval(['data/catalog','data/config','systems/economy','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle'].map(x=>fs.readFileSync(x+'.js','utf8')).join('\n')+`
 const p=fresh()
 p.owned[4]=true
 const base=stats(p,4)
-assert.equal(base.cool,1.6)
+assert.equal(base.cool,3)
+{
+ const hit=battle({...p,runes:[]},0,[{i:4,x:0,y:100}])
+ hit.sent=hit.total
+ const ys=[100,150,200,201]
+ for(let j=0;j<ys.length;j++){
+  spawn(hit,j)
+  Object.assign(hit.units[j],{type:7,hp:1e6,max:1e6,d:150,v:0,off:0,path:Array.from({length:300},()=>[150,ys[j],0,1])})
+ }
+ hit.guns[0].lo=0;hit.guns[0].hi=299;hit.guns[0].ready=0
+ step(hit,.05,false)
+ const radius=towerDefs[4].attack.radius,spec=towerDefs[4].special
+ assert.equal(hit.units[0].hp,1e6-65)
+ assert(Math.abs(1e6-hit.units[1].hp-65*radialDamage(50**2,radius,spec))<1e-8)
+ assert(Math.abs(1e6-hit.units[2].hp-65*radialDamage(radius**2,radius,spec))<1e-8)
+ assert.equal(hit.units[3].hp,1e6)
+ assert(Math.abs(radialDamage(0,radius,spec)-1)<1e-12)
+ assert(Math.abs(radialDamage((radius/2)**2,radius,spec)-.6125)<1e-12)
+ assert(Math.abs(radialDamage(radius**2,radius,spec)-.35)<1e-12)
+}
 assert(!upgradeFire(p))
 p.owned[8]=true
 for(const n of [0,10,20,39]){

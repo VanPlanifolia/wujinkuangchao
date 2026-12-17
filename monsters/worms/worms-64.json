@@ -1,0 +1,28 @@
+{
+  "id": "worms-64",
+  "legacyId": 64,
+  "name": "雪绒虫",
+  "race": "worms",
+  "family": 4,
+  "color": "#ffe0fd",
+  "chapter": 3,
+  "order": 13,
+  "health": 1.11,
+  "speed": 60,
+  "description": "首次降到半血时蜕皮，清除中毒和冰缓，灼烧阻止蜕皮",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "move",
+      "rule": "purge",
+      "threshold": 0.5
+    }
+  ]
+}

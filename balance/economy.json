@@ -1,0 +1,28 @@
+{
+  "attack": 360,
+  "attackStep": 120,
+  "talent": 500,
+  "talentStep": 350,
+  "level": 3,
+  "prerequisite": 3,
+  "maxTalent": 8,
+  "buffGold": 500,
+  "buffCores": 3,
+  "buffLimits": [
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    10,
+    4,
+    1
+  ],
+  "offlineHours": 8,
+  "offlineRate": 0.5,
+  "offlineStep": 0.05
+}

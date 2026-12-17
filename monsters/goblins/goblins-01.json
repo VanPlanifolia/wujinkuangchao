@@ -1,0 +1,27 @@
+{
+  "id": "goblins-01",
+  "legacyId": 1,
+  "name": "疾足斥候",
+  "race": "goblins",
+  "family": 1,
+  "color": "#99d661",
+  "chapter": 1,
+  "order": 1,
+  "health": 0.65,
+  "speed": 112,
+  "description": "每 4 秒冲刺，霜晶减速期间无法冲刺",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [],
+  "dash": {
+    "period": 4,
+    "seconds": 0.6,
+    "speed": 1.35
+  }
+}

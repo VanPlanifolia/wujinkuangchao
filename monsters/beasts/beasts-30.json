@@ -1,0 +1,35 @@
+{
+  "id": "beasts-30",
+  "legacyId": 30,
+  "name": "赤鬃狮",
+  "race": "beasts",
+  "family": 1,
+  "color": "#d98732",
+  "chapter": 2,
+  "order": 12,
+  "health": 1.1,
+  "speed": 80,
+  "description": "每 5 秒猛冲，击退可压制 3 秒",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "pin",
+      "seconds": 3
+    },
+    {
+      "event": "move",
+      "rule": "dash",
+      "period": 5,
+      "window": 0.8,
+      "factor": 1.55
+    }
+  ]
+}

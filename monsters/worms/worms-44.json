@@ -1,0 +1,32 @@
+{
+  "id": "worms-44",
+  "legacyId": 44,
+  "name": "电鳗虫",
+  "race": "worms",
+  "family": 1,
+  "color": "#eacc53",
+  "chapter": 4,
+  "order": 8,
+  "health": 0.72,
+  "speed": 96,
+  "description": "雷击后加速 1 秒，减速状态下失效",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "rage"
+    },
+    {
+      "event": "move",
+      "rule": "spark",
+      "factor": 1.4
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "spirits-57",
+  "legacyId": 57,
+  "name": "露珠灵",
+  "race": "spirits",
+  "family": 3,
+  "color": "#72edca",
+  "chapter": 1,
+  "order": 13,
+  "health": 0.79,
+  "speed": 78,
+  "description": "每 3 秒凝露 1 秒，减伤 35%，雷鸣命中凝露时增伤 60%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "phase",
+      "period": 3,
+      "window": 1,
+      "lightning": 1.6,
+      "normal": 0.65
+    }
+  ]
+}

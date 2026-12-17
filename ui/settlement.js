@@ -23,7 +23,7 @@ function battleAdvice(game,data){
   const ids=counters.flatMap(([strong],i)=>strong===family[t]?[i]:[])
   const counter=bestTower(ids)
   const action=counter===undefined?'可研究'+ids.map(i=>towers[i][0]).join('或')+'来克制它。':
-   (deployed(counter)?'优先强化':'可补一座')+towerName(p,counter)+'，对'+families[family[t]]+'造成 1.7 倍伤害。'
+   (deployed(counter)?'优先强化':'可补一座')+towerName(p,counter)+'，对'+families[family[t]]+'造成 '+combatConfig.strong+' 倍伤害。'
   tips.push((type===undefined?'本关有': '漏过 '+game.leakTypes[t]+' 只')+mobs[t]+'。'+abilities[t]+'。'+action)
  }
  if(n>=30&&game.leaks){
@@ -49,6 +49,9 @@ function battleAdvice(game,data){
  }
  return tips
 }
+function finalClear(){
+ return !!p.pendingResult?.win&&!p.pendingResult.manual&&p.lastReport?.n===lastLevel
+}
 function showSettlement(){
  const r=p.pendingResult,d=p.lastReport,n=d.n
  const fmt=x=>Math.round(x).toLocaleString()
@@ -65,13 +68,14 @@ function showSettlement(){
  const item=(title,value)=>'<div>'+title+'<b>'+value+'</b></div>'
  resultDialog.innerHTML='<div class="row"><h2 id="resultTitle" style="color:'+(r.win?'#ffdc86':'#ffad91')+'">'+heading+
   '</h2><b>'+label(n)+' · '+(n>=30?arena(n).name:regions[chapter(n)])+'</b></div>'+
+  (finalClear()?'<div style="color:#ffdc86">♫ '+chipScores.find(s=>s.scene==='ending').name+'　·　已收录至主题曲专辑</div>':'')+
   (r.win?'<div class="resultStars">'+starRow(stars)+' 本次 '+stars+' 星　·　最佳 '+bestStars(p,n)+' 星'+
     (stars>r.previousStars?'　新纪录':'')+'</div>':'')+
   '<small>'+d.time.toFixed(1)+' 秒　城防 '+r.hp+'/100　击杀 '+fmt(d.kills)+'　精英 '+r.elite+'　首领 '+r.boss+'　漏怪 '+d.leaks+'</small>'+
   '<div class="metrics">'+item('获得金币','+'+fmt(r.g))+item('获得核心','+'+r.k)+
-  item('金币 / 分钟',fmt(r.g*60/Math.max(1,d.time)))+item('累计核心进度',p.progress.toFixed(2)+' / '+(6-p.buff[10]))+'</div>'+
-  (r.stageAward!==undefined?'<p>关卡核心 +'+r.stageAward+'　·　累计挑战 +'+(r.k-r.stageAward)+'　·　已领 '+claimedCores(p,n)+' / '+stageCores(n)+
-   (claimedCores(p,n)===stageCores(n)?'（已领满）':p.wins.includes(n)?'（无伤再领 '+stageCores(n)/2+'）':'（通关领一半，无伤领满）')+'</p>':'')+
+  item('金币 / 分钟',fmt(r.g*60/Math.max(1,d.time)))+item('本关核心',claimedCores(p,n)+' / '+stageCores(n))+'</div>'+
+  (r.stageAward!==undefined?'<p>本关新领核心 +'+r.stageAward+'　·　已领 '+claimedCores(p,n)+' / '+stageCores(n)+
+   (claimedCores(p,n)===stageCores(n)?'（已领满）':p.wins.includes(n)?'（无伤补领 '+Math.max(0,stageCores(n)-claimedCores(p,n))+'）':r.win?'（非无伤首通，无伤可补满）':'（未通关不产核心）')+'</p>':'')+
   (n===0&&!p.owned[1]&&p.gold>=unlocks[1].gold?btn('前往研究所 · 烬火','studyFromResult(1)'):'')+
   (d.pack&&d.pack.breaks+d.pack.blocked+d.pack.healed>0?'<p>破阵 '+fmt(d.pack.breaks)+' 次 · 增伤 '+fmt(d.pack.bonus)+' · 敌方减伤 '+fmt(d.pack.blocked)+' · 共生治疗 '+fmt(d.pack.healed)+'</p>':'')+
   (r.levels?'<p>自动强化 '+towerName(p,r.auto)+' +'+r.levels+' 级，剩余 '+fmt(p.gold)+' 金币。</p>':'')+

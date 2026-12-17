@@ -21,10 +21,10 @@ function planFormation(p,n){
  towers.forEach((_,i)=>{
   if(!capacity(p,i))return
   const st=stats(p,i,n),[strong,weak]=counters[i]
-  const affinity=pool.reduce((v,t)=>v+(family[t]===strong?1.7:family[t]===weak?.48:1),0)/pool.length
+  const affinity=pool.reduce((v,t)=>v+(family[t]===strong?combatConfig.strong:family[t]===weak?combatConfig.weak:1),0)/pool.length
   const power=st.damage/st.cool*affinity*(st.s>=2?1.4:1)*(p.evolved[i]?1.4:1)
   const density=Math.min(1,count(n)/12000)
-  const crowd=1+density*[0,3,2,1.5,3,2,0,2,3,2][i]
+  const crowd=1+density*towerDefs[i].crowd
   const priority=power*crowd*(n%10===9&&i===6?3:1)*([2,5,9].includes(i)?2.5:1)
   for(let k=0;k<capacity(p,i);k++)order.push({i,zone:(k+.5)/capacity(p,i),priority:priority/(1+k),range:stats(p,i,n,k).range})
  })

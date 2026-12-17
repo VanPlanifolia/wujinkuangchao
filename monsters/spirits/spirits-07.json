@@ -1,0 +1,29 @@
+{
+  "id": "spirits-07",
+  "legacyId": 7,
+  "name": "幽魂",
+  "race": "spirits",
+  "family": 3,
+  "color": "#c493ff",
+  "chapter": 3,
+  "order": 1,
+  "health": 0.75,
+  "speed": 95,
+  "description": "降低风羽伤害 30%，光棱与雷鸣可显形 3 秒并使其易伤",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "phantom",
+      "seconds": 3,
+      "factor": 0.7
+    }
+  ]
+}

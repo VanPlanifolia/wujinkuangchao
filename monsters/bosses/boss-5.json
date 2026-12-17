@@ -1,0 +1,11 @@
+{
+  "id": "boss-5",
+  "name": "熔核君王",
+  "chapter": 5,
+  "race": "demons",
+  "health": 32,
+  "speed": 52,
+  "leak": 100,
+  "spawnAt": 0.68,
+  "sprite": 71
+}

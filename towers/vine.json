@@ -1,0 +1,94 @@
+{
+  "id": "vine",
+  "legacyId": 5,
+  "name": "腐藤",
+  "glyph": "毒",
+  "color": "#bef66a",
+  "summary": "减速毒沼",
+  "base": {
+    "damage": 18,
+    "cooldown": 0.73,
+    "range": 148
+  },
+  "attack": {
+    "element": "poison",
+    "radius": 76,
+    "targets": 60,
+    "delay": 0.3
+  },
+  "counter": {
+    "strong": 4,
+    "weak": 3
+  },
+  "growth": 0.15,
+  "talents": [
+    {
+      "name": "浓毒",
+      "description": "毒伤 +{percent} / 秒",
+      "step": 0.15
+    },
+    {
+      "name": "滞毒",
+      "description": "持续 +{step} 秒",
+      "step": 0.4
+    }
+  ],
+  "skills": [
+    {
+      "name": "强毒",
+      "cores": 2
+    },
+    {
+      "name": "扩散",
+      "cores": 3
+    },
+    {
+      "name": "蔓生",
+      "cores": 4
+    },
+    {
+      "name": "瘟疫",
+      "cores": 5
+    }
+  ],
+  "special": {
+    "duration": 3,
+    "dps": 0.6
+  },
+  "unlock": {
+    "cores": 6
+  },
+  "hero": null,
+  "capacity": {
+    "initial": 1,
+    "prices": [
+      0,
+      6500,
+      15000,
+      85000,
+      270000
+    ]
+  },
+  "evolution": {
+    "name": "噬生",
+    "description": "对中毒敌人追加最大生命 12% 的伤害，首领 1%",
+    "level": 12,
+    "talent": 2,
+    "cores": 4
+  },
+  "media": {
+    "sprite": 5,
+    "evolvedSprite": 13,
+    "sound": 5,
+    "fxSeconds": 0.65
+  },
+  "crowd": 2,
+  "effects": [
+    {
+      "trigger": "evolvedHit",
+      "requires": "poison",
+      "maxHp": 0.12,
+      "bossHp": 0.01
+    }
+  ]
+}

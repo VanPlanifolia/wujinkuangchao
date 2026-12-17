@@ -21,7 +21,9 @@ const ChipMusic=(()=>{
   check(typeof s.bass==='string'&&/^[0-9.]{8}$/.test(s.bass),'bass')
   check(Array.isArray(s.bars)&&s.bars.length,'bars')
   check(typeof s.chords==='string'&&/^[1-7]+$/.test(s.chords)&&s.chords.length===s.bars.length,'chords (one root per bar)')
-  s.bars.forEach((bar,i)=>check(typeof bar==='string'&&/^[1-9.\-]{8}$/.test(bar)&&!/(^|\.)-/.test(bar),'bars['+i+']'))
+  if(s.backing!==undefined)check(Array.isArray(s.backing)&&s.backing.length===s.bars.length&&s.backing.every(v=>Number.isFinite(v)&&v>=0&&v<=1),'backing')
+  if(s.answer!==undefined)check(Array.isArray(s.answer)&&s.answer.length===s.bars.length,'answer')
+  for(const part of s.answer?['bars','answer']:['bars'])s[part].forEach((bar,i)=>check(typeof bar==='string'&&/^[0-9.\-]{8}$/.test(bar)&&!/(^|\.)-/.test(bar),part+'['+i+']'))
   return {...s,scale:modes[s.mode],duration:s.bars.length*240/s.bpm}
  }
  function register(raw){
@@ -40,7 +42,7 @@ const ChipMusic=(()=>{
  }
  function createPlayer(catalog,context=null){
   let paused=false,ctx,volume,duck,waves,noise,echo
-  let track=null,pressure=.6,warning=false,rest=0,timer=null,level=1
+  let track=null,pressure=.6,warning=false,rest=0,timer=null,level=1,lookahead=.25
 
   function gain(dest,value=1){
    const node=ctx.createGain()
@@ -95,20 +97,29 @@ const ChipMusic=(()=>{
    }
    const chord=+chords[bar],note=+line[pos],soft=song.style==='calm'
    const variation=Math.floor(step/(bars.length*8))%2
-   if(note){
+   if(Number.isFinite(note)){
     let len=1
     while(line[pos+len]==='-')len++
-    tone(bus,at,hz(note),unit*(len-(boss?.18:.07)),(soft?.14:.16)*(rest===3?.48:1),voice)
+    // A zero in the melody denotes the seventh below the tonic.
+    const pitch=note===0?hz(7,-1):hz(note)
+    tone(bus,at,pitch,unit*(len-(boss?.18:.07)),(soft?.14:.16)*(rest===3?.48:1),voice)
     if((song.doubleLong||variation)&&len>=3&&rest<2)
-     tone(bus,at+unit,hz(note,-1),unit*(len-1),.055,'sine')
+     tone(bus,at+unit,pitch/2,unit*(len-1),.055,'sine')
    }
+   const reply=song.answer?.[bar],answer=+reply?.[pos]
+   if(rest<2&&Number.isFinite(answer)){
+    let len=1
+    while(reply[pos+len]==='-')len++
+    tone(bus,at,answer===0?hz(7,-2):hz(answer,-1),unit*(len-.12),.073,1)
+   }
+   const backing=song.backing?.[bar]??1
    const offset=+song.bass[pos]
    if(Number.isFinite(offset)&&(rest<3||pos===0)){
-    tone(bus,at,hz(chord+offset,-2),unit*(soft?3.6:boss?.88:1.55),.18,'triangle')
+    tone(bus,at,hz(chord+offset,-2),unit*(soft?3.6:boss?.88:1.55),.18*backing,'triangle')
    }
    const pattern=variation?'42024202':'02420242'
    if(rest<2&&(soft?pos%2===1:boss||pos%2===1||intensity>.58)){
-    tone(bus,at,hz(chord+Number(pattern[pos]),-1),unit*.91,soft?.062:.08,soft?'triangle':2)
+    tone(bus,at,hz(chord+Number(pattern[pos]),-1),unit*.91,(soft?.062:.08)*backing,soft?'triangle':2)
    }
    if(!soft&&rest<1){
     const strength=boss?1:.2+intensity*.8
@@ -138,7 +149,7 @@ const ChipMusic=(()=>{
    if(track?.song===song)return
    const now=ctx.currentTime
    const paired=track&&track.song.bpm===song.bpm
-   const duration=paired?180/song.bpm:.85
+   const duration=paired?Math.max(2.4,180/song.bpm):1.8
    let at=now+.035
    if(paired){
     const beat=60/song.bpm
@@ -164,7 +175,7 @@ const ChipMusic=(()=>{
     const unit=30/part.song.bpm
     // Skip missed beats after a tab suspension or a long frame.
     part.step=Math.max(part.step,Math.ceil((now-part.start)/unit))
-    while(part.start+part.step*unit<Math.min(now+.25,part.until??Infinity)){
+    while(part.start+part.step*unit<Math.min(now+lookahead,part.until??Infinity)){
      const at=part.start+part.step*unit
      phrase(part.song,part.step++,at,part.bus,rest,pressure)
     }
@@ -182,9 +193,13 @@ const ChipMusic=(()=>{
    notes.forEach((hz,i)=>tone(output,ctx.currentTime+.025+i*.105,hz,.32,.14,0))
   }
 
-  function setVolume(value){
+  function setVolume(value,horizon=lookahead){
+   lookahead=horizon
    level=Math.max(0,Math.min(1,value))
-   if(ctx)volume.gain.setTargetAtTime(level,ctx.currentTime,.025)
+   if(ctx){
+    volume.gain.setTargetAtTime(level,ctx.currentTime,.025)
+    if(!paused)pump()
+   }
   }
   function unlock(){
    if(!ctx){

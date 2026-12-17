@@ -1,18 +1,18 @@
-const towers=[
-['风羽','箭', '#9fee95',16,.28,170,'速射','双矢','穿云','鹰眼','箭雨'],
-['烬火','炎','#ff9261',21,.85,135,'岩浆溅射','爆燃','扩焰','烈风','火雨'],
-['霜晶','冰','#8cedff',12,.76,138,'环形寒潮','寒潮','冻土','深寒','碎冰'],
-['雷鸣','雷','#c3a2ff',19,.62,150,'多目标闪电','回流','跳跃','电场','雷暴'],
-['星陨','星','#ffe292',65,1.6,225,'远程轰击','双星','坍缩','星轨','流星雨'],
-['腐藤','毒','#bef66a',18,.73,148,'减速毒沼','强毒','扩散','蔓生','瘟疫'],
-['光棱','光','#fff6bf',48,.38,195,'优先首领','聚焦','折射','光域','闪耀'],
-['旋风','风','#58e3bc',15,.49,132,'群体击退','风刃','风墙','气旋','飓风']]
-towers.push(
- ['天崩','陨','#ffb649',65,9,225,'全域陨击','重陨','震域','天轨','浩劫'],
- ['蚀骨','蚀','#db94ff',23,.94,165,'易损处决','侵蚀','毒域','追魂','凋零'])
-const heroes={8:{base:4,level:20,stage:19,fee:15},9:{base:5,level:15,stage:9,fee:10}}
-const mobs='青胶虫 疾足斥候 铁甲虫 蜜蜂 树灵 赤狼 岩盾兵 幽魂 沙虫 金甲虫 雪妖 狂魔 毒斑虫 影豹 魔像 疾影蜂 玄铁海龟 镜灵 血藤虫 冰魄 风行者 灰烬魔 雷礁甲虫 暮光使'.split(' ')
-const bosses=['苔冠之王','赤砂领主','永夜巨灵','深潮海皇','熔核君王']
+const {towers:towerDefs,monsters:monsterDefs,bosses:bossDefs,formation:packConfig,combat:combatConfig,difficulty,economy:prices,rewards:income}=realmData
+const {families}=packConfig,breeds=Object.values(packConfig.races)
+const raceIndex=m=>Object.keys(packConfig.races).indexOf(m.race)
+const breed=monsterDefs.map(raceIndex),inks=monsterDefs.map(m=>m.color)
+const mobs=monsterDefs.map(m=>m.name),bosses=bossDefs.map(m=>m.name)
+const family=monsterDefs.map(m=>m.family),abilities=monsterDefs.map(m=>m.description)
+const pools=bossDefs.map(b=>monsterDefs.filter(m=>m.chapter===b.chapter).sort((a,b)=>a.order-b.order).map(m=>m.legacyId))
+const priorities=difficulty.priorities
+const towers=towerDefs.map(t=>[t.name,t.glyph,t.color,t.base.damage,t.base.cooldown,t.base.range,t.summary,...t.skills.map(s=>s.name)])
+const heroes=Object.fromEntries(towerDefs.filter(t=>t.hero).map(t=>[t.legacyId,{...t.hero,fee:t.unlock.cores}]))
+const variants=towerDefs.map(t=>t.evolution&&[t.evolution.name,t.evolution.description])
+const counters=towerDefs.map(t=>[t.counter.strong,t.counter.weak])
+const traits=towerDefs.map(t=>t.talents.flatMap(v=>[v.name,v.description.replace("{step}",v.step).replace("{percent}",+(v.step*100).toFixed(2)+"%")]))
+const attackKind=towerDefs.map(t=>realmData.elements.indexOf(t.attack.element))
+const ember=towerDefs[1].special,skySpec=towerDefs[8].special,boneSpec=towerDefs[9].special
 const buffs='财富积累 普怪赏金 精英猎手 首领悬赏 百折不挠 胜利荣光 完美守护 离线效率 离线时长 财富觉醒 核心凝聚 自动研究'.split(' ')
 const regions=['翡翠林地','落日峡谷','暮雪山谷','潮汐群岛','熔火环山']
 
@@ -20,7 +20,7 @@ const W=1120,H=640
 const lastLevel=regions.length*10-1
 const scaleAt=n=>[1,1.5,2,2.5,3][Math.floor(n/10)]
 const worldW=n=>W*scaleAt(n),worldH=n=>H*scaleAt(n)
-const reachAt=n=>[1.12,1.45,1.75,2.15,3.05][Math.floor(n/10)]
+const reachAt=n=>difficulty.reach[Math.floor(n/10)]
 // A level contains only terrain, entrances and a goal. Paths are derived from clearance.
 // Coordinates in a 28 x 16 design grid: name, destination, gates, buildable obstacles.
 const battlefields=[
@@ -129,36 +129,21 @@ function route(n){
  return pts.map(([x,y])=>[Math.round(x*scaleAt(n)),Math.round((n%2?H-y:y)*scaleAt(n))])
 }
 const routes=Array.from({length:lastLevel+1},(_,n)=>route(n))
-const families=['虫群','疾行','重甲','灵体','再生','寒裔']
-const family=[0,1,2,0,4,1,2,3,1,2,5,4,4,3,5,0,2,3,4,5,1,4,0,3]
-const counters=[[1,2],[5,3],[1,5],[3,4],[2,1],[4,3],[2,0],[0,2]]
-const traits=[
- ['连弩','攻速 +6%','贯穿','目标 +2'],
- ['余烬','灼烧 +12% / 秒','火圈','爆炸半径 +6'],
- ['严寒','减速 +3%','凝霜','持续 +0.2 秒'],
- ['跃迁','目标 +4','导电','跳跃距离 +10'],
- ['裂地','重甲增伤 +15%','陨坑','半径 +10'],
- ['浓毒','毒伤 +15% / 秒','滞毒','持续 +0.4 秒'],
- ['聚光','首领与精英增伤 +20%','棱镜','目标 +1'],
- ['逆风','击退 +2','风眼','半径 +6']
-]
-counters.push([2,1],[4,3])
-traits.push(['震裂','重甲增伤 +15%','陨坑','半径 +10'],['腐蚀','毒伤 +15% / 秒','缠毒','持续 +0.4 秒'])
-const count=n=>n===0?1120:n===1?2450:[3300,9600,19000,30000,49000][chapter(n)]+[650,1000,2100,1800,2200][chapter(n)]*(n%10)
-const spawnSeconds=n=>n===0?90:n===1?120:150
-// Fixed progression, independent of the player's upgrades.
-function baseHealth(n){
- const a=chapter(n)
- return Math.round([64,340,820,1430,2350][a]*[1.14,1.055,1.03,1.03,1.03][a]**(n%10))
-}
-const baseCapacity=i=>i<2?2:1
+const count=n=>difficulty.opening[n]??difficulty.count[chapter(n)]+difficulty.increment[chapter(n)]*(n%10)
+const spawnSeconds=n=>difficulty.seconds[n]??difficulty.duration
+const baseHealth=n=>Math.round(difficulty.health[chapter(n)]*difficulty.growth[chapter(n)]**(n%10))
+const baseCapacity=i=>towerDefs[i].capacity.initial
 const capacity=(p,i)=>p.owned[i]?p.capacity[i]:0
 const totalCapacity=p=>towers.reduce((sum,_,i)=>sum+capacity(p,i),0)
 const talents=()=>Array.from({length:towers.length},()=>[0,0])
 const chapter=n=>Math.floor(n/10),label=n=>(chapter(n)+1)+'-'+(n%10+1)
-const runes=towers.flatMap(t=>['威力 +45%','攻速 +40%','射程 +30%'].map(x=>t[0]+x))
+const runeNames=['威力','攻速','射程'].map((v,i)=>v+' +'+Math.round((combatConfig.runes[i]-1)*100)+'%')
+const runes=towers.flatMap(t=>runeNames.map(x=>t[0]+x))
+const towerOrder=towerDefs.map(t=>t.legacyId).sort((a,b)=>Number(!!heroes[a])-Number(!!heroes[b]))
+const firstHero=towerOrder.find(i=>heroes[i])
+
 function fresh(){
- return {lavaShards:false,venom:0,venomPower:0,venomSpeed:0,meteorTwin:false,meteorRadius:0,meteorFire:0,capacity:towers.map((_,i)=>baseCapacity(i)),mapVersion:2,evolved:Array(towers.length).fill(false),talent:talents(),gold:0,cores:0,open:0,best:-1,level:0,lv:Array(towers.length).fill(0),skills:Array(towers.length).fill(0),owned:towers.map((_,i)=>i===0),buff:buffs.map(()=>0),runes:[0],maps:{},wins:[],stars:{},coreClaims:{},runs:0,progress:0,rate:0,time:Date.now(),mode:1,speed:1,auto:-1}
+ return {lavaShards:false,venom:0,venomPower:0,venomSpeed:0,meteorTwin:false,meteorRadius:0,meteorFire:0,capacity:towers.map((_,i)=>baseCapacity(i)),mapVersion:2,evolved:Array(towers.length).fill(false),talent:talents(),gold:0,cores:0,open:0,best:-1,level:0,lv:Array(towers.length).fill(0),skills:Array(towers.length).fill(0),owned:towers.map((_,i)=>i===0),buff:buffs.map(()=>0),runes:[0],maps:{},wins:[],stars:{},coreClaims:{},runs:0,rate:0,time:Date.now(),mode:1,speed:1,auto:-1}
 }
 
 function buildable(n,x,y){
@@ -233,6 +218,10 @@ function migrateMaps(p,version=p.mapVersion){
   }
   p.evolved[4]=false
  }
+ for(let i=p.owned.length;i<towers.length;i++){
+  p.owned[i]=p.evolved[i]=false;p.lv[i]=p.skills[i]=0
+  p.capacity[i]=baseCapacity(i);p.talent[i]=[0,0]
+ }
  if(p.best>=29)p.open=Math.min(lastLevel,p.best+1)
  for(const [key,items] of Object.entries(p.maps)){
  const n=+key
@@ -249,107 +238,6 @@ function migrateMaps(p,version=p.mapVersion){
  p.mapVersion=2
  return p
 }
-const variants=[
- ['千羽','每三次射击触发扇射，半径与目标数翻倍'],
- ['熔核','直接伤害附加 4 秒燃烧，最低每秒 80%'],
- ['极夜','每四击冻结 1.2 秒，首领除外'],
- ['天链','每次放电附带 4 秒易伤，受到直击 +30%'],
- ['天崩','全域陨击 · 射程为地图对角线的 92%，优先首领与密集怪群。基础间隔 9 秒，单发 8 倍星陨伤害，每第三击伤害再翻倍。'],
- ['噬生','对中毒敌人追加最大生命 12% 的伤害，首领 1%'],
- ['日冕','锁定精英或首领时造成三倍伤害并扩束'],
- ['龙卷','每三击产生涡流，将非首领拖回 70 像素']
-]
-const abilities=[
- '胶体吸收风羽直击 15%，旋风额外增伤 25%',
- '每 4 秒冲刺，霜晶减速期间无法冲刺',
- '硬壳降低直击 15%，中毒或遭星陨时失效',
- '振翅抵抗击退，雷鸣额外增伤 30%',
- '每秒再生 1.5%，灼烧或中毒时停止恢复',
- '半血后加速 25%，中毒可压制加速',
- '石肤抵抗击退，减速后受星陨伤害 +60%',
- '降低风羽伤害 30%，光棱与雷鸣可显形 3 秒并使其易伤',
- '钻沙减免溅射 20%，减速期间失效',
- '金甲减伤 20%，灼烧或光棱可熔甲 4 秒',
- '减速后仍保留 80% 移速，受烬火额外伤害 30%',
- '低于四成生命时减伤 25%，中毒时失效',
- '毒伤持续时间减半，灼烧伤害翻倍',
- '周期闪避风羽直击的 50%，减速可破除',
- '体型巨大，免疫击退，光棱额外增伤 50%',
- '每 3 秒冲刺，霜晶减速时无法冲刺',
- '低于 80 的直击减伤 35%，星陨和腐藤绕过硬壳',
- '溅射减伤 40%，光棱折射可穿透',
- '每秒恢复 5%，灼烧或中毒时停止恢复',
- '免疫冻结，减速后仍保留 80% 移速，烬火额外增伤 40%',
- '残血加速 45%，旋风可使加速失效 2 秒',
- '免疫灼烧，受到霜晶额外伤害 50%',
- '雷电减伤 40%，中毒后逆转为增伤 30%',
- '每 5 秒前 1 秒减伤 40%，光棱无视此效果'
-]
-// name, species, affinity, life, speed, palette, trait
-const additions=[
- ['荆刺甲虫',0,2,1.3,58,'#92c345','首次命中减伤 50%，星陨可直接破壳'],
- ['草药师',1,4,.9,69,'#59bf8a','半血时回复 20% 生命一次，灼烧阻断'],
- ['林地鹿',2,1,.86,87,'#a9c16b','每受一次攻击加速 5%，最多四层，减速清空'],
- ['萤灯灵',3,3,.78,73,'#ffde74','未受控制时溅射减伤 30%，雷鸣可穿透'],
- ['潜沙蝎',0,0,.93,78,'#c99139','首击后潜伏 1 秒，直击减伤 40%，中毒可破除'],
- ['砂岩投手',1,2,1.35,52,'#e08555','护甲每次受击减弱，初始减伤 36%，风羽可快速剥离'],
- ['赤鬃狮',2,1,1.1,80,'#d98732','每 5 秒猛冲，击退可压制 3 秒'],
- ['熔沙魔',4,4,1.2,60,'#f87349','火焰直击减半，减速后火焰增伤 50%'],
- ['石英蠕虫',5,2,1.5,50,'#ffcb97','防御连续相同塔种，换塔攻击可破防'],
- ['冰盾斥候',1,5,.85,91,'#90ccf4','抵挡首次减速，灼烧可破盾'],
- ['霜牙狼',2,1,.9,89,'#bbdbef','每次被击退后加速 2 秒，毒素压制'],
- ['极光灵',3,3,.92,77,'#92ffdf','每 4 秒净化燃烧和中毒，光棱延长状态'],
- ['寒晶魔',4,5,1.25,59,'#81a4fa','冻结时易碎，星陨增伤 100%'],
- ['雪蚕',5,5,1,66,'#dcfaff','残血时结茧 1 秒，停步并减伤，烬火可穿透'],
- ['潮汐蟹',0,2,1.35,54,'#ef6751','每 6 秒闭壳 2 秒，雷鸣可破壳'],
- ['礁岛水手',1,1,.89,81,'#42cbb9','半血后乘浪冲刺一次，霜晶打断'],
- ['海鳞兽',2,2,1.4,56,'#4e9cb7','附带 25% 护鳞，腐藤令护鳞失效'],
- ['浪花灵',3,3,.75,89,'#4fd9ff','每 3 秒洗去灼烧，雷鸣增伤 40%'],
- ['深渊魔',4,4,1.14,67,'#6753bd','低于半血时每秒恢复 4%，中毒阻断'],
- ['海葵虫',5,4,1,63,'#ff8bc0','遭受三次直击后再生一次，持续伤害可阻止'],
- ['电鳗虫',5,1,.72,96,'#eacc53','雷击后加速 1 秒，减速状态下失效'],
- ['潮歌者',3,3,.92,78,'#9198ff','首次被控制后获得 3 秒减速抗性'],
- ['珊瑚甲虫',0,0,.83,88,'#fe9681','满血时抵抗溅射，风羽直接穿甲'],
- ['漩涡魔',4,5,1.16,64,'#407fdf','击退强度减半，减速时受到 40% 额外直击'],
- ['蜜露蜂',0,1,.68,101,'#ffda43','满血加速 30%，受伤后恢复常速'],
- ['琥珀蚁',0,2,1.28,58,'#dc7629','甲壳减伤 30%，烬火熔甲 3 秒'],
- ['冰翼蛾',0,5,.82,85,'#99faff','受寒后加速振翅，灼烧时额外承伤 40%'],
- ['苔帽药童',1,4,.92,69,'#93d53e','未受伤 2 秒后每秒恢复 5%，持续伤害可打断'],
- ['黄沙旗手',1,1,1,76,'#ffac51','每三次受击冲刺 1 秒，旋风重置计数并中断冲刺'],
- ['潜水工匠',1,2,1.26,58,'#29baba','气罩抵挡 40% 伤害，雷鸣或光棱可永久击破'],
- ['荆棘野猪',2,2,1.42,57,'#bc7349','生命高于 60% 减伤 25%，中毒可绕过'],
- ['沙丘跳鼠',2,1,.69,94,'#ffdf9a','每前进 300 像素跳跃加速，冰霜或毒沼压制'],
- ['雪脊牦牛',2,5,1.46,54,'#afbadb','受击退后重整 2 秒，移速减半并额外承伤 30%'],
- ['露珠灵',3,3,.79,78,'#72edca','每 3 秒凝露 1 秒，减伤 35%，雷鸣命中凝露时增伤 60%'],
- ['霜镜灵',3,3,.89,74,'#baadff','抵抗光棱 40%，灼烧或雷击后 2 秒内光棱增伤 80%'],
- ['海风灵',3,1,.78,91,'#50edfc','旋风命中后失速 2 秒，期间风羽伤害翻倍'],
- ['熔核魔',4,2,1.32,55,'#ff573c','每三次受击泄露核心 1.5 秒，期间直击增伤 50%'],
- ['冻焰魔',4,5,1.09,66,'#746aff','冰火交替命中时，本次伤害翻倍'],
- ['盐雾魔',4,3,1.01,68,'#bc80db','毒沼中直击增伤 60%，其他位置抵抗溅射 25%'],
- ['流沙蠕虫',5,0,1.06,69,'#e1b35c','每 4 秒潜行 1 秒，移速翻倍，星陨震慑 4 秒'],
- ['雪绒虫',5,4,1.11,60,'#ffe0fd','首次降到半血时蜕皮，清除中毒和冰缓，灼烧阻止蜕皮'],
- ['夜光海蛞蝓',5,4,1.08,62,'#97e952','受雷击后发光 3 秒，期间任何直击增伤 35%'],
- ['熔岩蚁',0,0,.79,76,'#ed7431','成群移动，受霜晶伤害提高 40%'],
- ['炭火斥候',1,1,.72,92,'#ffbd51','低于半血疾跑，毒沼压制'],
- ['火山犀',2,2,1.48,47,'#a25749','硬皮减伤 25%，星陨和天崩穿透'],
- ['灰烬灵',3,3,.85,70,'#ffc279','灼烧时加速，雷鸣额外增伤 40%'],
- ['熔脊虫',5,4,1.12,59,'#e05732','每秒恢复 3% 生命，冰缓或中毒阻断'],
- ['玄武魔',4,2,1.36,51,'#99597e','受击退后护甲破裂 2 秒，承伤提高 50%'],
- ['赤晶蛾',0,1,.7,98,'#ff9391','每 4 秒振翅加速，霜晶可以压制'],
- ['炉心匠',1,4,.98,65,'#db9558','首次低于半血回复 20%，中毒打断'],
- ['炎牙猎犬',2,1,.87,89,'#fc5431','满血加速 25%'],
- ['烟尘精',3,3,.81,77,'#ceacd2','溅射减伤 30%，雷鸣无视'],
- ['硫磺魔',4,4,1.17,60,'#ffd55e','中毒时直击增伤 50%'],
- ['黑曜巨蠕',5,2,1.6,45,'#9372af','光棱破甲 3 秒，其间直击增伤 40%']
-]
-for(const [name,,f,,,,effect] of additions){mobs.push(name);family.push(f);abilities.push(effect)}
-const pools=[
- [0,1,3,5,48,4,12,51,15,24,54,25,26,57,27,18],
- [8,2,6,9,55,11,21,49,20,28,52,29,30,63,31,32,60],
- [10,7,13,14,50,17,19,56,23,33,58,34,35,64,36,37,61],
- [38,39,40,41,59,42,43,53,44,45,65,46,47,62,16,22],
- [66,67,68,69,70,71,72,73,74,75,76,77]
-]
 const roster=n=>{
  const pool=pools[chapter(n)]
  return pool.slice(0,3+Math.ceil((pool.length-3)*(n%10)/9))
@@ -357,13 +245,6 @@ const roster=n=>{
 const towerName=(p,i)=>p.evolved[i]?variants[i][0]:towers[i][0]
 
 // Each entry selects a combat trait from that stage's existing species.
-const priorities=[
- [-1,1,0,4,1,2,4,3,0,2],
- [2,1,4,2,0,1,4,0,1,2],
- [3,5,3,5,3,5,1,4,5,3],
- [2,1,3,4,2,1,0,5,3,4],
- [0,2,4,3,1,2,4,0,3,2]
-]
 const priorityAt=n=>priorities[chapter(n)][n%10]
 function spawnPool(n){
  const ids=roster(n),f=priorityAt(n),main=ids.filter(t=>family[t]===f)

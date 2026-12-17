@@ -1,0 +1,82 @@
+{
+  "id": "arrow",
+  "legacyId": 0,
+  "name": "风羽",
+  "glyph": "箭",
+  "color": "#9fee95",
+  "summary": "速射",
+  "base": {
+    "damage": 16,
+    "cooldown": 0.28,
+    "range": 170
+  },
+  "attack": {
+    "element": "arrow",
+    "radius": 34,
+    "targets": 3,
+    "delay": 0
+  },
+  "counter": {
+    "strong": 1,
+    "weak": 2
+  },
+  "growth": 0.15,
+  "talents": [
+    {
+      "name": "连弩",
+      "description": "攻速 +{percent}",
+      "step": 0.06
+    },
+    {
+      "name": "贯穿",
+      "description": "目标 +{step}",
+      "step": 2
+    }
+  ],
+  "skills": [
+    {
+      "name": "双矢",
+      "cores": 2
+    },
+    {
+      "name": "穿云",
+      "cores": 3
+    },
+    {
+      "name": "鹰眼",
+      "cores": 4
+    },
+    {
+      "name": "箭雨",
+      "cores": 5
+    }
+  ],
+  "special": {},
+  "unlock": {},
+  "hero": null,
+  "capacity": {
+    "initial": 2,
+    "prices": [
+      0,
+      6500,
+      15000,
+      85000,
+      270000
+    ]
+  },
+  "evolution": {
+    "name": "千羽",
+    "description": "每三次射击触发扇射，半径与目标数翻倍",
+    "level": 12,
+    "talent": 2,
+    "cores": 4
+  },
+  "media": {
+    "sprite": 0,
+    "evolvedSprite": 8,
+    "sound": 0,
+    "fxSeconds": 0.27
+  },
+  "crowd": 0,
+  "effects": []
+}

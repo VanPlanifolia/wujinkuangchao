@@ -1,0 +1,30 @@
+{
+  "id": "spirits-58",
+  "legacyId": 58,
+  "name": "霜镜灵",
+  "race": "spirits",
+  "family": 3,
+  "color": "#baadff",
+  "chapter": 3,
+  "order": 10,
+  "health": 0.89,
+  "speed": 74,
+  "description": "抵抗光棱 40%，灼烧或雷击后 2 秒内光棱增伤 80%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "refraction",
+      "seconds": 2,
+      "exposed": 1.8,
+      "normal": 0.6
+    }
+  ]
+}

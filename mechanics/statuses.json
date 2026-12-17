@@ -1,0 +1,10 @@
+{
+  "burn": "refresh",
+  "scorch": "strongest",
+  "poison": "longest",
+  "freeze": "refresh",
+  "slow": "refresh",
+  "mire": "refresh",
+  "mark": "refresh",
+  "fragile": "stack"
+}

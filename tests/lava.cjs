@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-eval(['data/config','systems/economy','systems/formation','systems/battle'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
+eval(['data/catalog','data/config','systems/economy','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
 for(const radius of [31,79,volleyRadius(1,4,8,49,true)]){
  assert.equal(emberDamage(0,radius),1)
  assert(Math.abs(emberDamage((radius/2)**2,radius)-.6)<1e-10)

@@ -1,0 +1,34 @@
+{
+  "id": "spirits-35",
+  "legacyId": 35,
+  "name": "极光灵",
+  "race": "spirits",
+  "family": 3,
+  "color": "#92ffdf",
+  "chapter": 3,
+  "order": 12,
+  "health": 0.92,
+  "speed": 77,
+  "description": "每 4 秒净化燃烧和中毒，光棱延长状态",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "disrupt",
+      "seconds": 5
+    },
+    {
+      "event": "move",
+      "rule": "cleanse",
+      "seconds": 4,
+      "interval": 4
+    }
+  ]
+}

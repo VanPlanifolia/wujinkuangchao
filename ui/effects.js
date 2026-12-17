@@ -144,7 +144,7 @@ function drawBogs(){
 }
 const impactArt=[featherVolley,fireBloom,iceBloom,arcChain,starStrike,toxicVines,prismRay,cyclone]
 function attackFx(e){
- const i=e.g.i===9?5:e.g.i,t=Math.max(0,Math.min(1,(b.time-e.start)/(e.end-e.start)))
+ const i=attackKind[e.g.i],t=Math.max(0,Math.min(1,(b.time-e.start)/(e.end-e.start)))
  const r=e.radius
  c.save();c.lineCap='round';c.lineJoin='round';c.globalAlpha=1-t**3
  if(i!==0&&i!==3&&i!==6)c.translate(e.x,e.y)

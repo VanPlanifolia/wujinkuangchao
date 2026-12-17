@@ -52,3 +52,33 @@
  .sleeve>.row{padding:2px 6px}
  #records{max-height:none}
 }
+#records{position:relative;overflow-anchor:none;padding:0 4px 4px}
+.album{margin-bottom:8px;border-radius:8px;background:#0d1f26;border:1px solid #354e54;overflow:hidden}
+#modal #records .albumTab{display:flex;gap:16px;padding:10px 17px 10px 13px;border:0;background:linear-gradient(105deg,color-mix(in srgb,var(--accent) 15%,#10222d),#162c35 72%);box-shadow:inset 0 1px #ffffff0d}
+#modal #records .albumTab:hover,#modal #records .albumTab:focus-visible{box-shadow:inset 0 0 0 1px var(--accent);outline:none}
+#records .albumTab b{flex:1;font-size:16px;line-height:1.4;letter-spacing:1px}
+#records .albumTab small{display:block;color:var(--accent);font-size:11px;letter-spacing:2px}
+#records .albumTab .albumCount{color:#d2e3df;font:12px/1.5 system-ui;min-width:84px;text-align:right;font-variant-numeric:tabular-nums}
+.albumCount i{display:block;margin-top:5px;height:5px;background:linear-gradient(to right,var(--accent) var(--filled),#091820 var(--filled));border-radius:3px;box-shadow:0 1px #ffffff15}
+.foldArrow{height:8px;width:8px;border:solid #bbd1c7;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .32s}
+[aria-expanded=true] .foldArrow{transform:rotate(225deg);border-color:var(--accent)}
+.folderIcon{position:relative;width:52px;aspect-ratio:52/42;filter:drop-shadow(0 3px 2px #05131788)}
+.folderIcon:before{content:"";position:absolute;inset:17% 0 0;background:color-mix(in srgb,var(--accent) 60%,#192330);clip-path:polygon(0 0,36% 0,46% 14%,100% 14%,100% 100%,0 100%);border-radius:4px}
+.miniDisc{position:absolute;right:7%;top:5%;width:68%;aspect-ratio:1;border-radius:50%;border:1px solid #80908f;background:radial-gradient(circle,#111d24 6%,var(--accent) 7% 29%,transparent 30%),conic-gradient(from 15deg,transparent,#fff4 12%,transparent 22%,transparent 57%,#fff4 65%,transparent 76%),repeating-radial-gradient(#061017 0 2px,#283942 2px 3px);transition:transform .4s}
+.folderIcon svg{position:absolute;inset:auto 0 0;width:100%;background:linear-gradient(#fffa,transparent 55%),var(--accent);border-top:2px solid #fff9;border-radius:3px;transform-origin:bottom;transition:transform .4s}
+[aria-expanded=true] .folderIcon svg{transform:perspective(75px) rotateX(-34deg)}
+[aria-expanded=true] .miniDisc{transform:translateY(-16%) rotate(40deg)}
+.album:has([aria-pressed=true]){border-color:var(--accent)}
+.album:has([aria-pressed=true]) .albumTab b{color:var(--accent)}
+.scrollSheet{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease-in-out}
+.scrollSheet>div{overflow:hidden;min-height:0;position:relative}
+.scrollSheet button:last-child{margin-bottom:6px!important}
+.scrollSheet>div:after{content:"";position:absolute;left:0;right:0;bottom:0;pointer-events:none;height:6px;background:linear-gradient(#54412c,#f9df97 30%,#bf9149 68%,#59412a);box-shadow:0 -4px 8px #0006}
+[aria-expanded=true]+.scrollSheet{grid-template-rows:1fr}
+@media(max-width:880px),(max-height:600px){
+ #modal #records .albumTab{gap:8px;padding:6px 9px}
+ #records .albumTab b{font-size:14px}
+ .folderIcon{width:40px}
+ .album{margin-bottom:5px}
+}
+@media(prefers-reduced-motion:reduce){.scrollSheet,.folderIcon svg,.miniDisc,.foldArrow{transition:none}}

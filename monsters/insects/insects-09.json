@@ -1,0 +1,30 @@
+{
+  "id": "insects-09",
+  "legacyId": 9,
+  "name": "金甲虫",
+  "race": "insects",
+  "family": 2,
+  "color": "#ecad36",
+  "chapter": 2,
+  "order": 3,
+  "health": 1.6,
+  "speed": 52,
+  "description": "金甲减伤 20%，灼烧或光棱可熔甲 4 秒",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "shell",
+      "seconds": 4,
+      "melted": 1,
+      "armored": 0.8
+    }
+  ]
+}

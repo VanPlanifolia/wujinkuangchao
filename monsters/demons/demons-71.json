@@ -1,0 +1,29 @@
+{
+  "id": "demons-71",
+  "legacyId": 71,
+  "name": "玄武魔",
+  "race": "demons",
+  "family": 2,
+  "color": "#99597e",
+  "chapter": 5,
+  "order": 5,
+  "health": 1.36,
+  "speed": 51,
+  "description": "受击退后护甲破裂 2 秒，承伤提高 50%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "reveal",
+      "seconds": 2,
+      "factor": 1.5
+    }
+  ]
+}

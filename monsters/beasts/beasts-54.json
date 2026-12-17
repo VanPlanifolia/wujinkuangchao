@@ -1,0 +1,29 @@
+{
+  "id": "beasts-54",
+  "legacyId": 54,
+  "name": "荆棘野猪",
+  "race": "beasts",
+  "family": 2,
+  "color": "#bc7349",
+  "chapter": 1,
+  "order": 10,
+  "health": 1.42,
+  "speed": 57,
+  "description": "生命高于 60% 减伤 25%，中毒可绕过",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "vitality",
+      "threshold": 0.6,
+      "factor": 0.75
+    }
+  ]
+}

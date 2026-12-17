@@ -1,0 +1,36 @@
+{
+  "id": "spirits-41",
+  "legacyId": 41,
+  "name": "浪花灵",
+  "race": "spirits",
+  "family": 3,
+  "color": "#4fd9ff",
+  "chapter": 4,
+  "order": 3,
+  "health": 0.75,
+  "speed": 89,
+  "description": "每 3 秒洗去灼烧，雷鸣增伤 40%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "element",
+      "element": "lightning",
+      "factor": 1.4
+    },
+    {
+      "event": "move",
+      "rule": "wash",
+      "seconds": 3,
+      "immunity": 0.5,
+      "interval": 3
+    }
+  ]
+}

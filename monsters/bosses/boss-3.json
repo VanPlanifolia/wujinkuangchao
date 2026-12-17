@@ -1,0 +1,11 @@
+{
+  "id": "boss-3",
+  "name": "永夜巨灵",
+  "chapter": 3,
+  "race": "demons",
+  "health": 32,
+  "speed": 52,
+  "leak": 100,
+  "spawnAt": 0.68,
+  "sprite": 14
+}

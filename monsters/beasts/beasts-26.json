@@ -1,0 +1,33 @@
+{
+  "id": "beasts-26",
+  "legacyId": 26,
+  "name": "林地鹿",
+  "race": "beasts",
+  "family": 1,
+  "color": "#a9c16b",
+  "chapter": 1,
+  "order": 12,
+  "health": 0.86,
+  "speed": 87,
+  "description": "每受一次攻击加速 5%，最多四层，减速清空",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "haste",
+      "limit": 4
+    },
+    {
+      "event": "move",
+      "rule": "haste",
+      "factor": 0.05
+    }
+  ]
+}

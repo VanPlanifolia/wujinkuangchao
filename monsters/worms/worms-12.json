@@ -1,0 +1,22 @@
+{
+  "id": "worms-12",
+  "legacyId": 12,
+  "name": "毒斑虫",
+  "race": "worms",
+  "family": 4,
+  "color": "#d887d4",
+  "chapter": 1,
+  "order": 6,
+  "health": 1,
+  "speed": 60,
+  "description": "毒伤持续时间减半，灼烧伤害翻倍",
+  "resist": {
+    "heat": 2,
+    "poisonDuration": 0.5,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": []
+}

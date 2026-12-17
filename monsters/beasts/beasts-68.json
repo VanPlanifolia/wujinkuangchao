@@ -1,0 +1,29 @@
+{
+  "id": "beasts-68",
+  "legacyId": 68,
+  "name": "火山犀",
+  "race": "beasts",
+  "family": 2,
+  "color": "#a25749",
+  "chapter": 5,
+  "order": 2,
+  "health": 1.48,
+  "speed": 47,
+  "description": "硬皮减伤 25%，星陨和天崩穿透",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "stoneShell",
+      "impact": 1,
+      "normal": 0.75
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "spirits-45",
+  "legacyId": 45,
+  "name": "潮歌者",
+  "race": "spirits",
+  "family": 3,
+  "color": "#9198ff",
+  "chapter": 4,
+  "order": 9,
+  "health": 0.92,
+  "speed": 78,
+  "description": "首次被控制后获得 3 秒减速抗性",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "resist",
+      "seconds": 3
+    }
+  ]
+}

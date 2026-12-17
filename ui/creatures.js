@@ -1,7 +1,3 @@
-const breeds=['虫族','哥布林','野兽','精怪','恶魔','软体蠕虫']
-const breed=[5,1,0,0,3,2,1,3,5,0,3,4,5,2,4,0,2,3,5,3,1,4,0,4]
-const inks=['#a9e575','#99d661','#5195bb','#ffbb38','#7be4bf','#ce653a','#b7d84a','#c493ff','#ec9e47','#ecad36','#96edff','#f66a54','#d887d4','#888dc8','#9273dc','#ffa92a','#72b596','#c6a2ff','#dc6674','#65ceff','#51c998','#ff8040','#bea2ff','#e778c0']
-for(const [,k,,,,col] of additions){breed.push(k);inks.push(col)}
 function oval(x,y,w,h,col,edge){
  c.beginPath();c.ellipse(x,y,w,h,0,0,2*Math.PI)
  if(edge){c.lineWidth=3;c.strokeStyle=edge;c.stroke()}
@@ -106,7 +102,7 @@ const pixelMobs=document.createElement('canvas')
 pixelMobs.width=12*28;pixelMobs.height=28*mobs.length
 pixelMobs.getContext('2d').drawImage(atlas,0,0,pixelMobs.width,pixelMobs.height)
 function drawMob(u,a){
- const {x,y}=u,t=u.boss?[1,16,14,38,71][a]:u.type
+ const {x,y}=u,t=u.boss?bossDefs[a].sprite:u.type
  const size=u.boss?68:u.elite?40:23+t%4*2
  const phase=(u.d*.22+u.off+36)%12
  const frame=Math.floor(Math.floor(phase*graphics.frames/12)*12/graphics.frames)
@@ -124,6 +120,7 @@ function drawMob(u,a){
    if(u.support&MEND){c.fillStyle='#94f095';c.fillRect(x+3,line,4,3)}
   }
  }
+ if(u.eliteAura>b.time){c.fillStyle='#ffd36b';c.fillRect(x-5,y+size*.54,10,2)}
  if(u.flash>b.time||u.freeze>b.time)disk(x,y,size*.34,u.freeze>b.time?'#b4faffaa':(u.flashColor||'#fffce9')+'98')
  if(u.openUntil>b.time||u.stagger>b.time||u.melt>b.time){
  c.strokeStyle=u.stagger>b.time?'#b3efff':'#ffdd65';c.lineWidth=2

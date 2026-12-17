@@ -1,0 +1,28 @@
+{
+  "id": "beasts-74",
+  "legacyId": 74,
+  "name": "炎牙猎犬",
+  "race": "beasts",
+  "family": 1,
+  "color": "#fc5431",
+  "chapter": 5,
+  "order": 8,
+  "health": 0.87,
+  "speed": 89,
+  "description": "满血加速 25%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "move",
+      "rule": "ambush",
+      "factor": 1.25
+    }
+  ]
+}

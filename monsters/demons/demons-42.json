@@ -1,0 +1,29 @@
+{
+  "id": "demons-42",
+  "legacyId": 42,
+  "name": "深渊魔",
+  "race": "demons",
+  "family": 4,
+  "color": "#6753bd",
+  "chapter": 4,
+  "order": 5,
+  "health": 1.14,
+  "speed": 67,
+  "description": "低于半血时每秒恢复 4%，中毒阻断",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "move",
+      "rule": "heal",
+      "threshold": 0.5,
+      "rate": 0.04
+    }
+  ]
+}

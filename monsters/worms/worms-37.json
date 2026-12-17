@@ -1,0 +1,33 @@
+{
+  "id": "worms-37",
+  "legacyId": 37,
+  "name": "雪蚕",
+  "race": "worms",
+  "family": 5,
+  "color": "#dcfaff",
+  "chapter": 3,
+  "order": 15,
+  "health": 1,
+  "speed": 66,
+  "description": "残血时结茧 1 秒，停步并减伤，烬火可穿透",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "silk",
+      "factor": 0.4
+    },
+    {
+      "event": "move",
+      "rule": "cocoon",
+      "threshold": 0.3
+    }
+  ]
+}

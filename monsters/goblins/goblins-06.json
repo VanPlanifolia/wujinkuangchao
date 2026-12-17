@@ -1,0 +1,28 @@
+{
+  "id": "goblins-06",
+  "legacyId": 6,
+  "name": "岩盾兵",
+  "race": "goblins",
+  "family": 2,
+  "color": "#b7d84a",
+  "chapter": 2,
+  "order": 2,
+  "health": 2,
+  "speed": 40,
+  "description": "石肤抵抗击退，减速后受星陨伤害 +60%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 0,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "brittle",
+      "factor": 1.6
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "insects-46",
+  "legacyId": 46,
+  "name": "珊瑚甲虫",
+  "race": "insects",
+  "family": 0,
+  "color": "#fe9681",
+  "chapter": 4,
+  "order": 11,
+  "health": 0.83,
+  "speed": 88,
+  "description": "满血时抵抗溅射，风羽直接穿甲",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "ambush",
+      "factor": 0.5
+    }
+  ]
+}

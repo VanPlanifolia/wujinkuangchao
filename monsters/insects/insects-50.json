@@ -1,0 +1,33 @@
+{
+  "id": "insects-50",
+  "legacyId": 50,
+  "name": "冰翼蛾",
+  "race": "insects",
+  "family": 5,
+  "color": "#99faff",
+  "chapter": 3,
+  "order": 4,
+  "health": 0.82,
+  "speed": 85,
+  "description": "受寒后加速振翅，灼烧时额外承伤 40%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "heated",
+      "factor": 1.4
+    },
+    {
+      "event": "move",
+      "rule": "chilled",
+      "factor": 1.5
+    }
+  ]
+}

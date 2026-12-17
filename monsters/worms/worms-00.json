@@ -1,0 +1,29 @@
+{
+  "id": "worms-00",
+  "legacyId": 0,
+  "name": "青胶虫",
+  "race": "worms",
+  "family": 0,
+  "color": "#a9e575",
+  "chapter": 1,
+  "order": 0,
+  "health": 1,
+  "speed": 67,
+  "description": "胶体吸收风羽直击 15%，旋风额外增伤 25%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "gel",
+      "arrow": 0.85,
+      "wind": 1.25
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "boss-2",
+  "name": "赤砂领主",
+  "chapter": 2,
+  "race": "insects",
+  "health": 32,
+  "speed": 52,
+  "leak": 100,
+  "spawnAt": 0.68,
+  "sprite": 16
+}

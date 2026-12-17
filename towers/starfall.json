@@ -1,0 +1,87 @@
+{
+  "id": "starfall",
+  "legacyId": 4,
+  "name": "星陨",
+  "glyph": "星",
+  "color": "#ffe292",
+  "summary": "远程轰击",
+  "base": {
+    "damage": 65,
+    "cooldown": 3,
+    "range": 225
+  },
+  "attack": {
+    "element": "impact",
+    "radius": 100,
+    "targets": 120,
+    "delay": 0
+  },
+  "counter": {
+    "strong": 2,
+    "weak": 1
+  },
+  "growth": 0.15,
+  "talents": [
+    {
+      "name": "裂地",
+      "description": "重甲增伤 +{percent}",
+      "step": 0.15
+    },
+    {
+      "name": "陨坑",
+      "description": "半径 +{step}",
+      "step": 10
+    }
+  ],
+  "skills": [
+    {
+      "name": "双星",
+      "cores": 2
+    },
+    {
+      "name": "坍缩",
+      "cores": 3
+    },
+    {
+      "name": "星轨",
+      "cores": 4
+    },
+    {
+      "name": "流星雨",
+      "cores": 5
+    }
+  ],
+  "special": {
+    "linear": 0.9,
+    "curve": 0.25
+  },
+  "unlock": {
+    "cores": 4
+  },
+  "hero": null,
+  "capacity": {
+    "initial": 1,
+    "prices": [
+      0,
+      6500,
+      15000,
+      85000,
+      270000
+    ]
+  },
+  "evolution": {
+    "name": "天崩",
+    "description": "全域陨击 · 射程为地图对角线的 92%，优先首领与密集怪群。基础间隔 9 秒，单发 8 倍星陨伤害，每第三击伤害再翻倍。",
+    "level": 12,
+    "talent": 2,
+    "cores": 4
+  },
+  "media": {
+    "sprite": 4,
+    "evolvedSprite": 12,
+    "sound": 4,
+    "fxSeconds": 0.57
+  },
+  "crowd": 3,
+  "effects": []
+}

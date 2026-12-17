@@ -1,4 +1,4 @@
-const lavaCost=5
+const lavaCost=ember.lava.cost
 function unlockLava(p){
  if(!p.owned[1]||p.lavaShards||p.cores<lavaCost)return false
  p.cores-=lavaCost
@@ -8,12 +8,12 @@ function unlockLava(p){
 function stats(p,i,n=p.level,index=0){
  let [, , ,d,c,r]=towers[i],s=p.skills[i],has=k=>p.runes.includes(i*3+k)
  let [a,h]=p.talent[i]
- const meteor=i===8
- if(meteor){d*=8;c=9;r=.92*Math.hypot(worldW(n),worldH(n))/reachAt(n)}
- const blast=meteor?(128+10*h+8*(p.meteorRadius||0))*[1,1.28,1.58,1.95,2.25][chapter(n)]*(s>=2?1.6:1):0
- return {a,h,meteor,blast,lava:i===1&&!!p.lavaShards,fire:meteor?p.meteorFire||0:0,damage:d*(1+p.lv[i]*.15)*(has(0)?1.45:1)*(s>=1?1.35:1),cool:c/(i===0?1+.06*a:1)/(has(1)?1.4:1),range:r*reachAt(n)*(i===2&&s>=2?1.15:1)*(has(2)?1.3:1)*(s>=3?1.35:1),s}
+ const meteor=i===8,def=towerDefs[i],kind=attackKind[i],cfg=combatConfig
+ if(meteor){d*=skySpec.power;r=skySpec.diagonal*Math.hypot(worldW(n),worldH(n))/reachAt(n)}
+ const blast=meteor?(def.attack.radius+def.talents[1].step*h+skySpec.radiusStep*(p.meteorRadius||0))*difficulty.area[chapter(n)]*(s>=2?cfg.skillArea:1):0
+ return {a,h,meteor,blast,lava:i===1&&!!p.lavaShards,fire:meteor?p.meteorFire||0:0,damage:d*(1+p.lv[i]*def.growth)*(has(0)?cfg.runes[0]:1)*(s>=1?cfg.skillDamage:1),cool:c/(kind===0?1+def.talents[0].step*a:1)/(has(1)?cfg.runes[1]:1),range:r*reachAt(n)*(kind===2&&s>=2?def.special.skillRange:1)*(has(2)?cfg.runes[2]:1)*(s>=3?cfg.skillRange:1),s}
 }
-const cost=l=>360+120*l
+const cost=l=>prices.attack+prices.attackStep*l
 function upgrade(p,i){
  if(i<0||!p.owned[i]||p.gold<cost(p.lv[i]))return false
  p.gold-=cost(p.lv[i]++)
@@ -21,13 +21,14 @@ function upgrade(p,i){
 }
 function reward(p,b){
  let n=b.n,w=b.win,f=b.time/spawnSeconds(b.n),u=p.buff
- let value=b.kills*(1+.08*u[1])+b.elite*5*(1+.12*u[2])+b.boss*300*(1+.2*u[3])+400*Math.min(1,f)
- const payout=Math.floor(value*([1050,1200][n]??(n<10?1380:1700))/b.total*(1+n*.13+n*n*.009)*(1+.04*u[0])*(1+.08*u[9])*(w?1.3+.1*u[5]+(b.hp===100?.2+.1*u[6]:0):.78+.1*u[4]))
+ const r=income,v=r.buff
+ let value=b.kills*(1+v[1]*u[1])+b.elite*r.elite*(1+v[2]*u[2])+b.boss*r.boss*(1+v[3]*u[3])+r.time*Math.min(1,f)
+ const payout=Math.floor(value*(r.opening[n]??(n<10?r.first:r.later))/b.total*(1+n*r.linear+n*n*r.quadratic)*(1+v[0]*u[0])*(1+v[9]*u[9])*(w?r.win+v[5]*u[5]+(b.hp===100?r.perfect+v[6]*u[6]:0):r.loss+v[4]*u[4]))
  // A completed first defeat funds either the first unlock or an attack upgrade.
  if(n===0&&b.done&&!w&&p.best<0&&!p.owned[1]&&!p.startAid)return Math.max(unlocks[1].gold,payout)
  return payout
 }
-const stageCores=n=>n%10===9?5:2
+const stageCores=n=>n%10===9?income.bossCores:income.cores
 // Older saves received the full first-clear reward, regardless of remaining HP.
 function claimedCores(p,n){
  return p.coreClaims?.[n]??(p.wins.includes(n)?stageCores(n):0)
@@ -48,7 +49,7 @@ function settle(p,b){
  if(b.win){
  p.stars??={}
  p.stars[n]=Math.max(previousStars,stars)
- const paid=claimedCores(p,n),earned=stageCores(n)*(b.hp===100?1:.5)
+ const paid=claimedCores(p,n),rate=Math.min(1,b.hp===100?1:income.partial+income.buff[10]*p.buff[10]),earned=Math.round(stageCores(n)*rate*1000)/1000
  stageAward=Math.max(0,earned-paid)
  k+=stageAward
  p.coreClaims??={}
@@ -57,33 +58,30 @@ function settle(p,b){
  p.best=Math.max(n,p.best);p.open=Math.min(lastLevel,p.best+1)
  p.rate=Math.max(p.rate,g/Math.max(spawnSeconds(n),b.time))
  }
- p.progress+=b.win?1:Math.min(.9,b.time/spawnSeconds(b.n))
- if(p.progress>=6-p.buff[10]){p.progress-=6-p.buff[10];k++}
  p.runs++;p.gold+=g;p.cores+=k
  let before=p.lv[p.auto]
  while(upgrade(p,p.auto)){}
  return {g,k,stageAward,stars,previousStars,levels:p.auto<0?0:p.lv[p.auto]-before}
 }
-function talentCost(p,i,j){return 500+350*p.talent[i][j]}
+function talentCost(p,i,j){return prices.talent+prices.talentStep*p.talent[i][j]}
 function canTrain(p,i,j){
  const [a,h]=p.talent[i]
- return p.owned[i]&&p.lv[i]>=3&&(j===0||a>=3)&&p.talent[i][j]<8&&p.gold>=talentCost(p,i,j)
+ return p.owned[i]&&p.lv[i]>=prices.level&&(j===0||a>=prices.prerequisite)&&p.talent[i][j]<prices.maxTalent&&p.gold>=talentCost(p,i,j)
 }
 function train(i,j){
  if(canTrain(p,i,j)){p.gold-=talentCost(p,i,j);p.talent[i][j]++}
  update()
 }
 // Each purchase grants one permanent placement of that tower on every map.
-const capacityPrices=[0,6500,15000,85000,270000]
 function expansionCost(p,i){
  if(i===8)return Infinity
- if(i===9)return capacity(p,i)===1?350000:Infinity
- return capacity(p,i)?capacityPrices[capacity(p,i)]??Infinity:Infinity
+ if(i===9)return capacity(p,i)===1?towerDefs[9].capacity.second.gold:Infinity
+ return capacity(p,i)?towerDefs[i].capacity.prices[capacity(p,i)]??Infinity:Infinity
 }
 function expandCapacity(p,i){
  const price=expansionCost(p,i)
  if(!Number.isFinite(price)||p.gold<price)return false
- if(i===9){if(!p.wins.includes(29)||p.lv[9]<35||p.cores<12)return false;p.cores-=12}
+ if(i===9){const q=towerDefs[i].capacity.second;if(!p.wins.includes(q.stage)||p.lv[i]<q.level||p.cores<q.cores)return false;p.cores-=q.cores}
  p.gold-=price
  p.capacity[i]++
  return true
@@ -92,8 +90,8 @@ function legalLayout(p,n,items){
  const counts=towers.map(()=>0)
  return items.every(({i,x,y},j)=>p.owned[i]&&++counts[i]<=capacity(p,i)&&fits(n,x,y,items,j))
 }
-const firePrices=[8000,16000,30000,50000,80000]
-const scorchRate=level=>level?.05+.03*level:0
+const {firePrices,radiusPrices}=skySpec
+const scorchRate=level=>level?skySpec.scorchBase+skySpec.scorchStep*level:0
 function upgradeFire(p){
  const price=firePrices[p.meteorFire]
  if(!p.owned[8]||!price||p.gold<price)return false
@@ -101,8 +99,7 @@ function upgradeFire(p){
  return true
 }
 const meteorLimit=p=>!p.owned[8]?0:p.meteorTwin?2:1
-const twin={stage:29,level:35,gold:350000,cores:12}
-const radiusPrices=[6000,12000,22000,36000,55000,80000,115000]
+const twin=towerDefs[8].capacity.second
 function canBuyTwin(p){
  return meteorLimit(p)===1&&p.wins.includes(twin.stage)&&p.lv[8]>=twin.level&&p.gold>=twin.gold&&p.cores>=twin.cores
 }
@@ -124,14 +121,12 @@ function towerOrdinal(items,i,j=items.length){
  return count
 }
 function learnVenom(p){
- const fee=[6,12][p.venom]
- if(!p.wins.includes(9)||!p.owned[9]||!fee||p.cores<fee)return false
+ const fee=boneSpec.fees[p.venom]
+ if(!p.wins.includes(boneSpec.stage)||!p.owned[9]||!fee||p.cores<fee)return false
  p.cores-=fee;p.venom++;return true
 }
-const unlocks=[
- {},{gold:650},{cores:5,gold:5900},{cores:9,gold:14500},
- {cores:4},{cores:6},{cores:5},{cores:4},{cores:heroes[8].fee},{cores:heroes[9].fee}
-]
+const unlocks=towerDefs.map(t=>t.unlock)
+const skillPrice=(p,i)=>towerDefs[i].skills[p.skills[i]]?.cores
 function unlockLabel(i){
  const {gold,cores}=unlocks[i]
  return [gold&&'● '+gold.toLocaleString(),cores&&'◆ '+cores].filter(Boolean).join(' 或 ')
@@ -145,14 +140,14 @@ function unlockTower(p,i,currency){
 }
 const venomPaths=['venomPower','venomSpeed']
 function venomStats(p){
- return {perStack:10+2*(p.venomPower||0),hitsNeeded:10-(p.venomSpeed||0)}
+ return {perStack:boneSpec.fragile+boneSpec.fragileStep*(p.venomPower||0),hitsNeeded:boneSpec.hits-(p.venomSpeed||0)}
 }
 function venomFee(p,path){
- return [3,5,7,9,12][p[venomPaths[path]]||0]
+ return boneSpec.prices[p[venomPaths[path]]||0]
 }
 function upgradeVenom(p,path){
  const fee=venomFee(p,path)
- if(!p.owned[9]||!p.wins.includes(9)||![0,1].includes(path)||p.venom<=path||!fee||p.cores<fee)return false
+ if(!p.owned[9]||!p.wins.includes(boneSpec.stage)||![0,1].includes(path)||p.venom<=path||!fee||p.cores<fee)return false
  p.cores-=fee
  p[venomPaths[path]]=(p[venomPaths[path]]||0)+1
  return true

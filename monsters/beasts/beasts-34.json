@@ -1,0 +1,33 @@
+{
+  "id": "beasts-34",
+  "legacyId": 34,
+  "name": "霜牙狼",
+  "race": "beasts",
+  "family": 1,
+  "color": "#bbdbef",
+  "chapter": 3,
+  "order": 11,
+  "health": 0.9,
+  "speed": 89,
+  "description": "每次被击退后加速 2 秒，毒素压制",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "sprint",
+      "seconds": 2
+    },
+    {
+      "event": "move",
+      "rule": "rage",
+      "factor": 1.35
+    }
+  ]
+}

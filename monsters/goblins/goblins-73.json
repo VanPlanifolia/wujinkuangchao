@@ -1,0 +1,29 @@
+{
+  "id": "goblins-73",
+  "legacyId": 73,
+  "name": "炉心匠",
+  "race": "goblins",
+  "family": 4,
+  "color": "#db9558",
+  "chapter": 5,
+  "order": 7,
+  "health": 0.98,
+  "speed": 65,
+  "description": "首次低于半血回复 20%，中毒打断",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "move",
+      "rule": "antidote",
+      "threshold": 0.5,
+      "heal": 0.2
+    }
+  ]
+}

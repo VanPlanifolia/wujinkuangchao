@@ -1,0 +1,92 @@
+{
+  "id": "prism",
+  "legacyId": 6,
+  "name": "光棱",
+  "glyph": "光",
+  "color": "#fff6bf",
+  "summary": "优先首领",
+  "base": {
+    "damage": 48,
+    "cooldown": 0.38,
+    "range": 195
+  },
+  "attack": {
+    "element": "light",
+    "radius": 30,
+    "targets": 2,
+    "delay": 0
+  },
+  "counter": {
+    "strong": 2,
+    "weak": 0
+  },
+  "growth": 0.15,
+  "talents": [
+    {
+      "name": "聚光",
+      "description": "首领与精英增伤 +{percent}",
+      "step": 0.2
+    },
+    {
+      "name": "棱镜",
+      "description": "目标 +{step}",
+      "step": 1
+    }
+  ],
+  "skills": [
+    {
+      "name": "聚焦",
+      "cores": 2
+    },
+    {
+      "name": "折射",
+      "cores": 3
+    },
+    {
+      "name": "光域",
+      "cores": 4
+    },
+    {
+      "name": "闪耀",
+      "cores": 5
+    }
+  ],
+  "special": {
+    "elite": 2
+  },
+  "unlock": {
+    "cores": 5
+  },
+  "hero": null,
+  "capacity": {
+    "initial": 1,
+    "prices": [
+      0,
+      6500,
+      15000,
+      85000,
+      270000
+    ]
+  },
+  "evolution": {
+    "name": "日冕",
+    "description": "锁定精英或首领时造成三倍伤害并扩束",
+    "level": 12,
+    "talent": 2,
+    "cores": 4
+  },
+  "media": {
+    "sprite": 6,
+    "evolvedSprite": 14,
+    "sound": 6,
+    "fxSeconds": 0.36
+  },
+  "crowd": 0,
+  "effects": [
+    {
+      "trigger": "evolvedHit",
+      "eliteOnly": true,
+      "multiplier": 3
+    }
+  ]
+}

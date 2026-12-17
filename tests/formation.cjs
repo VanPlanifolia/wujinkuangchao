@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-eval(['data/config','systems/economy','systems/formation','systems/battle'].map(x=>fs.readFileSync(x+'.js','utf8')).join('\n')+`
+eval(['data/catalog','data/config','systems/economy','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle'].map(x=>fs.readFileSync(x+'.js','utf8')).join('\n')+`
 function pack(types){
  const game=battle(fresh(),0,[])
  for(const [j,type] of types.entries()){
@@ -54,6 +54,49 @@ function series(ids,base){
 assert.equal(series([0,0,0,0],100),235)
 assert.equal(series([0,1,0,1],100),280)
 assert.equal(series([0,0,0,0],500),1000)
+function elitePack(){
+ const game=battle(fresh(),20,[])
+ game.sent=game.total
+ const xs=[100,260,275]
+ for(let j=0;j<3;j++){
+  spawn(game,j)
+  Object.assign(game.units[j],{type:j===2?5:j,elite:j>0,x:xs[j],y:80,hp:1000,max:1000,d:100,v:0})
+ }
+ updateFormation(game)
+ return game
+}
+{
+ const game=elitePack(),small=game.units[0],elite=game.units[1],second=game.units[2]
+ assert(!elite.eliteAura&&!second.eliteAura)
+ assert.equal(small.eliteAura,eliteAura.refresh)
+ assert.equal(resistance(small,game.time).heat,eliteAura.resist)
+ assert.equal(resistance(small,game.time).poisonDuration,eliteAura.resist)
+ assert.equal(resistance(small,game.time).push,eliteAura.resist)
+ assert.equal(auraDuration(small,game.time,4),4*eliteAura.resist)
+ hurt(game,small,0,100)
+ assert(Math.abs(1000-small.hp-100*eliteAura.guard)<1e-6)
+ assert(Math.abs(game.pack.auraBlocked-100*(1-eliteAura.guard))<1e-6)
+ const blocked=game.pack.auraBlocked
+ hurt(game,small,0,100,false,true)
+ assert.equal(small.hp,0)
+ assert.equal(game.pack.auraBlocked,blocked)
+}
+{
+ const game=elitePack(),small=game.units[0],elite=game.units[1]
+ small.d=10;small.v=1;elite.v=0
+ step(game,.05,false)
+ assert(Math.abs(small.d-10-.05*eliteAura.speed)<1e-6)
+ small.x=400;game.time=.7;updateFormation(game)
+ assert(!auraActive(small,game.time))
+ small.x=120;game.time=1;updateFormation(game)
+ assert(auraActive(small,game.time))
+ for(const source of game.units.slice(1))source.freeze=game.time+1
+ small.eliteAura=0;game.time=1.3;updateFormation(game)
+ assert(!auraActive(small,game.time))
+ for(const source of game.units.slice(1))source.freeze=0
+ small.eliteAura=0;small.boss=true;game.time=1.6;updateFormation(game)
+ assert(!small.eliteAura)
+}
 function trial(ids,level,third=7){
  const p=fresh();p.runes=[];p.lv.fill(level)
  const b=battle(p,0,ids.map((i,j)=>({i,x:38+162*j,y:routes[0][0][1]+80})))

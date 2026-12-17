@@ -1,0 +1,29 @@
+{
+  "id": "beasts-40",
+  "legacyId": 40,
+  "name": "海鳞兽",
+  "race": "beasts",
+  "family": 2,
+  "color": "#4e9cb7",
+  "chapter": 4,
+  "order": 2,
+  "health": 1.4,
+  "speed": 56,
+  "description": "附带 25% 护鳞，腐藤令护鳞失效",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "toxin",
+      "poisoned": 1,
+      "normal": 0.75
+    }
+  ]
+}

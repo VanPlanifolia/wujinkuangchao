@@ -1,0 +1,11 @@
+{
+  "id": "boss-4",
+  "name": "深潮海皇",
+  "chapter": 4,
+  "race": "insects",
+  "health": 32,
+  "speed": 52,
+  "leak": 100,
+  "spawnAt": 0.68,
+  "sprite": 38
+}

@@ -1,0 +1,29 @@
+{
+  "id": "demons-31",
+  "legacyId": 31,
+  "name": "熔沙魔",
+  "race": "demons",
+  "family": 4,
+  "color": "#f87349",
+  "chapter": 2,
+  "order": 14,
+  "health": 1.2,
+  "speed": 60,
+  "description": "火焰直击减半，减速后火焰增伤 50%",
+  "resist": {
+    "heat": 1,
+    "poisonDuration": 1,
+    "push": 1,
+    "freeze": false,
+    "slow": false,
+    "firstSlow": false
+  },
+  "traits": [
+    {
+      "event": "hit",
+      "rule": "steam",
+      "chilled": 1.5,
+      "normal": 0.5
+    }
+  ]
+}
