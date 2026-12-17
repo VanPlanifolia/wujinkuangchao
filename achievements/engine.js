@@ -7,6 +7,20 @@ const achievementBook=(()=>{
   epic:{name:'史诗',notes:[784,988,1175,1568,1976],gap:.055,volume:.22}
  }
  const entries=[
+  {id:'first-clear',event:'stage.firstCleared',rank:'common',hidden:false,
+   title:'喜报！勇者终于通关了 1-1',
+   description:'翡翠林地冒险者工会已经颁发『村口最强勇者』称号！至于为什么S/L了好多次，那那....勇者大人一定有他自己的理由！',
+   icon:{color:'#174f4a',paths:[
+    {fill:'#e3eef2',d:'M30 7H34V11H38V15H42V36H22V15H26V11H30Z'},
+    {fill:'#9ab6c5',d:'M34 11H38V15H34ZM36 15H42V36H36Z'},
+    {fill:'#ffffff',d:'M29 13H32V33H29Z'},
+    {fill:'#f4b63f',d:'M12 36H52V42H12ZM24 52H40V57H24Z'},
+    {fill:'#ffe18c',d:'M16 36H48V38H16ZM26 52H38V54H26Z'},
+    {fill:'#c98028',d:'M12 40H52V42H12Z'},
+    {fill:'#8e5c3f',d:'M27 42H37V52H27Z'},
+    {fill:'#5b3527',d:'M27 45H37V47H27ZM27 49H37V51H27Z'},
+    {fill:'#ffec99',d:'M49 11H51V15H55V17H51V21H49V17H45V15H49ZM15 19H18V22H15Z'}
+   ]}},
   {id:'fourth-wall',event:'collection.secretOpened',rank:'epic',hidden:true,
    title:'不要打破第四面墙！你这小聪明鬼！',description:'哦不不不不，你怎么知道这里有作弊码！',
    icon:{color:'#532b78',paths:[
@@ -32,14 +46,25 @@ const achievementBook=(()=>{
   if(!byEvent.has(item.event))byEvent.set(item.event,[])
   byEvent.get(item.event).push(item)
  }
- function award(player,event){
+ function award(player,event,now=Date.now()){
   const unlocked=[]
   for(const item of byEvent.get(event)||[]){
    if(player.achievements.includes(item.id))continue
    player.achievements.push(item.id)
+   player.achievementTimes??={}
+   player.achievementTimes[item.id]=now
    unlocked.push(item)
   }
   return unlocked
  }
- return {entries,ranks,award}
+ function ordered(times={}){
+  const rankOrder=Object.keys(ranks)
+  const stamp=id=>Number.isFinite(times?.[id])?times[id]:0
+  return entries.map((item,index)=>({item,index})).sort((a,b)=>{
+   const rarity=rankOrder.indexOf(b.item.rank)-rankOrder.indexOf(a.item.rank)
+   if(rarity)return rarity
+   return stamp(b.item.id)-stamp(a.item.id)||a.index-b.index
+  }).map(entry=>entry.item)
+ }
+ return {entries,ranks,award,ordered}
 })()

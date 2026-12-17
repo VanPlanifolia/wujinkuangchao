@@ -53,15 +53,27 @@ function achievementIcon(icon){
  disc.append(face)
  return disc
 }
+function achievementTimeText(item){
+ const stamp=p.achievementTimes?.[item.id]
+ if(!Number.isFinite(stamp))return '获取时间：未记录'
+ const date=new Date(stamp),pad=value=>String(value).padStart(2,'0')
+ return '获取时间：'+date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate())+' '+
+  pad(date.getHours())+':'+pad(date.getMinutes())+':'+pad(date.getSeconds())
+}
 function achievementCard(item,earned,first=false){
  const secret=item.hidden&&!earned
  const card=document.createElement(first?'div':'button')
  card.className='achievementCard '+(earned?item.rank:'locked')
  const badge=achievementIcon(secret?null:item.icon),body=document.createElement('div')
- const status=document.createElement('small'),title=document.createElement('b')
+ const status=document.createElement('small'),title=document.createElement('b'),time=document.createElement('small')
  status.textContent=secret?'隐藏成就':(first?'解锁':'')+achievementBook.ranks[item.rank].name+'成就'+(first?'':earned?' · 已获得':' · 未获得')
  title.textContent=secret?'尚未发现':item.title
  body.append(status,title)
+ time.className='achievementTime'
+ if(earned&&!first){
+  time.textContent=achievementTimeText(item)
+  body.append(time)
+ }
  card.append(badge,body)
  if(!first){
   card.disabled=secret
@@ -73,7 +85,7 @@ function achievementCard(item,earned,first=false){
     const detail=document.createElement('p')
     detail.textContent=item.description
     $('awardInfo').style.setProperty('--medal',getComputedStyle(card).getPropertyValue('--medal'))
-    $('awardInfo').replaceChildren(badge.cloneNode(true),status.cloneNode(true),title.cloneNode(true),detail)
+    $('awardInfo').replaceChildren(badge.cloneNode(true),status.cloneNode(true),title.cloneNode(true),time.cloneNode(true),detail)
     $('achievementDetail').showModal()
    }
   }
@@ -88,5 +100,5 @@ function achievementsPage(){
  <div id="achievementCards"></div>`
 }
 function renderAchievements(){
- $('achievementCards').replaceChildren(...achievementBook.entries.map(item=>achievementCard(item,p.achievements.includes(item.id))))
+ $('achievementCards').replaceChildren(...achievementBook.ordered(p.achievementTimes).map(item=>achievementCard(item,p.achievements.includes(item.id))))
 }

@@ -185,6 +185,7 @@ function finish(manual){
   advice:battleAdvice(b,p.lastReport),auto:p.auto}
  b=null;resetMapInput();closePage();refresh()
  showSettlement()
+ if(p.pendingResult.win&&!p.pendingResult.manual&&p.lastReport.n===0)grantAchievements('stage.firstCleared')
 }
 function layoutCopy(n){
  return transferLayout(p.maps[n],n,p.level)

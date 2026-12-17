@@ -43,6 +43,8 @@ button:focus-visible{outline:3px solid #89eedc;outline-offset:2px}
 @media(max-height:400px){.achievementDisc{width:46px}.achievementCard{padding:6px 12px;gap:10px;font-size:14px}}
 .achievementCard small,.achievementCard b{display:block;color:var(--medal)}
 .achievementCard b{color:#fff}
+.achievementCard .achievementTime{color:#b6d0d4;font-size:12px;margin-top:4px}
+#awardInfo .achievementTime{color:#b6d0d4;display:block;margin-top:4px}
 .pageContent{padding:20px;background:#10262ef0;border:1px solid #3c5961;border-radius:10px}
 #modal .card{margin:0;border:1px solid #39555d;padding:18px}
 #modal p,#modal small,#modal .talent,#modal .evolve{font-size:14px;color:#c1d7d4}

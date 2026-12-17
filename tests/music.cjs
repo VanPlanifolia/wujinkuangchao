@@ -151,12 +151,15 @@ module.exports=async({call,run,shot,wait})=>{
  const tapDisc=()=>$('discButton').click()
  const secretOpen=()=>$('discSecret').open
  const oldData=JSON.parse(localStorage.getItem(slotKey(2)))
- delete oldData.achievements;delete oldData.allMusic
+ delete oldData.achievements;delete oldData.achievementTimes;delete oldData.allMusic
  localStorage.setItem(slotKey(2),JSON.stringify(oldData))
- if(loadGame().achievements.length||loadGame().allMusic)throw Error('legacy secret')
+ if(loadGame().achievements.length||Object.keys(loadGame().achievementTimes).length||loadGame().allMusic)throw Error('legacy secret')
  const openAwards=()=>$('tabs').querySelector('[onclick="showPage(9)"]').click()
  openAwards()
  if(!$('achievementCards').querySelector('.locked .achievementDisc svg')||$('achievementCards').textContent.includes('第四面墙'))throw Error('hidden achievement')
+ const initialCards=[...$('achievementCards').children]
+ if(initialCards.length!==2||!initialCards[0].textContent.includes('尚未发现')||!initialCards[1].textContent.includes('喜报！勇者终于通关了 1-1')||
+  initialCards.some(card=>card.textContent.includes('获取时间')))throw Error('initial achievement order')
  showPage(8)
  const oldCue=gameAudio.cue,awardSounds=[]
  gameAudio.cue=k=>{if(k.startsWith('achievement:'))awardSounds.push(k);oldCue(k)}
@@ -172,8 +175,9 @@ module.exports=async({call,run,shot,wait})=>{
  $('pauseRecord').click();tapDisc()
  if(secretOpen())throw Error('interrupted taps')
  tapDisc();tapDisc()
+ const hiddenAt=p.achievementTimes['fourth-wall']
  if(!secretOpen()||!mobs.includes($('guestName').textContent)||!$('awardToast').querySelector('.epic .achievementDisc svg path')||
-  !loadGame().achievements.includes('fourth-wall')||p.allMusic)throw Error('discover secret')
+  !loadGame().achievements.includes('fourth-wall')||!Number.isFinite(hiddenAt)||loadGame().achievementTimes['fourth-wall']!==hiddenAt||p.allMusic)throw Error('discover secret')
  if($('discSecret').scrollHeight>$('discSecret').clientHeight+1)throw Error('secret clipped')
  const secretInput=$('discSecret').querySelector('input')
  const guest=$('discSecret').querySelector('canvas'),guestCtx=guest.getContext('2d')
@@ -215,18 +219,116 @@ module.exports=async({call,run,shot,wait})=>{
  if(awardSounds.join()!=='achievement:epic')throw Error('award sound')
  $('discSecret').close();openAwards()
  if(page!==9||!$('achievementCards').querySelector('.epic')||$('achievementDetail').open)throw Error('achievement list')
- $('achievementCards').querySelector('.epic').click()
- if(!$('achievementDetail').open||$('awardInfo').querySelector('p').textContent!=='哦不不不不，你怎么知道这里有作弊码！')throw Error('achievement detail')
+ const shownAt=new Date(hiddenAt),pad=n=>String(n).padStart(2,'0')
+ const timeLabel='获取时间：'+shownAt.getFullYear()+'-'+pad(shownAt.getMonth()+1)+'-'+pad(shownAt.getDate())+' '+pad(shownAt.getHours())+':'+pad(shownAt.getMinutes())+':'+pad(shownAt.getSeconds())
+ const epicCard=$('achievementCards').querySelector('.epic')
+ if(!epicCard||$('achievementCards').firstElementChild!==epicCard||epicCard.querySelector('.achievementTime')?.textContent!==timeLabel||
+  $('achievementCards').querySelector('.locked').textContent.includes('获取时间'))throw Error('achievement order and time')
+ epicCard.click()
+ if(!$('achievementDetail').open||$('awardInfo').querySelector('p').textContent!=='哦不不不不，你怎么知道这里有作弊码！'||
+  $('awardInfo').querySelector('.achievementTime')?.textContent!==timeLabel)throw Error('achievement detail')
  $('achievementDetail').close()
  closePage();switchSlot(3,true)
- if(p.allMusic||p.achievements.length)throw Error('shared unlock')
+ if(p.allMusic||p.achievements.length||Object.keys(p.achievementTimes).length)throw Error('shared unlock')
  switchSlot(2,false)
- if(!p.allMusic||p.achievements.length!==1)throw Error('lost unlock')
+ if(!p.allMusic||p.achievements.length!==1||p.achievementTimes['fourth-wall']!==hiddenAt)throw Error('lost unlock')
  const savedConfirm=window.confirm
  try{window.confirm=()=>true;checkpointAction(true)}finally{window.confirm=savedConfirm}
- if(p.allMusic||p.achievements.length)throw Error('unlock rollback')
+ if(p.allMusic||p.achievements.length||Object.keys(p.achievementTimes).length)throw Error('unlock rollback')
  if(musicErrors.length)throw Error(musicErrors.join())
  'music code, achievement and rollback OK'`)
+ await run(`(()=>{
+ const firstAward=achievementBook.entries.find(x=>x.id==='first-clear')
+ if(!firstAward||firstAward.event!=='stage.firstCleared'||firstAward.rank!=='common'||firstAward.hidden||
+  firstAward.title!=='喜报！勇者终于通关了 1-1'||firstAward.description!=='翡翠林地冒险者工会已经颁发『村口最强勇者』称号！至于为什么S/L了好多次，那那....勇者大人一定有他自己的理由！'||
+  p.achievements.length||p.wins.length||Object.keys(p.achievementTimes).length)throw Error('first clear setup')
+ const cues=[],oldCue=gameAudio.cue,realNow=Date.now,t1=1700000100000,t2=t1+60000
+ const fmt=stamp=>{const d=new Date(stamp),pad=n=>String(n).padStart(2,'0')
+  return '获取时间：'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}
+ const commonCard=()=>$('achievementCards').querySelector('.common')
+ gameAudio.cue=k=>{if(String(k).startsWith('achievement:'))cues.push(k);oldCue(k)}
+ try{
+  Date.now=()=>t1
+  b=battle(p,0,[])
+  stopRun()
+  if(p.achievements.length||Object.keys(p.achievementTimes).length||!p.pendingResult.manual||p.pendingResult.win||$('awardToast').childElementCount)throw Error('first clear on manual stop')
+  confirmResult('stay')
+  b=battle(p,0,[])
+  Object.assign(b,{win:false,done:true,hp:0,kills:100,time:30})
+  finish(false)
+  if(p.achievements.length||Object.keys(p.achievementTimes).length||$('awardToast').childElementCount||resultDialog.textContent.includes(firstAward.title))throw Error('first clear on defeat')
+  confirmResult('stay')
+  p.level=1
+  b=battle(p,1,[]);b.sent=b.total
+  Object.assign(b,{win:true,done:true,hp:100,kills:b.total,time:30})
+  finish(false)
+  if(p.achievements.includes('first-clear')||cues.length||Object.keys(p.achievementTimes).length||$('awardToast').childElementCount)throw Error('first clear on later stage')
+  confirmResult('stay')
+  p.level=0
+  b=battle(p,0,[]);b.sent=b.total
+  Object.assign(b,{win:true,done:true,hp:100,kills:b.total,time:30})
+  finish(false)
+  const savedConfirm=window.confirm
+  if(!resultDialog.open||!$('awardToast').matches(':popover-open')||!$('awardToast').textContent.includes(firstAward.title)||
+     cues.join()!=='achievement:common'||p.achievements.filter(id=>id==='first-clear').length!==1||
+     p.achievementTimes['first-clear']!==t1||loadGame().achievementTimes['first-clear']!==t1||
+     !loadGame().achievements.includes('first-clear'))throw Error('first clear unlock')
+  confirmResult('stay')
+  openAwards()
+  const earnedCard=commonCard()
+  if(!earnedCard||!earnedCard.classList.contains('common')||!earnedCard.textContent.includes(firstAward.title)||
+     earnedCard.querySelector('.achievementTime')?.textContent!==fmt(t1)||
+     $('achievementCards').lastElementChild!==earnedCard||!$('achievementCards').firstElementChild.textContent.includes('尚未发现'))throw Error('first clear display')
+  earnedCard.click()
+  if(!$('achievementDetail').open||$('awardInfo').querySelector('p').textContent!==firstAward.description||
+     $('awardInfo').querySelector('.achievementTime')?.textContent!==fmt(t1))throw Error('first clear detail')
+  $('achievementDetail').close();closePage()
+  Date.now=()=>t2
+  b=battle(p,0,[]);b.sent=b.total
+  Object.assign(b,{win:true,done:true,hp:100,kills:b.total,time:30})
+  finish(false)
+  if(p.achievements.filter(id=>id==='first-clear').length!==1||cues.length!==1||p.achievementTimes['first-clear']!==t1||
+     loadGame().achievementTimes['first-clear']!==t1)throw Error('first clear replay')
+  confirmResult('stay')
+  try{window.confirm=()=>true;checkpointAction(true)}finally{window.confirm=savedConfirm}
+  if(p.achievements.length||Object.keys(p.achievementTimes).length||loadGame().achievements.length||Object.keys(loadGame().achievementTimes).length)throw Error('first clear rollback')
+  Date.now=()=>t2
+  b=battle(p,0,[]);b.sent=b.total
+  Object.assign(b,{win:true,done:true,hp:100,kills:b.total,time:30})
+  finish(false)
+  if(!p.achievements.includes('first-clear')||p.achievementTimes['first-clear']!==t2)throw Error('first clear re-earn')
+  confirmResult('stay')
+  openAwards()
+  const before=achievementBook.entries.length
+  try{
+   achievementBook.entries.push({id:'test-old',rank:'common'},{id:'test-new',rank:'common'},{id:'test-lock',rank:'common'},
+    {id:'test-rare',rank:'rare'},{id:'test-collectible',rank:'collectible'},{id:'test-epic',rank:'epic'})
+   const order=achievementBook.ordered({'first-clear':500,'fourth-wall':100,'test-old':200,'test-new':600,'test-rare':50,'test-collectible':40}).map(x=>x.id)
+   if(order.join()!=='fourth-wall,test-epic,test-collectible,test-rare,test-new,first-clear,test-old,test-lock')throw Error('achievement sort '+order.join())
+  }finally{achievementBook.entries.length=before;renderAchievements()}
+  const time=p.achievementTimes['first-clear']
+  delete p.achievementTimes['first-clear'];renderAchievements()
+  const legacyCard=commonCard()
+  if(!legacyCard||legacyCard.querySelector('.achievementTime')?.textContent!=='获取时间：未记录')throw Error('legacy time display')
+  legacyCard.click()
+  if($('awardInfo').querySelector('.achievementTime')?.textContent!=='获取时间：未记录')throw Error('legacy detail time')
+  $('achievementDetail').close();p.achievementTimes['first-clear']=time;renderAchievements()
+  const legacy=Object.assign(fresh(),{achievements:['fourth-wall','first-clear','fourth-wall'],achievementTimes:{'fourth-wall':123,'first-clear':'bad','ghost':999}})
+  migrateMaps(legacy,2)
+  if(legacy.achievements.join()!=='fourth-wall,first-clear'||legacy.achievementTimes['fourth-wall']!==123||Object.keys(legacy.achievementTimes).length!==1)throw Error('achievement time migration')
+  const broken=fresh();broken.achievementTimes=['bad'];migrateMaps(broken,2)
+  if(Object.keys(broken.achievementTimes).length||broken.achievements.length)throw Error('broken achievement time migration')
+  closePage()
+ }finally{gameAudio.cue=oldCue;Date.now=realNow}
+ if(musicErrors.length)throw Error(musicErrors.join())
+ return 'first clear checks OK'
+})()`)
+ await run("openAwards();if(page!==9||!$('achievementCards').querySelector('.common .achievementTime'))throw Error('first clear awards')")
+ await wait(400)
+ await shot('achievement-list')
+ await run("$('achievementCards').querySelector('.common').click()")
+ await shot('achievement-detail')
+ await run("$('achievementDetail').close();closePage()")
  const endingPreview=process.argv.includes('--ending')
  const result=await call('Runtime.evaluate',{expression:`(async()=>{
   const chunks=[]
