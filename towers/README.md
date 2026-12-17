@@ -32,3 +32,5 @@
 新增复用已有模板的普通塔时，复制最接近的普通塔文件，更新 id、legacyId、名称、解锁与媒体，在 data/identity.json 的 towers 尾部追加 id。保留该模板所用的 special 字段。用 `node balance/simulator.cjs --tower 新ID --stage 1-3 --advanced` 验证，检查面板、伤害统计和进化。新火系、毒系沿用同系最后一次命中的持续伤害来源，不能独立叠加。独立英雄或全新弹道需要扩展 systems/battle.js、towers/behaviors.js、研究入口、图像和存档，照现有两个英雄加专项测试。
 
 发行前运行 `node tests/content.cjs`、`node tests/capacity.cjs` 和浏览器测试。v0.41 基线固定了当时的塔数与数值。新增内容时检查统计上限等断言，保留旧基线供历史比对。
+
+普通弹道可在 special 中同时配置 linear、curve 启用径向伤害衰减，缺省为等伤。系数必须为正，linear 至少为 curve 的两倍，边缘倍率不得为负。falloffLabel 可指定研究所显示的伤害名称。

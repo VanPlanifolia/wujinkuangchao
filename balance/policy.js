@@ -6,7 +6,7 @@ function spendAfterBattle(p,b,tries){
   if(!p.owned[i])break
  }
  if(n===2&&!b.win&&p.owned[1]&&!p.skills[1]&&p.cores>=skillPrice(p,1)){
-  p.cores-=skillPrice(p,1);p.skills[1]++
+  p.cores=coreAmount(p.cores-skillPrice(p,1));p.skills[1]++
  }
  // After the opening combat checkpoints, save for the next basic unlock.
  const savingForUnlock=n>=2&&!p.owned[2]&&p.cores<unlocks[2].cores&&p.gold<unlocks[2].gold
@@ -25,7 +25,7 @@ function spendAfterBattle(p,b,tries){
  if(!b.win&&tries>=2&&p.owned[2]){
   for(const i of [2,1,3,0])if(p.owned[i]&&p.skills[i]<4){
    const price=skillPrice(p,i)
-   if(p.cores>=price){p.cores-=price;p.skills[i]++}
+   if(p.cores>=price){p.cores=coreAmount(p.cores-price);p.skills[i]++}
    break
   }
  }

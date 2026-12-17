@@ -4,7 +4,7 @@ function canEvolve(i){
 }
 function evolve(i){
  if(!canEvolve(i))return
- p.cores-=towerDefs[i].evolution.cores;p.evolved[i]=true;update()
+ p.cores=coreAmount(p.cores-towerDefs[i].evolution.cores);p.evolved[i]=true;update()
 }
 function evolutionCard(i){
  const [name,detail]=variants[i],q=towerDefs[i].evolution

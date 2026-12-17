@@ -65,7 +65,7 @@ function research(i,k){
   return
  }
  if(p.skills[i]>=4||k!==skillPrice(p,i)||p.cores<k)return
- p.cores-=k;p.skills[i]++
+ p.cores=coreAmount(p.cores-k);p.skills[i]++
  update()
 }
 function rune(i){
@@ -111,7 +111,7 @@ function showPage(j){
  }
  html+=studySkills(i,s,k)+'</div></div><div class="card"><h3>'+ (heroes[i]?'英雄专精':'建造与进化')+'</h3>'
  if(i===5)html+='<p>毒沼持续 '+combatConfig.mireDuration+' 秒，减速 '+percent(1-combatConfig.mireSpeed)+'。与蚀骨共同施毒时，腐藤毒伤 +'+percent(combatConfig.dualPoison-1)+'，延长蚀骨毒性，不增加斩杀层数。</p>'
- if(i===1)html+='<div class="evolve"><b>子母弹 · '+(p.lavaShards?'已解锁':'独立特性')+'</b><p>主爆炸从中心 100% 递减至半径一半处 '+percent(emberDamage(.25,1))+'、边缘 '+percent(emberDamage(1,1))+'。解锁后，每发落地向周围随机溅出 '+ember.lava.count+' 枚岩浆碎片，留下小片熔岩，持续 '+ember.lava.seconds+' 秒，每秒造成攻击力 '+percent(ember.lava.dps)+' 的灼烧伤害。重叠取最高值。</p>'+
+ if(i===1)html+='<div class="evolve"><b>子母弹 · '+(p.lavaShards?'已解锁':'独立特性')+'</b><p>解锁后，每发落地向周围随机溅出 '+ember.lava.count+' 枚岩浆碎片，留下小片熔岩，持续 '+ember.lava.seconds+' 秒，每秒造成攻击力 '+percent(ember.lava.dps)+' 的灼烧伤害。重叠取最高值。</p>'+
   (p.lavaShards?'':btn('◆ '+lavaCost+' 解锁子母弹',"if(unlockLava(p)){gameAudio.cue('upgrade');update()}",false,!p.owned[1]||p.cores<lavaCost))+'</div>'
  if(!p.owned[i]&&i<=3)html+='<p>有空闲符文槽时，解锁后自动装备本塔威力符文。</p>'
  if(!p.owned[i])html+='<p>'+ (i===9?'易损与处决需单独研究。叠加毒性可处决首领。':variants[i===8?4:i][1])+'</p><p>克制 '+families[counters[i][0]]+' ×'+combatConfig.strong+' · 受制 '+families[counters[i][1]]+' ×'+combatConfig.weak+'</p>'
@@ -123,9 +123,11 @@ function showPage(j){
 
  }
  if(j===2)html+=runePage()
+ if(j===3)html+='<div class="row"><b>核心兑换</b>'+(
+  p.wins.includes(lastLevel)?btn('● '+prices.postgameCoreGold.toLocaleString()+' 兑换 ◆ 1','if(exchangeCore(p))update()',false,p.gold<prices.postgameCoreGold):'<small>通关 '+label(lastLevel)+' 后开放金币兑换</small>')+'</div><hr>'
  if(j===3)buffs.forEach((x,i)=>{
  let l=p.buff[i],k=i<9?prices.buffGold*(l+1):prices.buffCores+l,cur=i<9?'gold':'cores',max=prices.buffLimits[i]
- html+='<div class="row">'+x+' Lv.'+l+'　'+['全收益 +'+percent(income.buff[0]),'击杀 +'+percent(income.buff[1]),'精英 +'+percent(income.buff[2]),'首领 +'+percent(income.buff[3]),'失败系数 +'+income.buff[4],'胜利系数 +'+income.buff[5],'满血系数 +'+income.buff[6],'效率 +'+percent(prices.offlineStep),'时长 +1 小时','收益倍率 +'+percent(income.buff[9]),'非无伤首通 +'+percent(income.buff[10])+'核心','解锁自动强化'][i]+btn(l>=max?'已满':(i<9?'金币 ':'◆ ')+k,'p.'+cur+'-='+k+';p.buff['+i+']++;update()',false,l>=max||p[cur]<k)+'</div>'
+ html+='<div class="row">'+x+' Lv.'+l+'　'+['全收益 +'+percent(income.buff[0]),'击杀 +'+percent(income.buff[1]),'精英 +'+percent(income.buff[2]),'首领 +'+percent(income.buff[3]),'失败系数 +'+income.buff[4],'胜利系数 +'+income.buff[5],'满血系数 +'+income.buff[6],'效率 +'+percent(prices.offlineStep),'时长 +1 小时','收益倍率 +'+percent(income.buff[9]),'非无伤首通 +'+percent(income.buff[10])+'核心','解锁自动强化'][i]+btn(l>=max?'已满':(i<9?'金币 ':'◆ ')+k,(cur==='cores'?'p.cores=coreAmount(p.cores-'+k+')':'p.gold-='+k)+';p.buff['+i+']++;update()',false,l>=max||p[cur]<k)+'</div>'
  })
  if(j===4)html+='<p>已结算 '+p.runs+' 场 · 核心只从每关首次通关与无伤补领获取，重复挑战不再产出核心。<br>离线按最高通关每秒收益的 '+Math.round(100*(prices.offlineRate+p.buff[7]*prices.offlineStep))+'% 计算，上限 '+(prices.offlineHours+p.buff[8])+' 小时。<br>每局结算需确认。循环刷图可再次挑战，自动推进可确认进入下一关，智能挂机失败时可选择回刷上一关。</p>'+modes.map((m,i)=>btn(m,'p.mode='+i+';update()',p.mode===i)).join('')+'<hr>每局结算后将可用金币投入指定塔强化<br>'+btn('关闭','p.auto=-1;update()',p.auto===-1)+towers.map((t,i)=>btn(t[0],'p.auto='+i+';update()',p.auto===i,!p.owned[i]||!p.buff[11])).join('')+'<p>在收益增益中解锁自动研究后可选。核心始终手动使用。</p>'
  if(j===5)html+=threatCard(p.level)+'<p>本关基础生命 '+baseHealth(p.level)+' · 精英 ×'+difficulty.eliteHp+' · 首领 ×'+bossDefs[chapter(p.level)].health+' · 实际生命受物种倍率影响</p>'+bestiary()+familyGuide()+'<h3>元素联动</h3><p>'+reactionGuide()+'</p>'

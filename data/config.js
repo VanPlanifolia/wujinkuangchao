@@ -195,6 +195,8 @@ function transferLayout(items,from,to){
  return relocate(to,items.map(({i,x,y})=>({i,x:Math.round(x*ratio),y:Math.round(y*ratio)})))
 }
 function migrateMaps(p,version=p.mapVersion){
+ p.cores=coreAmount(p.cores)
+ for(const key of Object.keys(p.coreClaims||{}))p.coreClaims[key]=coreAmount(p.coreClaims[key])
  p.stars??={}
  for(const n of p.wins){
   if(p.stars[n])continue

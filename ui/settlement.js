@@ -75,7 +75,7 @@ function showSettlement(){
   '<div class="metrics">'+item('获得金币','+'+fmt(r.g))+item('获得核心','+'+r.k)+
   item('金币 / 分钟',fmt(r.g*60/Math.max(1,d.time)))+item('本关核心',claimedCores(p,n)+' / '+stageCores(n))+'</div>'+
   (r.stageAward!==undefined?'<p>本关新领核心 +'+r.stageAward+'　·　已领 '+claimedCores(p,n)+' / '+stageCores(n)+
-   (claimedCores(p,n)===stageCores(n)?'（已领满）':p.wins.includes(n)?'（无伤补领 '+Math.max(0,stageCores(n)-claimedCores(p,n))+'）':r.win?'（非无伤首通，无伤可补满）':'（未通关不产核心）')+'</p>':'')+
+   (claimedCores(p,n)===stageCores(n)?'（已领满）':p.wins.includes(n)?'（无伤补领 '+coreAmount(Math.max(0,stageCores(n)-claimedCores(p,n)))+'）':r.win?'（非无伤首通，无伤可补满）':'（未通关不产核心）')+'</p>':'')+
   (n===0&&!p.owned[1]&&p.gold>=unlocks[1].gold?btn('前往研究所 · 烬火','studyFromResult(1)'):'')+
   (d.pack&&d.pack.breaks+d.pack.blocked+d.pack.healed>0?'<p>破阵 '+fmt(d.pack.breaks)+' 次 · 增伤 '+fmt(d.pack.bonus)+' · 敌方减伤 '+fmt(d.pack.blocked)+' · 共生治疗 '+fmt(d.pack.healed)+'</p>':'')+
   (r.levels?'<p>自动强化 '+towerName(p,r.auto)+' +'+r.levels+' 级，剩余 '+fmt(p.gold)+' 金币。</p>':'')+

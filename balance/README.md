@@ -16,7 +16,7 @@
 
 关卡内部编号为 `(章 - 1) × 10 + 小关 - 1`。章节数组从 0 开始。基础生命为章节起点乘 growth 的小关偏移次幂后取整。出怪数为 count 加 increment 乘小关偏移，前两关优先用 opening。实际生命不随玩家升级改变。
 
-胜败均发金币。首次自然失守保底与烬火金币解锁价联动。核心只由首次通关产出：非无伤先按 partial 支付，无伤通关或后续无伤补足本关剩余核心。重复挑战不再按场次或累计进度产核心。保留局外成长、战前布阵、连续出怪和全程放置。第四章、第五章提高基础生命和移速；第三章起启用精英庇护光环，小关增长保持平缓，搭配优于硬堆，同时给强化通关留空间。
+胜败均发金币。首次自然失守保底与烬火金币解锁价联动。通关最终关后可在永久收益增益页反复用 postgameCoreGold 金币兑换 1 核心。运行 `node balance/budget.cjs` 核对全量成本。关卡核心按首通及无伤补领结算，凝聚升级不追溯有伤重玩。非无伤先按 partial 支付，无伤通关或后续无伤补足本关剩余核心。重复挑战不再按场次或累计进度产核心。保留局外成长、战前布阵、连续出怪和全程放置。第四章、第五章提高基础生命和移速；第三章起启用精英庇护光环，小关增长保持平缓，搭配优于硬堆，同时给强化通关留空间。
 
 ## 常用命令
 
@@ -47,4 +47,8 @@ node balance/simulator.cjs --stage 1-3 --seed 41 --compare spin/before.json --ou
 
 `node tests/parity.cjs` 用最新的 `tests/v046-starfall-cyclone.json` 校验 50 关基础参数、面板、出怪池、收益样本和 5 场固定种子交战；`--pressure` 对照上一版 `v046-pressure.json`，`--legacy` 对照 `v041.json` 历史基准。它不是全程录制。后续调整平衡时确认变动符合预期，再写新基准，不覆盖旧文件。
 
-`node tests/progression.cjs` 用固定种子测试 50 关真实经济推图，单关最多 8 次。快速验证可先跑 `node tests/balance.cjs`、`node tests/opening.cjs`，后期抽测用 `node tests/balance.cjs 10:10 20:25 30:45 40:70 49:95`。发行前重新打包并执行 `node tests/browser.cjs --single`。
+`node tests/progression.cjs` 用固定种子测试 50 关真实经济推图，单关最多 8 次，超过 6 次列入体验报告，追加 --strict 可对体验阈值断言。快速验证可先跑 `node tests/balance.cjs`、`node tests/opening.cjs`，后期抽测用 `node tests/balance.cjs 10:10 20:25 30:45 40:70 49:95`。发行前重新打包并执行 `node tests/browser.cjs --single`。
+
+### 全收集预算
+
+当前 50 关无伤合计 115 核心。双币解锁优先金币，含全部技能、进化、专属升级、扩建和收益增益，共需 427 核心。差额 312 核心，按当前兑换价需额外 3120 万金币。兑换不影响关卡领取记录，通关后也适用于旧档。

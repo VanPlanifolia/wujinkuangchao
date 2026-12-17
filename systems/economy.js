@@ -1,7 +1,14 @@
+const coreAmount=value=>Math.round(value*1000)/1000
+function exchangeCore(p){
+ if(!p.wins.includes(lastLevel)||p.gold<prices.postgameCoreGold)return false
+ p.gold-=prices.postgameCoreGold
+ p.cores=coreAmount(p.cores+1)
+ return true
+}
 const lavaCost=ember.lava.cost
 function unlockLava(p){
  if(!p.owned[1]||p.lavaShards||p.cores<lavaCost)return false
- p.cores-=lavaCost
+ p.cores=coreAmount(p.cores-lavaCost)
  p.lavaShards=true
  return true
 }
@@ -49,16 +56,18 @@ function settle(p,b){
  if(b.win){
  p.stars??={}
  p.stars[n]=Math.max(previousStars,stars)
- const paid=claimedCores(p,n),rate=Math.min(1,b.hp===100?1:income.partial+income.buff[10]*p.buff[10]),earned=Math.round(stageCores(n)*rate*1000)/1000
- stageAward=Math.max(0,earned-paid)
+ const paid=claimedCores(p,n)
+ const rate=Math.min(1,income.partial+income.buff[10]*p.buff[10])
+ const earned=b.hp===100?stageCores(n):p.wins.includes(n)?paid:coreAmount(stageCores(n)*rate)
+ stageAward=coreAmount(Math.max(0,earned-paid))
  k+=stageAward
  p.coreClaims??={}
- p.coreClaims[n]=paid+stageAward
+ p.coreClaims[n]=coreAmount(paid+stageAward)
  if(!p.wins.includes(n))p.wins.push(n)
  p.best=Math.max(n,p.best);p.open=Math.min(lastLevel,p.best+1)
  p.rate=Math.max(p.rate,g/Math.max(spawnSeconds(n),b.time))
  }
- p.runs++;p.gold+=g;p.cores+=k
+ p.runs++;p.gold+=g;p.cores=coreAmount(p.cores+k)
  let before=p.lv[p.auto]
  while(upgrade(p,p.auto)){}
  return {g,k,stageAward,stars,previousStars,levels:p.auto<0?0:p.lv[p.auto]-before}
@@ -81,7 +90,7 @@ function expansionCost(p,i){
 function expandCapacity(p,i){
  const price=expansionCost(p,i)
  if(!Number.isFinite(price)||p.gold<price)return false
- if(i===9){const q=towerDefs[i].capacity.second;if(!p.wins.includes(q.stage)||p.lv[i]<q.level||p.cores<q.cores)return false;p.cores-=q.cores}
+ if(i===9){const q=towerDefs[i].capacity.second;if(!p.wins.includes(q.stage)||p.lv[i]<q.level||p.cores<q.cores)return false;p.cores=coreAmount(p.cores-q.cores)}
  p.gold-=price
  p.capacity[i]++
  return true
@@ -105,7 +114,7 @@ function canBuyTwin(p){
 }
 function buyTwin(p){
  if(!canBuyTwin(p))return false
- p.gold-=twin.gold;p.cores-=twin.cores;p.meteorTwin=true
+ p.gold-=twin.gold;p.cores=coreAmount(p.cores-twin.cores);p.meteorTwin=true
  p.capacity[8]=2
  return true
 }
@@ -123,7 +132,7 @@ function towerOrdinal(items,i,j=items.length){
 function learnVenom(p){
  const fee=boneSpec.fees[p.venom]
  if(!p.wins.includes(boneSpec.stage)||!p.owned[9]||!fee||p.cores<fee)return false
- p.cores-=fee;p.venom++;return true
+ p.cores=coreAmount(p.cores-fee);p.venom++;return true
 }
 const unlocks=towerDefs.map(t=>t.unlock)
 const skillPrice=(p,i)=>towerDefs[i].skills[p.skills[i]]?.cores
@@ -134,7 +143,7 @@ function unlockLabel(i){
 function unlockTower(p,i,currency){
  const fee=unlocks[i]?.[currency]
  if(!['gold','cores'].includes(currency)||!fee||p.owned[i]||p[currency]<fee||heroes[i]&&!heroReady(p,i))return false
- p[currency]-=fee;p.owned[i]=true
+ if(currency==='cores')p.cores=coreAmount(p.cores-fee);else p.gold-=fee;p.owned[i]=true
  if(i<=3&&p.runes.length<3&&!p.runes.includes(i*3))p.runes.push(i*3)
  return true
 }
@@ -148,7 +157,7 @@ function venomFee(p,path){
 function upgradeVenom(p,path){
  const fee=venomFee(p,path)
  if(!p.owned[9]||!p.wins.includes(boneSpec.stage)||![0,1].includes(path)||p.venom<=path||!fee||p.cores<fee)return false
- p.cores-=fee
+ p.cores=coreAmount(p.cores-fee)
  p[venomPaths[path]]=(p[venomPaths[path]]||0)+1
  return true
 }

@@ -1,5 +1,16 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
 eval(['data/catalog','data/config','systems/economy','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
+const exchange=fresh()
+exchange.gold=prices.postgameCoreGold
+assert(!exchangeCore(exchange))
+exchange.wins=[lastLevel]
+assert(exchangeCore(exchange))
+assert.equal(exchange.cores,1)
+assert.equal(exchange.gold,0)
+assert(!exchangeCore(exchange))
+exchange.cores=0.19999999999999996
+migrateMaps(exchange)
+assert.equal(exchange.cores,.2)
 const ratings=fresh()
 for(const [hp,expected,best] of [[0,0,0],[1,1,1],[50,1,1],[51,2,2],[99,2,2],[100,3,3],[12,1,3],[0,0,3]]){
  const b={n:0,hp,win:hp>0,kills:1020+hp,total:1120,leaks:100-hp,time:90,elite:0,boss:0}
@@ -57,6 +68,16 @@ for(let n=0;n<=lastLevel;n++){
  assert.equal(clear(direct,100).stageAward,full)
  assert.equal(clear(direct,100).k,0)
  assert.equal(clear(direct,50).stageAward,0)
+ const replay=fresh()
+ clear(replay,70)
+ replay.buff[10]=1
+ assert.equal(clear(replay,80).k,0)
+ assert.equal(clear(replay,100).k,full/2)
+ const partial=fresh()
+ partial.buff[10]=1
+ assert.equal(clear(partial,80).k,full*.6)
+ assert.equal(clear(partial,100).k,full*.4)
+ assert.equal(partial.cores,full)
  const boosted=fresh()
  boosted.buff[10]=prices.buffLimits[10]
  assert.equal(clear(boosted,99).stageAward,full*Math.min(1,income.partial+income.buff[10]*boosted.buff[10]))

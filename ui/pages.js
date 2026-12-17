@@ -51,12 +51,12 @@ function studyRail(){
 }
 function studyHero(i){
  const t=towers[i],s=stats(p,i)
- const blast=i===4?volleyRadius(i,p.skills[i],p.talent[i][1],p.level):0
+ const blast=towerDefs[i].special.linear!==undefined?volleyRadius(i,p.skills[i],p.talent[i][1],p.level):0
  const spec=towerDefs[i].special
  return '<div class="towerBanner" style="--accent:'+t[2]+'">'+towerIcon(i)+
   '<div><small>'+(heroes[i]?'英雄':'普通')+' · '+t[6]+'</small><h2>'+towerName(p,i)+'　Lv.'+p.lv[i]+'</h2></div>'+
   [['伤害',s.damage.toFixed(1)],['攻击间隔',s.cool.toFixed(2)+' 秒'],['射程',Math.round(s.range)],['建造额度',capacity(p,i)+' 座']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div>'+
-  (i===4?'<p>陨击伤害随距离递减：中心 100%，半径一半 '+percent(radialDamage((blast/2)**2,blast,spec))+'，边缘 '+percent(radialDamage(blast**2,blast,spec))+' · 当前半径 '+Math.round(blast)+'</p>':'')
+  (spec.linear!==undefined?'<p>'+(spec.falloffLabel||'范围')+'伤害随距离递减：中心 100%，半径一半 '+percent(radialDamage((blast/2)**2,blast,spec))+'，边缘 '+percent(radialDamage(blast**2,blast,spec))+' · 当前半径 '+Math.round(blast)+'</p>':'')
 }
 function studySkills(i,s,k){
  const owned=p.owned[i],effects=['基础伤害 ×'+combatConfig.skillDamage+'',attackKind[i]===2?'寒潮半径 +'+percent(towerDefs[i].special.skillRange-1):'扩大攻击范围与目标数','射程 +'+percent(combatConfig.skillRange-1),'每 '+combatConfig.ultimateEvery+' 击触发范围重击']

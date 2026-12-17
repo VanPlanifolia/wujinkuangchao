@@ -51,11 +51,14 @@ function validate(data){
   else assert(t.capacity.prices.slice(1).every(positive)&&t.evolution?.description,t.id+' capacity/evolution')
   assert(Number.isFinite(t.crowd)&&Number.isInteger(a.targets)&&(t.legacyId===8||a.targets>0),t.id+' targets')
   if(['ice','fire','poison'].includes(a.element)||t.legacyId===8)assert(positive(a.delay),t.id+' delay')
-  const required={fire:['burnSeconds','evolvedSeconds','evolvedMin','linear','curve'],ice:['duration','chill','skillRange'],poison:['duration','dps'],light:['elite'],wind:['push','surge']}
+  const required={fire:['burnSeconds','evolvedSeconds','evolvedMin'],ice:['duration','chill','skillRange'],poison:['duration','dps'],light:['elite'],wind:['push','surge']}
   for(const k of required[a.element]||[])assert(positive(t.special[k]),t.id+' special.'+k)
   if(a.element==='ice')assert(t.special.chill>t.talents[0].step*data.economy.maxTalent,t.id+' 冰缓不可导致负速度')
-  if(a.element==='fire')assert(t.special.linear>=2*t.special.curve&&1-t.special.linear+t.special.curve>=0,t.id+' 火焰衰减曲线')
-  if(t.legacyId===4)assert([t.special.linear,t.special.curve].every(positive)&&t.special.linear>=2*t.special.curve&&1-t.special.linear+t.special.curve>=0,t.id+' 星陨衰减曲线')
+  if(t.special.falloffLabel!==undefined)assert(typeof t.special.falloffLabel==='string'&&!/[<>&]/.test(t.special.falloffLabel),t.id+' falloffLabel')
+  const {linear,curve}=t.special
+  if(linear!==undefined||curve!==undefined){
+   assert([linear,curve].every(positive)&&linear>=2*curve&&1-linear+curve>=0,t.id+' 径向衰减曲线')
+  }
   if(t.hero){
    const q=t.capacity.second
    assert(idx(q.stage,50)&&positive(q.gold)&&positive(q.cores)&&positive(q.level),t.id+' second')
@@ -106,6 +109,8 @@ function validate(data){
  for(const k of ['economy','combat','rewards'])for(const [field,value] of Object.entries(data[k]))
   assert([value].flat().every(x=>Number.isFinite(x)&&x>=0),k+'.'+field)
  assert(data.economy.attack>0&&formation.interval>0&&formation.radius>0)
+ assert(Number.isSafeInteger(data.economy.postgameCoreGold)&&positive(data.economy.postgameCoreGold))
+ assert(positive(data.rewards.buff[10])&&data.rewards.partial+data.rewards.buff[10]*data.economy.buffLimits[10]<=1)
  return data
 }
 function register(){

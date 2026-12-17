@@ -38,10 +38,11 @@ function applyStatus(u,key,value){
  }
 }
 const neutralResist={heat:1,poisonDuration:1,push:1}
+const auraResists=monsterDefs.map(({resist:r})=>({
+ ...r,heat:r.heat*eliteAura.resist,poisonDuration:r.poisonDuration*eliteAura.resist,push:r.push*eliteAura.resist
+}))
 function resistance(u,time=0){
- const base=monsterDefs[u.type]?.resist??neutralResist
- if(!(u.eliteAura>time))return base
- return {...base,heat:base.heat*eliteAura.resist,poisonDuration:base.poisonDuration*eliteAura.resist,push:base.push*eliteAura.resist}
+ return (u.eliteAura>time?auraResists[u.type]:monsterDefs[u.type]?.resist)??neutralResist
 }
 function counterFactor(i,f){
  const [strong,weak]=counters[i]

@@ -52,6 +52,7 @@
     }
   ],
   "special": {
+    "falloffLabel": "陨击",
     "linear": 0.9,
     "curve": 0.25
   },

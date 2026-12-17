@@ -69,6 +69,7 @@ function elitePack(){
  const game=elitePack(),small=game.units[0],elite=game.units[1],second=game.units[2]
  assert(!elite.eliteAura&&!second.eliteAura)
  assert.equal(small.eliteAura,eliteAura.refresh)
+ assert.strictEqual(resistance(small,game.time),resistance(small,game.time))
  assert.equal(resistance(small,game.time).heat,eliteAura.resist)
  assert.equal(resistance(small,game.time).poisonDuration,eliteAura.resist)
  assert.equal(resistance(small,game.time).push,eliteAura.resist)

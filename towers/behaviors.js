@@ -115,7 +115,7 @@ function resolveVolley(b,bins,event,visual,audible=visual){
  function damage(u){
  const f=u.boss?-1:family[u.type],res=resistance(u,b.time)
  let d=g.damage*(ult?combatConfig.ultimateDamage:1)*counterFactor(g.i,f)
- if(i===1||i===4)d*=radialDamage((u.x-hit.x)**2+(u.y-hit.y)**2,radius,q)
+ if(q.linear!==undefined)d*=radialDamage((u.x-hit.x)**2+(u.y-hit.y)**2,radius,q)
  if(i===4&&f===2)d*=1+a*g.a
  if(i===6&&(u.boss||u.elite))d*=q.elite+a*g.a
  if(!u.boss)d*=traitMultiplier(u,i,b.time,u!==hit,d)
