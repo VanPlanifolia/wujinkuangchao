@@ -76,8 +76,8 @@ function achievementCard(item,earned,first=false){
  }
  card.append(badge,body)
  if(!first){
-  card.disabled=secret
-  if(!secret){
+  card.disabled=!earned
+  if(earned){
    const hint=document.createElement('span')
    hint.textContent='详情 ›'
    card.append(hint)

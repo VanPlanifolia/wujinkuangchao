@@ -158,8 +158,8 @@ module.exports=async({call,run,shot,wait})=>{
  openAwards()
  if(!$('achievementCards').querySelector('.locked .achievementDisc svg')||$('achievementCards').textContent.includes('第四面墙'))throw Error('hidden achievement')
  const initialCards=[...$('achievementCards').children]
- if(initialCards.length!==2||!initialCards[0].textContent.includes('尚未发现')||!initialCards[1].textContent.includes('喜报！勇者终于通关了 1-1')||
-  initialCards.some(card=>card.textContent.includes('获取时间')))throw Error('initial achievement order')
+ if(initialCards.length!==2||modal.querySelector('progress[aria-label="成就进度"]').value!==0||
+  initialCards.some(card=>!card.textContent.includes('尚未发现')||card.textContent.includes('喜报')||card.textContent.includes('村口最强勇者')||card.textContent.includes('获取时间')||!card.disabled))throw Error('fresh achievement page')
  showPage(8)
  const oldCue=gameAudio.cue,awardSounds=[]
  gameAudio.cue=k=>{if(k.startsWith('achievement:'))awardSounds.push(k);oldCue(k)}
@@ -239,9 +239,11 @@ module.exports=async({call,run,shot,wait})=>{
  'music code, achievement and rollback OK'`)
  await run(`(()=>{
  const firstAward=achievementBook.entries.find(x=>x.id==='first-clear')
- if(!firstAward||firstAward.event!=='stage.firstCleared'||firstAward.rank!=='common'||firstAward.hidden||
+ if(!firstAward||firstAward.event!=='stage.firstCleared'||firstAward.rank!=='common'||!firstAward.hidden||
   firstAward.title!=='喜报！勇者终于通关了 1-1'||firstAward.description!=='翡翠林地冒险者工会已经颁发『村口最强勇者』称号！至于为什么S/L了好多次，那那....勇者大人一定有他自己的理由！'||
   p.achievements.length||p.wins.length||Object.keys(p.achievementTimes).length)throw Error('first clear setup')
+ const lockedPreview=achievementCard({...firstAward,hidden:false},false)
+ if(!lockedPreview.disabled||lockedPreview.textContent.includes('详情'))throw Error('locked card action')
  const cues=[],oldCue=gameAudio.cue,realNow=Date.now,t1=1700000100000,t2=t1+60000
  const fmt=stamp=>{const d=new Date(stamp),pad=n=>String(n).padStart(2,'0')
   return '获取时间：'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds())}

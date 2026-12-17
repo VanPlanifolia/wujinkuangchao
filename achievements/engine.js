@@ -7,7 +7,7 @@ const achievementBook=(()=>{
   epic:{name:'史诗',notes:[784,988,1175,1568,1976],gap:.055,volume:.22}
  }
  const entries=[
-  {id:'first-clear',event:'stage.firstCleared',rank:'common',hidden:false,
+  {id:'first-clear',event:'stage.firstCleared',rank:'common',hidden:true,
    title:'喜报！勇者终于通关了 1-1',
    description:'翡翠林地冒险者工会已经颁发『村口最强勇者』称号！至于为什么S/L了好多次，那那....勇者大人一定有他自己的理由！',
    icon:{color:'#174f4a',paths:[
