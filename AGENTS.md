@@ -15,10 +15,11 @@
 |---|---|---|
 |新塔、成长、天赋、核心、变种、英雄|[塔手册](towers/README.md) · [tafang-tower](.agents/skills/tafang-tower/SKILL.md)|`towers/*.json`、[属性与购买](systems/economy.js)、[攻击行为](towers/behaviors.js)|
 |物种、抗性、首领、章节怪池|[怪物手册](monsters/README.md) · [tafang-monster](.agents/skills/tafang-monster/SKILL.md)|`monsters/种族/*.json`、`monsters/bosses/`、[行为函数](monsters/behaviors.js)|
-|状态、反应、克制、群体支援、伤害归属|[机制手册](mechanics/README.md) · [tafang-mechanics](.agents/skills/tafang-mechanics/SKILL.md)|`mechanics/*.json`、[规则分派](mechanics/engine.js)、[阵型](systems/formation.js)、[伤害结算](systems/battle.js)|
+|状态、反应、章节环境、克制、群体支援、伤害归属|[机制手册](mechanics/README.md) · [tafang-mechanics](.agents/skills/tafang-mechanics/SKILL.md)|`mechanics/*.json`、[规则分派](mechanics/engine.js)、[阵型](systems/formation.js)、[伤害结算](systems/battle.js)|
 |关卡难度、金币、核心、升级成本、推图|[平衡手册](balance/README.md) · [tafang-balance](.agents/skills/tafang-balance/SKILL.md)|`balance/*.json`、[模拟器](balance/simulator.cjs)、[消费策略](balance/policy.js)|
 |BGM、封面、收藏室、首领切换|[音乐手册](music/README.md) · [tafang-music](.agents/skills/tafang-music/SKILL.md)|`music/scores/*/*.json`、[合成引擎](music/engine.js)、[场景音乐](ui/music.js)、[收藏室](ui/collection.js)|
-|成就、稀有度、唱片徽章、收藏室彩蛋与暗号|[成就手册](achievements/README.md) · [tafang-achievements](.agents/skills/tafang-achievements/SKILL.md)|[定义与发放](achievements/engine.js)、[展示](ui/achievements.js)、[彩蛋](ui/collection.js)、[音效](ui/sounds.js)|
+|成就、进度回补、稀有度、唱片徽章、收藏室彩蛋与暗号|[成就手册](achievements/README.md) · [tafang-achievements](.agents/skills/tafang-achievements/SKILL.md)|[定义与发放](achievements/engine.js)、[展示与队列](ui/achievements.js)、[彩蛋](ui/collection.js)、[音效](ui/sounds.js)|
+|关卡尝试次数、首次通关与首次三星|[尝试记录手册](attempts/README.md) · [tafang-attempts](.agents/skills/tafang-attempts/SKILL.md)|[尝试记录引擎](attempts/engine.js)、[开始与结算](ui/app.js)、[结算展示](ui/settlement.js)、[关卡页](ui/pages.js)|
 |地图、道路、岛屿、入口、寻路、可建区域|[地图配置](data/config.js) 中的 arena、navigation、approaches、buildable、fits|[场景绘制](ui/scenery.js)、[出怪与分路](systems/battle.js)、[调试布阵](dev/planner.js)|
 |地图拖动、缩放、选塔、长按移动|[镜头](ui/camera.js) · [操作](ui/controls.js)|[主界面](ui/app.js)、[横屏交互](ui/mobile.js)、[横屏样式](ui/mobile.css)|
 |研究所、符文、怪物情报、结算|[页面入口](ui/app.js) 的 showPage · [页面组件](ui/pages.js)|[页面样式](ui/pages.css)、[基础样式](ui/style.css)、[统计](ui/report.js)、[结算与建议](ui/settlement.js)|
@@ -62,10 +63,10 @@
 |注册、迁移、扩建|content、capacity。catalog 验证两代曲谱、文档示例、立体声合成与注册。用 `node tests/catalog.cjs --browser` 验证临时曲库打包播放|
 |反应、阵型、英雄与烬火|interactions、formation、meteor、lava|
 |关卡、地形、成长、经济|terrain、opening、balance。progression 从新档连续推图，耗时较长|
-|保持原有数值的重构|parity 默认对照当前 [v0.46 星陨/旋风基准](tests/v046-starfall-cyclone.json)，`--pressure` 与 `--legacy` 分别对照上一版和 [v0.41 历史摘要](tests/v041.json)。有意调数值时记录预期差异并写新基准，保留旧文件|
+|保持原有数值的重构|parity 默认对照当前 [v0.52 第三章霜寒环境基准](tests/v052-frost-climate.json)，`--previous` 对照 [65% 减速基准](tests/v052-frost-slow65.json)，`--frost-base`、`--starfall`、`--pressure` 与 `--legacy` 对照更早版本。有意调数值时记录预期差异并写新基准，保留旧文件|
 |桌面操作、存档、结算| `node tests/browser.cjs` |
 |手机横屏、烬火动效| `node tests/browser.cjs --phone`、`node tests/browser.cjs --lava` |
-|音效、音乐、成就与收藏室彩蛋| `node tests/browser.cjs --audio`、`node tests/browser.cjs --music`。打包后加 `--single` 复查正式版解锁|
+|尝试记录、音效、音乐、成就与收藏室彩蛋| `node tests/attempts.cjs`、`node tests/achievements.cjs`、`node tests/browser.cjs`、`node tests/browser.cjs --audio`、`node tests/browser.cjs --music`。打包后加 `--single` 复查正式版解锁|
 |发行包与加载进度|先打包，再运行 `node tests/browser.cjs --single` 和 `node tests/browser.cjs --loading` |
 
 ### 调平衡时的最小对照实验

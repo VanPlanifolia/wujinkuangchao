@@ -34,7 +34,7 @@ function spawn(b,j){
   const variant=(phase+(slot<2?batch:Math.floor((batch*3+slot)/count)))%3
   lane=gate+variant*count
  }
- b.units.push({path:boss?b.path:b.paths[lane],type:boss?-1:type,hp,max:hp,boss,elite,d:0,off:boss?0:j*37%43-21,v:difficulty.speed[a]*(boss?def.speed:difficulty.pace*def.speed),blocked:0,slow:0,poison:0,dot:0})
+ b.units.push({path:boss?b.path:b.paths[lane],climate:climateAt(b.n),type:boss?-1:type,hp,max:hp,boss,elite,d:0,off:boss?0:j*37%43-21,v:difficulty.speed[a]*(boss?def.speed:difficulty.pace*def.speed),blocked:0,slow:0,poison:0,dot:0})
 }
 function hurt(b,u,i,d,dot=false,execute=false){
  if(u.hp<=0)return
@@ -100,7 +100,7 @@ function step(b,dt,visual=true,audible=visual){
  if(rage&&u.hp<u.max*rage.threshold&&!(u[rage.block]>b.time))speed=rage.replace?rage.speed:speed*rage.speed
  if((u.support&MEND)&&family[u.type]===1&&u.slow<=b.time&&!(u.mire>b.time)&&!healingBlocked(u,b.time))speed*=packConfig.haste
  if(moveTraits[u.type]?.length)speed*=specialMove(u,b.time,dt)
- u.d+=dt*u.v*speed*(u.mire>b.time?combatConfig.mireSpeed:1)*(u.freeze>b.time?0:u.slow>b.time?((def?.resist.slow||u.resist>b.time)?.8:u.chill):1)
+ u.d+=dt*u.v*speed*(u.mire>b.time?mireSpeed(u):1)*(u.freeze>b.time?0:slowSpeed(u,b.time))
  if(u.d>=u.path.length){
   const loss=u.boss?bossDefs[chapter(b.n)].leak:u.elite?difficulty.eliteLeak:1
   b.hp-=loss;u.leak=true;b.leaks++
@@ -184,7 +184,7 @@ function step(b,dt,visual=true,audible=visual){
  g.pulse=b.time+.2
  if(i===1||i===5||i===2){
   const duration=def.attack.delay
-  const future=hit.path[Math.min(hit.path.length-1,Math.floor(hit.d+duration*hit.v*(hit.slow>b.time?hit.chill:1)))]
+  const future=hit.path[Math.min(hit.path.length-1,Math.floor(hit.d+duration*hit.v*(hit.freeze>b.time?0:slowSpeed(hit,b.time))*(hit.mire>b.time?mireSpeed(hit):1)))]
   event.hit=i===2?{x:g.x,y:g.y}:{x:future[0],y:future[1]}
   event.start=b.time;event.end=b.time+duration
   if(i===2)event.seen=new Set()

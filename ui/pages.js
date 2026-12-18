@@ -141,10 +141,13 @@ function stagePage(){
   '<br><small>保留最高星级。关卡核心只从首次通关与无伤补领获取，重复挑战不再产核心。</small></div>'+
   regions.map((region,a)=>{
    const chapterStars=ratings.slice(a*10,a*10+10)
-   return '<h3 class="row">'+region+' · 首领 '+bosses[a]+'<b>★ '+sum(chapterStars)+' / 30</b></h3><div class="stageGrid">'+
+   const climate=climateForChapter(a)
+   return '<h3 class="row">'+region+' · 首领 '+bosses[a]+'<b>★ '+sum(chapterStars)+' / 30</b></h3>'+
+    (climate.id?'<p class="climateRule">❄ '+climate.name+' · 该章怪物减速效果 -'+Math.round((1-climate.slowEffect)*100)+'%'+(climate.freezeImmune?' · 免疫冻结':'')+'</p>':'')+
+    '<div class="stageGrid">'+
     chapterStars.map((stars,k)=>{
      const n=a*10+k,rule=priorityRules[priorityAt(n)],attempt=attemptBook.get(p,n)
-     const attemptText=attempt?'<small class="stageAttempts">尝试 '+attempt.total+' · 首通 '+(attempt.clear??(attempt.legacy?'旧档':'—'))+' · 三星 '+(attempt.threeStar??(attempt.legacy?'旧档':'—'))+'</small>':'
+     const attemptText=attempt?'<small class="stageAttempts">尝试 '+attempt.total+' · 首通 '+(attempt.clear??(attempt.legacy?'旧档':'—'))+' · 三星 '+(attempt.threeStar??(attempt.legacy?'旧档':'—'))+'</small>':''
      return btn('<b>'+label(n)+(n>=30?' '+arena(n).name:'')+'</b>'+starRow(stars)+
       '<small>'+(rule?rule[0]:'初次布阵')+'</small><small>◆ '+claimedCores(p,n)+' / '+stageCores(n)+'</small>'+attemptText,
       'selectMap('+n+')',p.level===n,n>p.open)

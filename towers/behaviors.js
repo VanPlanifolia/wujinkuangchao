@@ -59,7 +59,7 @@ function launchMeteor(b,g){
  let boss
  for(const u of b.units){
   if(u.leak||u.hp<=0)continue
-  const speed=(u.freeze>b.time?0:u.slow>b.time?u.chill:1)*(u.mire>b.time?combatConfig.mireSpeed:1)
+  const speed=(u.freeze>b.time?0:slowSpeed(u,b.time))*(u.mire>b.time?mireSpeed(u):1)
   const point=u.path[Math.min(u.path.length-1,Math.floor(u.d+flightSeconds*u.v*speed))]
   const [x,y]=point
   if((x-g.x)**2+(y-g.y)**2>g.range**2)continue

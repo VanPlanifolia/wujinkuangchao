@@ -1,0 +1,9 @@
+[
+  {
+    "id": "frost",
+    "chapter": 3,
+    "name": "霜寒",
+    "slowEffect": 0.5,
+    "freezeImmune": true
+  }
+]

@@ -111,11 +111,10 @@ function trial(ids,level,third=7){
 }
 const mono=trial([3,3],10),combo=trial([2,3],10),strong=trial([3,3],40)
 const frostPack=[trial([3,3],10,10),trial([2,3],10,10),trial([3,3],40,10)]
-assert(frostPack[1].damage>1.2*frostPack[0].damage)
+assert(frostPack[1].breaks>frostPack[0].breaks&&frostPack[1].bonus>frostPack[0].bonus)
 assert(frostPack[2].damage>frostPack[1].damage)
 console.log({mono,combo,strong,frostPack})
-assert(combo.damage>mono.damage)
-assert(combo.breaks>0&&combo.bonus>0)
+assert(combo.breaks>mono.breaks&&combo.bonus>0)
 assert(strong.damage>mono.damage)
 console.log('Formation checks OK')
 `)

@@ -45,7 +45,7 @@ node balance/simulator.cjs --stage 1-3 --seed 41 --compare spin/before.json --ou
 
 比较按运行序号、关卡、阵容和尝试次数匹配。先看是否出现卡关，再看 HP、击杀、金币、核心、DPS 差值。若策略提前通关或失败，还要查看新增与缺失的尝试。只比较同种场景和种子。
 
-`node tests/parity.cjs` 用最新的 `tests/v046-starfall-cyclone.json` 校验 50 关基础参数、面板、出怪池、收益样本和 5 场固定种子交战；`--pressure` 对照上一版 `v046-pressure.json`，`--legacy` 对照 `v041.json` 历史基准。它不是全程录制。后续调整平衡时确认变动符合预期，再写新基准，不覆盖旧文件。
+`node tests/parity.cjs` 用最新的 `tests/v052-frost-climate.json` 校验 50 关基础参数、面板、出怪池、收益样本和 5 场固定种子交战；`--previous` 对照 `v052-frost-slow65.json`，`--frost-base` 对照 `v052-frost-5x100.json`，`--starfall` 对照 `v046-starfall-cyclone.json`，`--pressure` 对照 `v046-pressure.json`，`--legacy` 对照 `v041.json` 历史基准。它不是全程录制。后续调整平衡时确认变动符合预期，再写新基准，不覆盖旧文件。
 
 `node tests/progression.cjs` 用固定种子测试 50 关真实经济推图，单关最多 8 次，超过 6 次列入体验报告，追加 --strict 可对体验阈值断言。快速验证可先跑 `node tests/balance.cjs`、`node tests/opening.cjs`，后期抽测用 `node tests/balance.cjs 10:10 20:25 30:45 40:70 49:95`。发行前重新打包并执行 `node tests/browser.cjs --single`。
 

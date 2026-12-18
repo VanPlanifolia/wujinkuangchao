@@ -11,12 +11,12 @@ function list(dir){
 }
 function collect(){
  const formation=load('mechanics/formation')
- return {formation,towers:list('towers'),monsters:Object.keys(formation.races).flatMap(r=>list('monsters/'+r).map(m=>{assert.equal(m.race,r,m.id+' race directory');return m})),bosses:list('monsters/bosses'),
+ return {formation,climates:load('mechanics/climates'),towers:list('towers'),monsters:Object.keys(formation.races).flatMap(r=>list('monsters/'+r).map(m=>{assert.equal(m.race,r,m.id+' race directory');return m})),bosses:list('monsters/bosses'),
   elements:load('mechanics/elements'),statuses:load('mechanics/statuses'),reactions:load('mechanics/reactions'),
   combat:load('balance/combat'),difficulty:load('balance/difficulty'),economy:load('balance/economy'),rewards:load('balance/rewards')}
 }
 function validate(data){
- const {formation,towers,monsters,bosses,elements,statuses,reactions,difficulty}=data
+ const {formation,climates,towers,monsters,bosses,elements,statuses,reactions,difficulty}=data
  const ids=load('data/identity'),positive=v=>Number.isFinite(v)&&v>0,idx=(n,len)=>Number.isInteger(n)&&n>=0&&n<len
  const rules=require('../monsters/behaviors.js')
  assert.deepEqual(elements,'arrow fire ice lightning impact poison light wind'.split(' '))
@@ -38,6 +38,15 @@ function validate(data){
  assert.equal(formation.packTraits.length,6)
  assert.equal(formation.priorityRules.length,6)
  const family=n=>idx(n,formation.families.length)
+ assert(Array.isArray(climates))
+ const climateIds=new Set(),climateChapters=new Set()
+ for(const c of climates){
+  assert(c&&/^[a-z][a-z0-9-]*$/.test(c.id)&&!climateIds.has(c.id)&&!climateChapters.has(c.chapter),'climate id/chapter')
+  assert(idx(c.chapter-1,5)&&typeof c.name==='string'&&c.name&&!/[<>&"']/.test(c.name),'climate chapter/name')
+  assert(Number.isFinite(c.slowEffect)&&c.slowEffect>0&&c.slowEffect<=1&&c.slowEffect!==undefined,'climate slowEffect')
+  assert(Number.isFinite(c.slowEffect)&&typeof c.freezeImmune==='boolean','climate freezeImmune')
+  climateIds.add(c.id);climateChapters.add(c.chapter)
+ }
  const aura=formation.eliteAura
  assert(aura&&idx(aura.fromChapter-1,5)&&[aura.radius,aura.refresh,aura.speed].every(positive)&&aura.guard>0&&aura.guard<=1&&aura.resist>0&&aura.resist<=1,'formation.eliteAura')
  for(const t of towers){

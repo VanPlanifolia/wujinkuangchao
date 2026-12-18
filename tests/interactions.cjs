@@ -110,5 +110,25 @@ const rat=sample(55)
 assert.equal(specialMove(rat,1,.05),1.8)
 rat.mire=2
 assert.equal(specialMove(rat,1,.05),1)
+const coldField=battle(fresh(),20,[])
+spawn(coldField,0)
+const coldUnit=coldField.units[0]
+assert.equal(coldUnit.climate.id,'frost')
+assert.equal(coldUnit.climate.freezeImmune,true)
+const slowed={type:0,climate:climateAt(0),slow:5,chill:.35,mire:5}
+assert(Math.abs(slowSpeed(slowed,1)-.35)<1e-12)
+assert(Math.abs(mireSpeed(slowed)-.65)<1e-12)
+slowed.climate=climateAt(20)
+assert(Math.abs(slowSpeed(slowed,1)-.675)<1e-12)
+assert(Math.abs(mireSpeed(slowed)-.825)<1e-12)
+const slowType=monsterDefs.findIndex(m=>m.resist.slow)
+assert(slowType>=0)
+assert(Math.abs(slowSpeed({...slowed,type:slowType,climate:climateAt(20)},1)-.9)<1e-12)
+const frozenProbe={type:0,climate:climateAt(20),hp:100,max:100,freeze:0}
+applyAttackEffects(coldField,{i:2,evo:true,shots:4},frozenProbe,100)
+assert.equal(frozenProbe.freeze,0)
+const warmProbe={...frozenProbe,climate:climateAt(0)}
+applyAttackEffects(battle(fresh(),0,[]),{i:2,evo:true,shots:4},warmProbe,100)
+assert(warmProbe.freeze>0)
 console.log('78 traits, reactions, delayed impacts and venom checks passed')
 `)

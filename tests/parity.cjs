@@ -26,8 +26,8 @@ const math=Object.assign(Object.create(Math),{random:()=>((seed=Math.imul(seed,1
 const result=new Function('Math',files.map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+'\nreturn ('+sample+')()')(math)
 const hashes=result.map(v=>crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex'))
 if(process.argv.includes('--write-baseline')){
- fs.writeFileSync(require('node:path').join(__dirname,'v046-starfall-cyclone.json'),JSON.stringify(hashes,null,2)+'\n')
- console.log('v0.46 starfall/cyclone baseline written')
+ fs.writeFileSync(require('node:path').join(__dirname,'v052-frost-climate.json'),JSON.stringify(hashes,null,2)+'\n')
+ console.log('v0.52 frost chapter climate baseline written')
  return
 }
 if(process.argv.includes('--legacy')){
@@ -40,5 +40,20 @@ if(process.argv.includes('--pressure')){
  console.log('v0.46 late-pressure comparison: '+changed+' intentional differences / '+hashes.length)
  return
 }
-assert.deepEqual(hashes,require('./v046-starfall-cyclone.json'))
-console.log('v0.46 starfall/cyclone parity OK')
+if(process.argv.includes('--previous')){
+ const old=require('./v052-frost-slow65.json'),changed=hashes.filter((v,i)=>v!==old[i]).length
+ console.log('v0.52 frost 65% slow comparison: '+changed+' intentional differences / '+hashes.length)
+ return
+}
+if(process.argv.includes('--frost-base')){
+ const old=require('./v052-frost-5x100.json'),changed=hashes.filter((v,i)=>v!==old[i]).length
+ console.log('v0.52 frost base comparison: '+changed+' intentional differences / '+hashes.length)
+ return
+}
+if(process.argv.includes('--starfall')){
+ const old=require('./v046-starfall-cyclone.json'),changed=hashes.filter((v,i)=>v!==old[i]).length
+ console.log('v0.46 starfall/cyclone comparison: '+changed+' intentional differences / '+hashes.length)
+ return
+}
+assert.deepEqual(hashes,require('./v052-frost-climate.json'))
+console.log('v0.52 frost chapter climate parity OK')

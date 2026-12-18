@@ -5,6 +5,10 @@ function compileTraits(event,handlers){
  })))
 }
 const hitTraits=compileTraits('hit',hitRules),moveTraits=compileTraits('move',moveRules)
+const neutralClimate=Object.freeze({id:null,name:'',slowEffect:1,freezeImmune:false})
+const climateByChapter=new Map(realmData.climates.map(c=>[c.chapter-1,c]))
+function climateForChapter(index){return climateByChapter.get(index)??neutralClimate}
+function climateAt(stage){return climateForChapter(chapter(stage))}
 function traitMultiplier(u,i,t,splash,d){
  let factor=1
  const list=hitTraits[u.type]
@@ -44,6 +48,18 @@ const auraResists=monsterDefs.map(({resist:r})=>({
 function resistance(u,time=0){
  return (u.eliteAura>time?auraResists[u.type]:monsterDefs[u.type]?.resist)??neutralResist
 }
+function freezeImmune(u,time=0){
+ return !!(u.climate?.freezeImmune||resistance(u,time).freeze)
+}
+function slowSpeed(u,time=0){
+ if(!(u.slow>time))return 1
+ const resisted=monsterDefs[u.type]?.resist.slow||u.resist>time
+ const base=resisted?.8:u.chill
+ return 1-(1-base)*(u.climate?.slowEffect??1)
+}
+function mireSpeed(u){
+ return 1-(1-combatConfig.mireSpeed)*(u.climate?.slowEffect??1)
+}
 function counterFactor(i,f){
  const [strong,weak]=counters[i]
  return f===strong?combatConfig.strong:f===weak?combatConfig.weak:1
@@ -55,7 +71,7 @@ const attackEffects=towerDefs.map(t=>t.effects.map(q=>(b,g,u,d)=>{
  if(q.trigger==='ultimateHit'&&g.shots%combatConfig.ultimateEvery)return d
  if(q.every&&g.shots%q.every||q.requires&&!(u[q.requires]>b.time))return d
  if(q.excludeBoss&&u.boss||q.eliteOnly&&!u.boss&&!u.elite)return d
-  if(q.status&&!(q.status==='freeze'&&resistance(u,b.time).freeze))applyStatus(u,q.status,b.time+auraDuration(u,b.time,q.seconds))
+  if(q.status&&!(q.status==='freeze'&&freezeImmune(u,b.time)))applyStatus(u,q.status,b.time+auraDuration(u,b.time,q.seconds))
  if(q.multiplier)d*=q.multiplier
  if(q.maxHp)d+=u.max*(u.boss?q.bossHp:q.maxHp)
  return d

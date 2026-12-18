@@ -23,6 +23,10 @@ reject(d=>Object.assign(d.towers[0].special,{linear:.4,curve:.3}))
 reject(d=>d.bosses[0].spawnAt=1)
 reject(d=>d.formation.eliteAura.guard=0)
 reject(d=>delete d.formation.eliteAura)
+reject(d=>d.climates[0].slowEffect=0)
+reject(d=>d.climates[0].chapter=6)
+reject(d=>d.climates[0].freezeImmune='yes')
+reject(d=>d.climates.push({...d.climates[0]}))
 assert.deepEqual(catalog,validate(collect()))
 const files=['data/config','systems/economy','attempts/engine','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner']
 function verify(){

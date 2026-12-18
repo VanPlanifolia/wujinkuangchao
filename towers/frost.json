@@ -6,9 +6,9 @@
   "color": "#8cedff",
   "summary": "环形寒潮",
   "base": {
-    "damage": 12,
-    "cooldown": 0.76,
-    "range": 138
+    "damage": 5,
+    "cooldown": 5,
+    "range": 100
   },
   "attack": {
     "element": "ice",
@@ -53,7 +53,7 @@
   ],
   "special": {
     "duration": 1.6,
-    "chill": 0.48,
+    "chill": 0.35,
     "skillRange": 1.15
   },
   "unlock": {
