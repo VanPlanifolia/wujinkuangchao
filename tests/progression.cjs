@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert')
-eval(['data/catalog','data/config','systems/economy','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner','balance/policy'].map(x=>fs.readFileSync(x+'.js','utf8')).join('\n')+`
+eval(['data/catalog','data/config','systems/economy','attempts/engine','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner','balance/policy'].map(x=>fs.readFileSync(x+'.js','utf8')).join('\n')+`
 let p=fresh(),peak=0
 const comfortLimit=6,maxTries=8,pressure=[]
 for(let n=0;n<=lastLevel;n++){

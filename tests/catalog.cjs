@@ -70,7 +70,7 @@ try{
  if(process.argv.includes('--browser')){
   const {execFileSync}=require('node:child_process')
   const game=path.join(dir,'game')
-  for(const f of ['ui','systems','data','towers','monsters','mechanics','balance','assets','music','achievements','VERSION','index.html','build.cjs']){
+  for(const f of ['ui','systems','data','towers','monsters','mechanics','balance','assets','music','achievements','attempts','VERSION','index.html','build.cjs']){
    fs.cpSync(path.join(root,'..',f),path.join(game,f),{recursive:true})
   }
   fs.writeFileSync(path.join(game,'music','scores','test-example.json'),JSON.stringify(example))

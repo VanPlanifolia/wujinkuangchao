@@ -49,7 +49,7 @@ function resumeSlot(data,message){
  Object.assign(p,fresh(),data)
  migrateMaps(p,data.mapVersion||1)
  chosen=0;resetMapInput()
- closePage();refresh();note(message)
+ closePage();refresh();note(message);reconcileAchievements()
 }
 function switchSlot(id,create){
  if(b||timer||id===activeSlot||!Number.isInteger(id)||id<1||id>8)return

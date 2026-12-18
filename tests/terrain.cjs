@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-eval(['data/catalog','data/config','systems/economy','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
+eval(['data/catalog','data/config','systems/economy','attempts/engine','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner'].map(f=>fs.readFileSync(f+'.js','utf8')).join('\n')+`
 assert.equal(new Set(pools.flat()).size,78)
 assert.equal(pools.flat().length,78)
 for(let k=0;k<6;k++)assert.equal(breed.slice(48,66).filter(a=>a===k).length,3)

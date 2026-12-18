@@ -143,9 +143,10 @@ function stagePage(){
    const chapterStars=ratings.slice(a*10,a*10+10)
    return '<h3 class="row">'+region+' · 首领 '+bosses[a]+'<b>★ '+sum(chapterStars)+' / 30</b></h3><div class="stageGrid">'+
     chapterStars.map((stars,k)=>{
-     const n=a*10+k,rule=priorityRules[priorityAt(n)]
+     const n=a*10+k,rule=priorityRules[priorityAt(n)],attempt=attemptBook.get(p,n)
+     const attemptText=attempt?'<small class="stageAttempts">尝试 '+attempt.total+' · 首通 '+(attempt.clear??(attempt.legacy?'旧档':'—'))+' · 三星 '+(attempt.threeStar??(attempt.legacy?'旧档':'—'))+'</small>':'
      return btn('<b>'+label(n)+(n>=30?' '+arena(n).name:'')+'</b>'+starRow(stars)+
-      '<small>'+(rule?rule[0]:'初次布阵')+'</small><small>◆ '+claimedCores(p,n)+' / '+stageCores(n)+'</small>',
+      '<small>'+(rule?rule[0]:'初次布阵')+'</small><small>◆ '+claimedCores(p,n)+' / '+stageCores(n)+'</small>'+attemptText,
       'selectMap('+n+')',p.level===n,n>p.open)
     }).join('')+'</div>'
   }).join('')

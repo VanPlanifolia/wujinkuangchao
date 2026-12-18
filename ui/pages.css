@@ -121,6 +121,8 @@ button:focus-visible{outline:3px solid #89eedc;outline-offset:2px}
 #modal .stageGrid button:disabled b{color:#93a7a9}
 .stageStars{color:#ffd46e;font-size:20px;letter-spacing:3px;line-height:1.4;white-space:nowrap}
 .stageStars span{color:#526970}
+.stageAttempts{color:#9bc5c0;font-size:11px;line-height:1.35}
+.attemptSummary{margin:8px 0;padding:6px 10px;border-left:3px solid #efca7d;background:#10242d;color:#c7ddd7}
 .resultStars{display:flex;align-items:center;gap:10px;color:#ffdf9a;margin:4px 0}
 .resultStars .stageStars{font-size:26px}
 @media(max-width:740px){.stageGrid{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}}

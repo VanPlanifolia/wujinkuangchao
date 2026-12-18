@@ -331,6 +331,57 @@ module.exports=async({call,run,shot,wait})=>{
  await run("$('achievementCards').querySelector('.common').click()")
  await shot('achievement-detail')
  await run("$('achievementDetail').close();closePage()")
+ await run(`clearAwardNotices()
+ const legacy=fresh()
+ legacy.best=20;legacy.open=21;legacy.level=20;legacy.wins=[];legacy.achievements=[];legacy.achievementTimes={}
+ localStorage.setItem(activeKey,'4');localStorage.setItem(slotKey(4),JSON.stringify(legacy))
+ 'legacy save prepared'`)
+ await call('Page.reload')
+ await wait(750)
+ await run(`if(activeSlot!==4||!p.achievements.includes('first-clear')||!Number.isFinite(p.achievementTimes['first-clear'])||
+  !loadGame().achievements.includes('first-clear')||!loadGame().achievementTimes['first-clear']||
+  !$('awardToast').matches(':popover-open')||!$('awardToast').textContent.includes('喜报'))throw Error('legacy boot reconciliation')
+ 'legacy progress boot OK'`)
+ await run(`(async()=>{
+ clearAwardNotices()
+ const originalCue=gameAudio.cue,originalCheck=achievementBook.checkProgress,base=achievementBook.entries.length
+ const icon=achievementBook.entries[0].icon
+ try{
+  for(const [id,stage,order] of [['stage-3-10','3-10',30],['stage-1-10','1-10',10],['stage-2-10','2-10',20]])
+   achievementBook.entries.push({id,event:'test.progress',rank:'common',hidden:false,title:'测试 '+stage,description:id,icon,
+    progress:{order,when:player=>achievementBook.clearedStage(player,stage)}})
+  p.achievements=[];p.achievementTimes={};p.wins=[0,9,19];p.best=20;p.level=20;save()
+  const start=performance.now(),cues=[]
+  let slices=0
+  achievementBook.checkProgress=(...args)=>{slices++;return originalCheck(...args)}
+  gameAudio.cue=key=>{
+   if(String(key).startsWith('achievement:'))cues.push({key,at:performance.now()-start,title:$('awardToast').textContent})
+   originalCue(key)
+  }
+  reconcileAchievements()
+  if(p.achievements.length||slices||!$('awardToast').hidden)throw Error('reconcile blocked main thread')
+  await new Promise(resolve=>setTimeout(resolve,25))
+  if(slices<2||p.achievements.length!==3)throw Error('progress batches '+slices+' '+p.achievements.length)
+  await new Promise(resolve=>setTimeout(resolve,2275))
+  if(cues.length!==1||!$('awardToast').hidden)throw Error('award gap '+cues.length+' '+$('awardToast').hidden)
+  const deadline=Date.now()+12000
+  while(cues.length<3&&Date.now()<deadline)await new Promise(resolve=>setTimeout(resolve,25))
+  if(cues.length!==3||cues.some((item,index)=>index&&item.at-cues[index-1].at<2900))throw Error('serial awards '+JSON.stringify(cues.map(x=>[x.title,x.at])))
+  const titles=cues.map(x=>x.title)
+  if(!titles[0].includes('喜报')||!titles[1].includes('1-10')||!titles[2].includes('2-10'))throw Error('award order '+titles.join('|'))
+  if(!p.achievements.includes('stage-1-10')||p.achievements.includes('stage-3-10')||loadGame().achievements.length!==3)throw Error('progress save')
+  clearAwardNotices();p.achievements=[];p.achievementTimes={};p.wins=[0];p.best=0;save()
+  reconcileAchievements();switchSlot(5,true)
+  await new Promise(resolve=>setTimeout(resolve,60))
+  if(activeSlot!==5||p.achievements.length||$('awardToast').childElementCount)throw Error('switch cancellation')
+  return 'batched legacy progress and serial award queue OK'
+ }finally{
+  achievementBook.entries.length=base
+  achievementBook.checkProgress=originalCheck
+  gameAudio.cue=originalCue
+  clearAwardNotices()
+ }
+ })()`)
  const endingPreview=process.argv.includes('--ending')
  const result=await call('Runtime.evaluate',{expression:`(async()=>{
   const chunks=[]

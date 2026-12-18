@@ -173,19 +173,23 @@ function start(){
  timer=null;resetMapInput()
  if(!layout().length){refresh();return note('请先部署防御塔。')}
  if(!legalLayout(p,p.level,layout())){refresh();return note("请检查布阵位置和各塔建造上限。")}
- b=battle(p,p.level,layout());b.sound=gameAudio.sound;gameAudio.cue("start");acc=0;last=performance.now();refresh()
+ b=battle(p,p.level,layout());b.attempt=attemptBook.begin(p,p.level);b.sound=gameAudio.sound;gameAudio.cue("start");acc=0;last=performance.now();refresh()
 }
 function finish(manual){
  if(!b||p.pendingResult)return
  const first=b.win&&!p.wins.includes(b.n)
+ const beforeStars=bestStars(p,b.n),stars=manual?0:clearStars(b)
+ const attempt=Number.isInteger(b.attempt)&&b.attempt>0?b.attempt:attemptBook.begin(p,b.n)
  p.lastReport=summary(b)
  const payout=settle(p,b)
+ attemptBook.finish(p,b.n,{attempt,firstClear:first&&!manual,firstThreeStar:!manual&&stars===3&&beforeStars<3,manual})
  gameAudio.cue(b.win?"win":"loss")
  p.pendingResult={...payout,first,manual,win:b.win,hp:b.hp,elite:b.elite,boss:b.boss,
   advice:battleAdvice(b,p.lastReport),auto:p.auto}
  b=null;resetMapInput();closePage();refresh()
  showSettlement()
  if(p.pendingResult.win&&!p.pendingResult.manual&&p.lastReport.n===0)grantAchievements('stage.firstCleared')
+ reconcileAchievements()
 }
 function layoutCopy(n){
  return transferLayout(p.maps[n],n,p.level)
@@ -212,6 +216,6 @@ function tick(){
  }
  }
 }
-refresh();if(p.pendingResult)showSettlement();setInterval(tick,33)
+refresh();if(p.pendingResult)showSettlement();reconcileAchievements();setInterval(tick,33)
 new ResizeObserver(()=>{menuKey='';positionTowerMenu()}).observe(canvas)
 window.addEventListener('pagehide',save)

@@ -1,5 +1,10 @@
 // Stable ids belong to the save. Event names and display text may change independently.
 const achievementBook=(()=>{
+ function clearedStage(player,stage){
+  const [chapter,level]=String(stage).split('-').map(Number)
+  const index=(chapter-1)*10+level-1
+  return (Array.isArray(player?.wins)&&player.wins.includes(index))||(Number.isFinite(player?.best)&&player.best>=index)
+ }
  const ranks={
   common:{name:'普通',notes:[523,659],gap:.105,volume:.13},
   rare:{name:'稀有',notes:[587,740,880],gap:.085,volume:.16},
@@ -8,6 +13,7 @@ const achievementBook=(()=>{
  }
  const entries=[
   {id:'first-clear',event:'stage.firstCleared',rank:'common',hidden:true,
+   progress:{order:0,when:player=>clearedStage(player,'1-1')},
    title:'喜报！勇者终于通关了 1-1',
    description:'翡翠林地冒险者工会已经颁发『村口最强勇者』称号！至于为什么S/L了好多次，那那....勇者大人一定有他自己的理由！',
    icon:{color:'#174f4a',paths:[
@@ -42,20 +48,32 @@ const achievementBook=(()=>{
   if(!color(item.icon?.color)||!Array.isArray(item.icon.paths)||!item.icon.paths.length||
      !item.icon.paths.every(path=>color(path.fill)&&/^M[MmLlHhVvZz0-9 .,\-]+$/.test(path.d)))
    throw Error('Invalid achievement icon '+item.id)
+  if(item.progress!==undefined&&(typeof item.progress!=='object'||typeof item.progress.when!=='function'||
+     !Number.isFinite(item.progress.order)||item.progress.order<0))throw Error('Invalid achievement progress '+item.id)
   ids.add(item.id)
   if(!byEvent.has(item.event))byEvent.set(item.event,[])
   byEvent.get(item.event).push(item)
  }
+ function awardItem(player,item,now=Date.now()){
+  if(!item||player.achievements.includes(item.id))return null
+  player.achievements.push(item.id)
+  player.achievementTimes??={}
+  player.achievementTimes[item.id]=now
+  return item
+ }
  function award(player,event,now=Date.now()){
-  const unlocked=[]
-  for(const item of byEvent.get(event)||[]){
-   if(player.achievements.includes(item.id))continue
-   player.achievements.push(item.id)
-   player.achievementTimes??={}
-   player.achievementTimes[item.id]=now
-   unlocked.push(item)
+  return (byEvent.get(event)||[]).map(item=>awardItem(player,item,now)).filter(Boolean)
+ }
+ function progressList(){
+  return entries.filter(item=>item.progress).sort((a,b)=>a.progress.order-b.progress.order||entries.indexOf(a)-entries.indexOf(b))
+ }
+ function checkProgress(player,offset=0,limit=2,now=Date.now(),list=progressList()){
+  const end=Math.min(list.length,offset+limit),unlocked=[]
+  for(let i=offset;i<end;i++){
+   const item=list[i],hit=item.progress.when(player)&&awardItem(player,item,now)
+   if(hit)unlocked.push(hit)
   }
-  return unlocked
+  return {unlocked,next:end,done:end>=list.length}
  }
  function ordered(times={}){
   const rankOrder=Object.keys(ranks)
@@ -66,5 +84,5 @@ const achievementBook=(()=>{
    return stamp(b.item.id)-stamp(a.item.id)||a.index-b.index
   }).map(entry=>entry.item)
  }
- return {entries,ranks,award,ordered}
+ return {entries,ranks,award,awardItem,progressList,checkProgress,clearedStage,ordered}
 })()

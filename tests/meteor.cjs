@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict')
-eval(['data/catalog','data/config','systems/economy','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle'].map(x=>fs.readFileSync(x+'.js','utf8')).join('\n')+`
+eval(['data/catalog','data/config','systems/economy','attempts/engine','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle'].map(x=>fs.readFileSync(x+'.js','utf8')).join('\n')+`
 const p=fresh()
 p.owned[4]=true
 const base=stats(p,4)

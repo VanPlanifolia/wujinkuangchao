@@ -55,6 +55,8 @@ function finalClear(){
 function showSettlement(){
  const r=p.pendingResult,d=p.lastReport,n=d.n
  const fmt=x=>Math.round(x).toLocaleString()
+ const attempt=attemptBook.get(p,n)
+ const attemptLabel=(value,legacy)=>value?'第 '+value+' 次':legacy?'旧档未记录':'尚未达成'
  const heading=r.win?(n===lastLevel?'全章通关':'守卫成功'):r.manual?'提前结算':'防线失守'
  const stars=r.stars??clearStars({...r,total:count(n),kills:d.kills,leaks:d.leaks})
  const next=r.win&&n<lastLevel
@@ -71,6 +73,7 @@ function showSettlement(){
   (finalClear()?'<div style="color:#ffdc86">♫ '+chipScores.find(s=>s.scene==='ending').name+'　·　已收录至主题曲专辑</div>':'')+
   (r.win?'<div class="resultStars">'+starRow(stars)+' 本次 '+stars+' 星　·　最佳 '+bestStars(p,n)+' 星'+
     (stars>r.previousStars?'　新纪录':'')+'</div>':'')+
+  (attempt?'<p class="attemptSummary">本关尝试 '+attempt.total+' 次　·　首次通关 '+attemptLabel(attempt.clear,attempt.legacy)+'　·　首次三星 '+attemptLabel(attempt.threeStar,attempt.legacy)+'</p>':'')+
   '<small>'+d.time.toFixed(1)+' 秒　城防 '+r.hp+'/100　击杀 '+fmt(d.kills)+'　精英 '+r.elite+'　首领 '+r.boss+'　漏怪 '+d.leaks+'</small>'+
   '<div class="metrics">'+item('获得金币','+'+fmt(r.g))+item('获得核心','+'+r.k)+
   item('金币 / 分钟',fmt(r.g*60/Math.max(1,d.time)))+item('本关核心',claimedCores(p,n)+' / '+stageCores(n))+'</div>'+

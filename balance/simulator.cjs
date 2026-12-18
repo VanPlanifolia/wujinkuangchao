@@ -80,7 +80,7 @@ function main(){
  const {values:o}=parseArgs({options})
  if(o.help)return console.log(read('balance/README.md'))
  require('../data/register.cjs').register()
- const files=['data/catalog','data/config','systems/economy','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner','balance/policy']
+ const files=['data/catalog','data/config','systems/economy','attempts/engine','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner','balance/policy']
  const engine=new Function('Math','assert','options',files.map(f=>read(f+'.js')).join('\n')+'\nreturn ('+simulate+')(options)')
  const report=engine(Object.create(Math),assert,o)
  report.version=read('VERSION').trim()

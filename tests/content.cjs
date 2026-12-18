@@ -24,7 +24,7 @@ reject(d=>d.bosses[0].spawnAt=1)
 reject(d=>d.formation.eliteAura.guard=0)
 reject(d=>delete d.formation.eliteAura)
 assert.deepEqual(catalog,validate(collect()))
-const files=['data/config','systems/economy','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner']
+const files=['data/config','systems/economy','attempts/engine','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner']
 function verify(){
  const p=fresh()
  assert.equal(stats(p,1).damage,42)

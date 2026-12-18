@@ -1,5 +1,5 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto')
-const files=['data/catalog','data/config','systems/economy','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner']
+const files=['data/catalog','data/config','systems/economy','attempts/engine','systems/formation','monsters/behaviors','mechanics/engine','towers/behaviors','systems/battle','dev/planner']
 function sample(){
  const p=fresh()
  p.owned.fill(true);p.lv.fill(12);p.skills.fill(4);p.talent.forEach(t=>t.fill(5))

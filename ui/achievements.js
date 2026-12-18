@@ -1,15 +1,27 @@
 const awardQueue=[]
-let awardTimer
-function clearAwardNotices(){
- clearTimeout(awardTimer)
- awardTimer=null
- awardQueue.length=0
+const AWARD_VISIBLE_MS=2000,AWARD_GAP_MS=1000,RECONCILE_BATCH=2
+let awardTimer,gapTimer,reconcileTimer,reconcileToken=0
+function hideAwardToast(){
  const toast=$('awardToast')
  toast.hidePopover?.()
  toast.hidden=true
  toast.replaceChildren()
 }
+function cancelReconcile(){
+ clearTimeout(reconcileTimer)
+ reconcileTimer=null
+ reconcileToken++
+}
+function clearAwardNotices(){
+ cancelReconcile()
+ clearTimeout(awardTimer)
+ clearTimeout(gapTimer)
+ awardTimer=gapTimer=null
+ awardQueue.length=0
+ hideAwardToast()
+}
 function presentAward(){
+ if(awardTimer||gapTimer)return
  const next=awardQueue.shift()
  if(!next)return
  const toast=$('awardToast')
@@ -21,20 +33,44 @@ function presentAward(){
  toast.showPopover?.()
  gameAudio.cue('achievement:'+next.item.rank)
  awardTimer=setTimeout(()=>{
-  toast.hidePopover?.()
-  toast.hidden=true
-  toast.replaceChildren()
+  hideAwardToast()
   awardTimer=null
-  presentAward()
- },2000)
+  if(awardQueue.length)gapTimer=setTimeout(()=>{
+   gapTimer=null
+   presentAward()
+  },AWARD_GAP_MS)
+ },AWARD_VISIBLE_MS)
+}
+function queueAwards(items,saved){
+ if(!items.length)return
+ for(const item of items)awardQueue.push({item,saved})
+ presentAward()
 }
 function grantAchievements(event){
  const earned=achievementBook.award(p,event)
  if(!earned.length)return
  const saved=save()
- for(const item of earned)awardQueue.push({item,saved})
- if(!awardTimer)presentAward()
+ queueAwards(earned,saved)
  if(!modal.hidden&&page===9)showPage(9)
+}
+function reconcileAchievements(){
+ cancelReconcile()
+ const token=reconcileToken
+ const list=achievementBook.progressList()
+ let offset=0,changed=false
+ function nextBatch(){
+  reconcileTimer=null
+  if(token!==reconcileToken)return
+  const result=achievementBook.checkProgress(p,offset,RECONCILE_BATCH,Date.now(),list)
+  offset=result.next
+  if(result.unlocked.length){
+   changed=true
+   queueAwards(result.unlocked,save())
+  }
+  if(!result.done)reconcileTimer=setTimeout(nextBatch,0)
+  else if(changed&&!modal.hidden&&page===9)showPage(9)
+ }
+ reconcileTimer=setTimeout(nextBatch,0)
 }
 function achievementIcon(icon){
  const disc=document.createElement('span')
