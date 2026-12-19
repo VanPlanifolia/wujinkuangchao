@@ -21,6 +21,7 @@ button:focus-visible{outline:3px solid #89eedc;outline-offset:2px}
 #awardInfo b{display:block;font-size:18px}
 #awardInfo b,#awardInfo small{color:var(--medal)}
 #awardInfo p{margin:12px 0 0;border-top:1px solid #496269;padding-top:12px;font-size:16px;color:#f4eddd}
+#awardInfo .achievementMethod{border-top-style:dashed;padding-top:8px;font-size:13px;color:#b9d2d5}
 #awardToast{position:fixed;inset:16px 16px auto auto;z-index:1000;width:min(387px,94vw);margin:0;padding:0;border:0;background:none;color:white;pointer-events:none;overflow:visible}
 #awardToast .achievementCard{margin:0;border-radius:12px;box-shadow:0 6px 22px #0009;animation:awardSlide 2s ease-out both}
 #awardToast .achievementDisc{width:54px}

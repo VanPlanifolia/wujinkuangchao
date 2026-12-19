@@ -19,7 +19,7 @@
 
 ## 成就
 
-从主导航进入「★ 我的成就」查看本档进度，点击已获得的成就卡片查看详情。成就分普通、稀有、珍藏、史诗四档，每项都有独立的像素唱片徽章。隐藏成就在发现前只显示问号，未获得的卡片不能点开详情。首次解锁时右上角显示 2 秒奖杯提示，提示音跟随界面音量；多项成就依次弹出，中间留 1 秒间隔。旧档进入游戏时会自动检查已有通关进度并补领漏掉的进度成就，检查分批让出主线程，不会卡住界面。成就和音乐收藏进度随手动存档点一起回退。通关 1-1 会自动解锁一个普通成就，解锁前它也只显示为隐藏成就。已获得的成就会显示获取时间，列表按稀有度从高到低优先排列，同稀有度再按获取时间从新到旧排列。
+从主导航进入「★ 我的成就」查看本档进度，点击已获得的成就卡片查看详情。成就分普通、稀有、珍藏、史诗四档，每项都有独立的像素唱片徽章，详情展示描述、获取方式和获取时间。隐藏成就在发现前只显示问号，未获得的卡片不能点开详情。首次解锁时右上角显示 2 秒奖杯提示，提示音跟随界面音量；多项成就依次弹出，中间留 1 秒间隔。旧档进入游戏时会自动检查已有通关进度并补领漏掉的进度成就，检查分批让出主线程，不会卡住界面。成就和音乐收藏进度随手动存档点一起回退。通关 1-1 会自动解锁一个普通成就，解锁前它也只显示为隐藏成就。同一关累计尝试至少 6 次仍未通关会解锁稀有成就「再试一次，再试一次就好……」，已经通关后的重玩不会误发。已获得的成就会显示获取时间，列表按稀有度从高到低优先排列，同稀有度再按获取时间从新到旧排列。
 
 ## 芯片音乐与多轨编曲
 
@@ -37,8 +37,9 @@
 ## 模块
 
 - [防御塔配置](towers/README.md)、[怪物配置](monsters/README.md)、[共享机制](mechanics/README.md)、[平衡与模拟](balance/README.md)
+- [成就配置](achievements/README.md) 使用 `achievements/entries.json` 数组统一维护文案、图标和条件参数，条件函数注册在 `achievements/conditions.js`。修改后执行 `node achievements/register.cjs`，生成 `achievements/catalog.js`。打包时会自动注册并校验。
 - 修改战斗 JSON 后执行 `node data/register.cjs`，刷新开发页。打包和模拟器自动注册，生成的 data/catalog.js 随源码保存。data/identity.json 固定旧存档编号，新增只在末尾追加。
-- 项目技能位于 .agents/skills 下的 tafang-tower、tafang-monster、tafang-mechanics、tafang-balance。
+- 项目技能位于 .agents/skills 下的 tafang-tower、tafang-monster、tafang-mechanics、tafang-balance、tafang-music、tafang-achievements、tafang-attempts。
 - data/config.js 地图、符文、初始配置和存档迁移
 - systems/battle.js 路径采样、出怪、目标搜索、战斗结算条件
 - systems/economy.js 永久属性、升级、收益与解锁进度

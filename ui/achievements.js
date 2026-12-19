@@ -46,8 +46,8 @@ function queueAwards(items,saved){
  for(const item of items)awardQueue.push({item,saved})
  presentAward()
 }
-function grantAchievements(event){
- const earned=achievementBook.award(p,event)
+function grantAchievements(event,context={}){
+ const earned=achievementBook.award(p,event,Date.now(),context)
  if(!earned.length)return
  const saved=save()
  queueAwards(earned,saved)
@@ -120,8 +120,11 @@ function achievementCard(item,earned,first=false){
    card.onclick=()=>{
     const detail=document.createElement('p')
     detail.textContent=item.description
+   const method=document.createElement('p')
+   method.className='achievementMethod'
+   method.textContent='获取方式：'+item.acquisition.text
     $('awardInfo').style.setProperty('--medal',getComputedStyle(card).getPropertyValue('--medal'))
-    $('awardInfo').replaceChildren(badge.cloneNode(true),status.cloneNode(true),title.cloneNode(true),time.cloneNode(true),detail)
+   $('awardInfo').replaceChildren(badge.cloneNode(true),status.cloneNode(true),title.cloneNode(true),time.cloneNode(true),detail,method)
     $('achievementDetail').showModal()
    }
   }

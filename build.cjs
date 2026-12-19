@@ -33,6 +33,7 @@ main().catch(error=>{console.error(error);process.exitCode=1})
 function build(version) {
 const combatData=require('./data/register.cjs').register()
 require('./music/register.cjs').register()
+require('./achievements/register.cjs').register()
 const assets = {}
 for (const name of fs.readdirSync(path.join(root,'assets')).sort()) {
   if (!name.endsWith('.png')) continue

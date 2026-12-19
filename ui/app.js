@@ -183,12 +183,16 @@ function finish(manual){
  p.lastReport=summary(b)
  const payout=settle(p,b)
  attemptBook.finish(p,b.n,{attempt,firstClear:first&&!manual,firstThreeStar:!manual&&stars===3&&beforeStars<3,manual})
+ const settlementResult={n:b.n,win:b.win,manual,hp:b.hp,stars,attempt,firstClear:first&&!manual,kills:b.kills,leaks:b.leaks,total:b.total,elite:b.elite,boss:b.boss,
+  towers:[...new Set(b.guns.map(g=>towerDefs[g.i].id))],report:p.lastReport,payout}
  gameAudio.cue(b.win?"win":"loss")
  p.pendingResult={...payout,first,manual,win:b.win,hp:b.hp,elite:b.elite,boss:b.boss,
   advice:battleAdvice(b,p.lastReport),auto:p.auto}
+ settlementResult.result=p.pendingResult
  b=null;resetMapInput();closePage();refresh()
  showSettlement()
  if(p.pendingResult.win&&!p.pendingResult.manual&&p.lastReport.n===0)grantAchievements('stage.firstCleared')
+ grantAchievements('battle.settled',settlementResult)
  reconcileAchievements()
 }
 function layoutCopy(n){

@@ -158,8 +158,10 @@ module.exports=async({call,run,shot,wait})=>{
  openAwards()
  if(!$('achievementCards').querySelector('.locked .achievementDisc svg')||$('achievementCards').textContent.includes('第四面墙'))throw Error('hidden achievement')
  const initialCards=[...$('achievementCards').children]
- if(initialCards.length!==2||modal.querySelector('progress[aria-label="成就进度"]').value!==0||
-  initialCards.some(card=>!card.textContent.includes('尚未发现')||card.textContent.includes('喜报')||card.textContent.includes('村口最强勇者')||card.textContent.includes('获取时间')||!card.disabled))throw Error('fresh achievement page')
+ if(initialCards.length!==3||modal.querySelector('progress[aria-label="成就进度"]').value!==0||modal.querySelector('progress[aria-label="成就进度"]').max!==3||
+  initialCards.filter(card=>card.textContent.includes('尚未发现')).length!==2||
+  !initialCards.some(card=>card.textContent.includes('再试一次，再试一次就好……')&&card.textContent.includes('稀有成就 · 未获得'))||
+  initialCards.some(card=>card.textContent.includes('喜报')||card.textContent.includes('村口最强勇者')||card.textContent.includes('获取时间')||card.textContent.includes('获取方式')||!card.disabled))throw Error('fresh achievement page')
  showPage(8)
  const oldCue=gameAudio.cue,awardSounds=[]
  gameAudio.cue=k=>{if(k.startsWith('achievement:'))awardSounds.push(k);oldCue(k)}
@@ -226,7 +228,8 @@ module.exports=async({call,run,shot,wait})=>{
   $('achievementCards').querySelector('.locked').textContent.includes('获取时间'))throw Error('achievement order and time')
  epicCard.click()
  if(!$('achievementDetail').open||$('awardInfo').querySelector('p').textContent!=='哦不不不不，你怎么知道这里有作弊码！'||
-  $('awardInfo').querySelector('.achievementTime')?.textContent!==timeLabel)throw Error('achievement detail')
+  $('awardInfo').querySelector('.achievementTime')?.textContent!==timeLabel||
+  $('awardInfo').querySelector('.achievementMethod')?.textContent!=='获取方式：在音乐收藏室连续点击唱片三次，打开隐藏控制台。')throw Error('achievement detail')
  $('achievementDetail').close()
  closePage();switchSlot(3,true)
  if(p.allMusic||p.achievements.length||Object.keys(p.achievementTimes).length)throw Error('shared unlock')
@@ -283,7 +286,8 @@ module.exports=async({call,run,shot,wait})=>{
      $('achievementCards').lastElementChild!==earnedCard||!$('achievementCards').firstElementChild.textContent.includes('尚未发现'))throw Error('first clear display')
   earnedCard.click()
   if(!$('achievementDetail').open||$('awardInfo').querySelector('p').textContent!==firstAward.description||
-     $('awardInfo').querySelector('.achievementTime')?.textContent!==fmt(t1))throw Error('first clear detail')
+     $('awardInfo').querySelector('.achievementTime')?.textContent!==fmt(t1)||
+     $('awardInfo').querySelector('.achievementMethod')?.textContent!=='获取方式：首次通关 1-1。旧存档已有通关进度时会在进入游戏后自动补领。')throw Error('first clear detail')
   $('achievementDetail').close();closePage()
   Date.now=()=>t2
   b=battle(p,0,[]);b.sent=b.total
@@ -306,7 +310,7 @@ module.exports=async({call,run,shot,wait})=>{
    achievementBook.entries.push({id:'test-old',rank:'common'},{id:'test-new',rank:'common'},{id:'test-lock',rank:'common'},
     {id:'test-rare',rank:'rare'},{id:'test-collectible',rank:'collectible'},{id:'test-epic',rank:'epic'})
    const order=achievementBook.ordered({'first-clear':500,'fourth-wall':100,'test-old':200,'test-new':600,'test-rare':50,'test-collectible':40}).map(x=>x.id)
-   if(order.join()!=='fourth-wall,test-epic,test-collectible,test-rare,test-new,first-clear,test-old,test-lock')throw Error('achievement sort '+order.join())
+   if(order.join()!=='fourth-wall,test-epic,test-collectible,test-rare,try-again,test-new,first-clear,test-old,test-lock')throw Error('achievement sort '+order.join())
   }finally{achievementBook.entries.length=before;renderAchievements()}
   const time=p.achievementTimes['first-clear']
   delete p.achievementTimes['first-clear'];renderAchievements()

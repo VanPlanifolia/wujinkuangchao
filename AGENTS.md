@@ -18,7 +18,7 @@
 |状态、反应、章节环境、克制、群体支援、伤害归属|[机制手册](mechanics/README.md) · [tafang-mechanics](.agents/skills/tafang-mechanics/SKILL.md)|`mechanics/*.json`、[规则分派](mechanics/engine.js)、[阵型](systems/formation.js)、[伤害结算](systems/battle.js)|
 |关卡难度、金币、核心、升级成本、推图|[平衡手册](balance/README.md) · [tafang-balance](.agents/skills/tafang-balance/SKILL.md)|`balance/*.json`、[模拟器](balance/simulator.cjs)、[消费策略](balance/policy.js)|
 |BGM、封面、收藏室、首领切换|[音乐手册](music/README.md) · [tafang-music](.agents/skills/tafang-music/SKILL.md)|`music/scores/*/*.json`、[合成引擎](music/engine.js)、[场景音乐](ui/music.js)、[收藏室](ui/collection.js)|
-|成就、进度回补、稀有度、唱片徽章、收藏室彩蛋与暗号|[成就手册](achievements/README.md) · [tafang-achievements](.agents/skills/tafang-achievements/SKILL.md)|[定义与发放](achievements/engine.js)、[展示与队列](ui/achievements.js)、[彩蛋](ui/collection.js)、[音效](ui/sounds.js)|
+|成就、获取方式、进度回补、稀有度、唱片徽章、收藏室彩蛋与暗号|[成就手册](achievements/README.md) · [tafang-achievements](.agents/skills/tafang-achievements/SKILL.md)|[JSON 条目](achievements/entries.json)、[条件规则](achievements/conditions.js)、[注册器](achievements/register.cjs)、[运行时](achievements/engine.js)、[展示与队列](ui/achievements.js)|
 |关卡尝试次数、首次通关与首次三星|[尝试记录手册](attempts/README.md) · [tafang-attempts](.agents/skills/tafang-attempts/SKILL.md)|[尝试记录引擎](attempts/engine.js)、[开始与结算](ui/app.js)、[结算展示](ui/settlement.js)、[关卡页](ui/pages.js)|
 |地图、道路、岛屿、入口、寻路、可建区域|[地图配置](data/config.js) 中的 arena、navigation、approaches、buildable、fits|[场景绘制](ui/scenery.js)、[出怪与分路](systems/battle.js)、[调试布阵](dev/planner.js)|
 |地图拖动、缩放、选塔、长按移动|[镜头](ui/camera.js) · [操作](ui/controls.js)|[主界面](ui/app.js)、[横屏交互](ui/mobile.js)、[横屏样式](ui/mobile.css)|
@@ -48,9 +48,10 @@
 |---|---|---|
 |塔、怪物、机制、平衡| `node data/register.cjs` | `data/catalog.js` |
 |曲谱、封面元数据| `node music/register.cjs` | `music/catalog.js` |
+|成就条目与规则| `node achievements/register.cjs` | `achievements/catalog.js` |
 |发行单文件| `node build.cjs` | `dist/无尽守域.html` |
 
-生成文件由脚本写入。修改源文件后同步更新对应目录文件。打包会执行两套注册。新增塔或物种时在 [身份表](data/identity.json) 末尾追加，保留原有 id、legacyId 和顺序，避免塔等级、符文、布阵错位。
+生成文件由脚本写入。修改源文件后同步更新对应目录文件。打包会执行三套注册。新增塔或物种时在 [身份表](data/identity.json) 末尾追加，保留原有 id、legacyId 和顺序，避免塔等级、符文、布阵错位。
 
 存档位于浏览器 localStorage，受来源和本地文件路径影响。用独立测试档验证变更，保留玩家存档。新增持久化字段时检查新档默认值、旧档缺字段、手动回档和多槽隔离。
 

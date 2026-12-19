@@ -1,5 +1,11 @@
-const fs=require('node:fs'),assert=require('node:assert/strict')
-eval(fs.readFileSync('achievements/engine.js','utf8')+`
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),assert=require('node:assert/strict')
+const achievementBook=require('../achievements/engine.js')
+const model=require('../achievements/model.js')
+const conditions=require('../achievements/conditions.js')
+const {readEntries,register}=require('../achievements/register.cjs')
+const entries=readEntries()
+assert.deepEqual(require('../achievements/catalog.js'),entries)
+assert.equal(achievementBook.entries.length,entries.length)
 function player(overrides={}){return {achievements:[],achievementTimes:{},wins:[],best:-1,...overrides}}
 const fresh=player()
 assert.deepEqual(achievementBook.checkProgress(fresh,0,10).unlocked,[])
@@ -30,5 +36,55 @@ try{
  assert.equal(achievementBook.checkProgress(batch,0,10).unlocked.length,0)
 }finally{achievementBook.entries.length=before}
 assert.equal(player({best:49}).achievements.includes('fourth-wall'),false)
-console.log('Achievement progress reconciliation, order, batching and dedupe OK')
-`)
+const firstDef=achievementBook.entries.find(x=>x.id==='first-clear'),fourthDef=achievementBook.entries.find(x=>x.id==='fourth-wall')
+const retryDef=achievementBook.entries.find(x=>x.id==='try-again')
+assert.equal(firstDef.acquisition.type,'progress')
+assert(firstDef.acquisition.text.includes('1-1')&&firstDef.acquisition.text.includes('自动补领'))
+assert.equal(typeof firstDef.progress.when,'function')
+assert.equal(fourthDef.acquisition.type,'event')
+assert(fourthDef.acquisition.text.includes('唱片')&&fourthDef.acquisition.text.includes('隐藏控制台'))
+assert.equal(retryDef.event,'battle.settled')
+assert.equal(retryDef.rank,'rare')
+assert.equal(retryDef.hidden,false)
+assert.equal(retryDef.acquisition.type,'settlement')
+assert(retryDef.acquisition.text.includes('6 次及以上仍未通关'))
+assert.equal(typeof retryDef.check,'function')
+assert.equal(achievementBook.accepts(retryDef,player(),{attempt:5,n:0,win:false}),false)
+assert.equal(achievementBook.accepts(retryDef,player(),{attempt:6,n:0,win:true}),false)
+assert.equal(achievementBook.accepts(retryDef,player({wins:[0]}),{attempt:7,n:0,win:false}),false)
+assert.equal(achievementBook.accepts(retryDef,player({best:0}),{attempt:7,n:0,win:false}),false)
+assert.equal(achievementBook.accepts(retryDef,player(),{attempt:6,n:0,win:false}),true)
+const five={achievements:[],achievementTimes:{}}
+assert.deepEqual(achievementBook.award(five,'battle.settled',100,{attempt:5,n:0,win:false}),[])
+assert.equal(five.achievements.length,0)
+const six={achievements:[],achievementTimes:{}}
+const retried=achievementBook.award(six,'battle.settled',101,{attempt:6,n:0,win:false})
+assert.deepEqual(retried.map(x=>x.id),['try-again'])
+assert.equal(six.achievementTimes['try-again'],101)
+assert.deepEqual(achievementBook.award(six,'battle.settled',102,{attempt:7,n:0,win:false}),[])
+const cleared={achievements:[],achievementTimes:{},wins:[0]}
+assert.deepEqual(achievementBook.award(cleared,'battle.settled',103,{attempt:7,n:0,win:false}),[])
+const checked={check:(player,context)=>context?.win&&context.hp>=50}
+assert.equal(achievementBook.accepts(checked,player(),{win:true,hp:50}),true)
+assert.equal(achievementBook.accepts(checked,player(),{win:true,hp:49}),false)
+const badStage=structuredClone(entries)
+badStage[0].progress.rule.stage='6-1'
+assert.throws(()=>model.compileEntries(badStage,conditions),/Invalid stageCleared rule/)
+const badMin=structuredClone(entries)
+badMin[2].rule.min=0
+assert.throws(()=>model.compileEntries(badMin,conditions),/Invalid attemptsWithoutClear rule/)
+const badAcq=structuredClone(entries)
+badAcq[0].acquisition.text=''
+assert.throws(()=>model.compileEntries(badAcq,conditions),/Invalid achievement acquisition/)
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'tafang-achievements-'))
+try{
+ const output=path.join(dir,'catalog.js'),input=path.join(dir,'entries.json')
+ const duplicate=structuredClone(entries)
+ duplicate.push(structuredClone(duplicate[0]))
+ fs.writeFileSync(input,JSON.stringify(duplicate))
+ assert.throws(()=>register(input,output),/Invalid achievement/)
+ assert.equal(fs.existsSync(output),false)
+ register(path.join(__dirname,'..','achievements','entries.json'),output)
+ assert.deepEqual(require(output),entries)
+}finally{fs.rmSync(dir,{recursive:true,force:true})}
+console.log('Achievement JSON registry, progress, order, batching, acquisition metadata and dedupe OK')

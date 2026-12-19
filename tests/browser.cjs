@@ -454,5 +454,41 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
  if(!modal.textContent.includes('尝试 4 · 首通 3 · 三星 4'))throw Error('attempt stage display')
  if(!modal.textContent.includes('霜寒')||!modal.textContent.includes('减速效果 -50%')||!modal.textContent.includes('免疫冻结'))throw Error('frost climate display')
  closePage();'stage attempts OK'`)
+ await run(`const originalGrant=grantAchievements,events=[]
+ try{
+  grantAchievements=(event,context)=>{if(event==='battle.settled')events.push(context);return originalGrant(event,context)}
+  switchSlot(7,true)
+  p.maps[0]=[{i:0,x:59,y:206},{i:0,x:260,y:245}]
+  start()
+  Object.assign(b,{win:true,done:true,hp:70,kills:b.total-1,leaks:1,time:20})
+  finish(false)
+  if(events.length!==1)throw Error('battle settle event')
+  const c=events[0]
+  if(c.n!==0||!c.win||c.manual||c.hp!==70||c.stars!==2||c.attempt!==1||!c.firstClear||c.report.n!==0||
+   !Array.isArray(c.towers)||c.towers.join()!=='arrow'||!c.result||c.result.win!==true||c.payout.g<=0)throw Error('settlement context')
+  confirmResult('stay')
+ }finally{grantAchievements=originalGrant;clearAwardNotices()}
+ closePage();'battle settlement context OK'`)
+ await run(`switchSlot(8,true)
+ p.maps[0]=[{i:0,x:59,y:206},{i:0,x:260,y:245}]
+ for(let i=1;i<=6;i++){
+  start()
+  Object.assign(b,{win:false,done:true,hp:0,kills:10,leaks:b.total-10,time:10})
+  finish(false)
+  if(i<6){
+   if(p.achievements.includes('try-again')||!resultDialog.open)throw Error('retry achievement early '+i)
+   confirmResult('stay')
+  }
+ }
+ if(!p.achievements.includes('try-again')||!Number.isFinite(p.achievementTimes['try-again'])||
+  !loadGame().achievements.includes('try-again')||loadGame().achievementTimes['try-again']!==p.achievementTimes['try-again'])throw Error('retry achievement unlock')
+ if(!$('awardToast').matches(':popover-open')||!$('awardToast').textContent.includes('再试一次，再试一次就好……')||!$('awardToast').querySelector('.rare .achievementDisc svg'))throw Error('retry achievement toast')
+ confirmResult('stay');showPage(9)
+ const retryCard=[...$('achievementCards').children].find(card=>card.textContent.includes('再试一次'))
+ if(!retryCard||!retryCard.classList.contains('rare')||retryCard.disabled)throw Error('retry achievement card')
+ retryCard.click()
+ if(!$('achievementDetail').open||$('awardInfo').querySelector('p').textContent!=='勇者已经第六次回到同一关，并且依然没有通关。冒险者工会坚持称之为「战术复盘」，前线小怪更愿意称之为「回城补给路线」。'||
+  $('awardInfo').querySelector('.achievementMethod')?.textContent!=='获取方式：在同一关卡累计尝试 6 次及以上仍未通关，失败、重试和手动停止均计入。')throw Error('retry achievement detail')
+ $('achievementDetail').close();closePage();clearAwardNotices();'retry achievement OK'`)
  await call('Browser.close');ws.close()
 })().catch(e=>{console.error(e);proc.kill();process.exitCode=1})
